@@ -8,7 +8,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  FileText,
   GitBranch,
+  ListChecks,
+  MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
   RotateCcw,
@@ -38,6 +41,7 @@ import {
   SignoffActivityView,
 } from "./ActivityRenderers";
 import { FormFieldRenderer } from "./FormFieldRenderer";
+import { DropdownMenu, DropdownTriggerButton } from "./ui/DropdownMenu";
 import { Badge, Button, Card, SegmentedControl } from "./ui/Primitives";
 
 interface WorkflowSimulatorProps {
@@ -105,7 +109,7 @@ export function WorkflowSimulator({
 
   if (!currentActivity) {
     return (
-      <Card className="p-8 text-center text-xs text-slate-500 dark:text-[#888888]">
+      <Card className="p-8 text-center text-[14px] text-slate-500 dark:text-zinc-400">
         No activities found in this workflow JSON.
       </Card>
     );
@@ -215,31 +219,35 @@ export function WorkflowSimulator({
   };
 
   return (
-    <div className="h-full min-h-0 flex flex-col bg-white dark:bg-black overflow-hidden">
-      {/* Compact Simulator Header Toolbar */}
-      <div className="shrink-0 px-3 py-2 border-b border-slate-200/80 dark:border-[#242424] bg-slate-50/70 dark:bg-[#0A0A0A] flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+    <div className="h-full min-h-0 flex flex-col bg-white dark:bg-[#09090b] overflow-hidden">
+      {/* Clean Simulator Header Toolbar */}
+      <div className="shrink-0 px-4 py-2.5 border-b border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#111114] flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => setStepsOpen((v) => !v)}
             title={stepsOpen ? "Collapse workflow steps" : "Expand workflow steps"}
-            className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border text-[13px] font-medium cursor-pointer transition-colors ${
               stepsOpen
-                ? "bg-blue-50 dark:bg-[#1A1A1A] border-blue-200 dark:border-[#2E2E2E] text-blue-700 dark:text-white"
-                : "bg-white dark:bg-[#111111] border-slate-200 dark:border-[#242424] text-slate-600 dark:text-[#888888] hover:bg-slate-50 dark:hover:bg-[#1A1A1A] hover:text-slate-900 dark:hover:text-[#EDEDED]"
+                ? "bg-blue-50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-300"
+                : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
             }`}
           >
             {stepsOpen ? (
-              <PanelLeftClose className="w-3.5 h-3.5" />
+              <PanelLeftClose className="w-4 h-4" />
             ) : (
-              <PanelLeftOpen className="w-3.5 h-3.5" />
+              <PanelLeftOpen className="w-4 h-4" />
             )}
             <span>
               Steps ({currentStepIdx >= 0 ? currentStepIdx + 1 : 1}/{stepperActivities.length})
             </span>
           </button>
 
-          <h2 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#EDEDED] truncate max-w-[180px] sm:max-w-xs">
+          <h2
+            className={`${
+              embedded ? "text-[17px]" : "text-[20px]"
+            } font-semibold tracking-tight text-slate-900 dark:text-zinc-100 truncate max-w-[240px] sm:max-w-sm`}
+          >
             {workflow.WorkflowDescription || "Permit Application"}
           </h2>
           <Badge tone="blue" className="font-mono">
@@ -252,7 +260,7 @@ export function WorkflowSimulator({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <SegmentedControl
             size="xs"
             value={qaScope}
@@ -263,51 +271,101 @@ export function WorkflowSimulator({
             ]}
           />
 
-          <Button variant="subtle-blue" size="xs" onClick={handleAutoFillAllWorkflow}>
-            <Sparkles className="w-3 h-3" /> Auto-Fill All
-          </Button>
-
-          <div className="inline-flex items-center gap-2 bg-white dark:bg-[#111111] border border-slate-200 dark:border-[#242424] rounded-md px-2 py-1 text-[11px] h-7">
-            <span className="text-slate-500 dark:text-[#888888]">
+          <div className="inline-flex items-center gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg px-3 text-[13px] h-8">
+            <span className="text-slate-500 dark:text-zinc-400">
               Est.{" "}
-              <strong className="text-slate-900 dark:text-[#EDEDED] font-semibold tabular-nums">
+              <strong className="text-slate-900 dark:text-zinc-100 font-semibold tabular-nums">
                 ${estimatedFee.toFixed(2)}
               </strong>
             </span>
             <button
               type="button"
               onClick={() => setShowFeeDetails((v) => !v)}
-              className="text-blue-600 dark:text-white hover:text-blue-700 dark:hover:text-neutral-200 font-medium cursor-pointer"
+              className="text-blue-600 dark:text-blue-400 hover:underline font-medium cursor-pointer"
             >
               {showFeeDetails ? "Hide" : "Details"}
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onDiscard}
-            title="Discard and reset"
-            className="p-1 rounded-md text-slate-400 dark:text-[#666666] hover:text-slate-700 dark:hover:text-[#EDEDED] hover:bg-slate-200/60 dark:hover:bg-[#161616] transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <DropdownMenu
+            align="right"
+            widthClass="w-56"
+            sections={[
+              {
+                title: "Preview Actions",
+                items: [
+                  {
+                    id: "sim-autofill-step",
+                    label: "Fill Current Step",
+                    icon: <Sparkles className="w-4 h-4" />,
+                    onClick: handleAutoFillCurrentStep,
+                  },
+                  {
+                    id: "sim-autofill-all",
+                    label: "Auto-Fill All Steps",
+                    icon: <Sparkles className="w-4 h-4" />,
+                    onClick: handleAutoFillAllWorkflow,
+                  },
+                  {
+                    id: "sim-pdfs",
+                    label: "Preview PDFs",
+                    icon: <FileText className="w-4 h-4" />,
+                    onClick: () => onOpenPdfCenter(),
+                  },
+                  {
+                    id: "sim-summary",
+                    label: "Application Summary",
+                    icon: <ListChecks className="w-4 h-4" />,
+                    onClick: () => setShowSummaryModal(true),
+                  },
+                  {
+                    id: "sim-trace",
+                    label: showQaMeta ? "Hide QA Trace" : "Show QA Trace",
+                    icon: <Eye className="w-4 h-4" />,
+                    active: showQaMeta,
+                    onClick: () => setShowQaMeta((v) => !v),
+                  },
+                ],
+              },
+              {
+                title: "Reset",
+                items: [
+                  {
+                    id: "sim-discard",
+                    label: "Discard & Reset",
+                    icon: <RotateCcw className="w-4 h-4" />,
+                    tone: "danger",
+                    onClick: onDiscard,
+                  },
+                ],
+              },
+            ]}
+            trigger={(open) => (
+              <DropdownTriggerButton
+                label="More Actions"
+                icon={<MoreHorizontal className="w-4 h-4" />}
+                open={open}
+                variant="secondary"
+              />
+            )}
+          />
         </div>
       </div>
 
       {/* Collapsible Fee Summary Banner */}
       {showFeeDetails && (
-        <div className="shrink-0 bg-blue-50/50 dark:bg-[#0A0A0A] border-b border-blue-100 dark:border-[#2E2E2E] px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2 animate-field-in">
-          <div className="flex flex-wrap items-center gap-4 text-slate-700 dark:text-[#888888]">
-            <span className="font-semibold text-slate-900 dark:text-[#EDEDED]">Fee Summary</span>
+        <div className="shrink-0 bg-blue-50/60 dark:bg-blue-500/10 border-b border-blue-200/70 dark:border-blue-500/30 px-4 py-2.5 text-[14px] flex flex-wrap items-center justify-between gap-2 animate-field-in">
+          <div className="flex flex-wrap items-center gap-5 text-slate-700 dark:text-zinc-300">
+            <span className="font-semibold text-slate-900 dark:text-zinc-100">Fee Summary</span>
             <span>
               Subtotal:{" "}
-              <strong className="tabular-nums text-slate-900 dark:text-[#EDEDED]">
+              <strong className="tabular-nums text-slate-900 dark:text-zinc-100">
                 ${Number(values["FeeSubtotal"] || 0).toFixed(2)}
               </strong>
             </span>
             <span>
               Estimated Total:{" "}
-              <strong className="tabular-nums text-slate-900 dark:text-[#EDEDED]">
+              <strong className="tabular-nums text-slate-900 dark:text-zinc-100">
                 ${estimatedFee.toFixed(2)}
               </strong>
             </span>
@@ -321,34 +379,29 @@ export function WorkflowSimulator({
           <button
             type="button"
             onClick={() => setShowFeeDetails(false)}
-            className="text-slate-500 dark:text-[#888888] hover:text-slate-800 dark:hover:text-[#EDEDED] cursor-pointer text-[11px] font-medium"
+            className="text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-zinc-100 cursor-pointer text-[13px] font-medium"
           >
             Close
           </button>
         </div>
       )}
 
-      {/* Two-Column Body: Collapsible Activity Stepper Left + Form Preview Right */}
+      {/* Two-Column Body */}
       <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
         {stepsOpen && (
-          <aside className="w-full md:w-56 lg:w-64 shrink-0 border-b md:border-b-0 md:border-r border-slate-200/80 dark:border-[#242424] bg-slate-50/50 dark:bg-black p-2.5 flex flex-col gap-2 max-h-[220px] md:max-h-none overflow-y-auto">
+          <aside className="w-full md:w-64 lg:w-72 shrink-0 border-b md:border-b-0 md:border-r border-slate-200/80 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#0c0c0f] p-3 flex flex-col gap-3 max-h-[240px] md:max-h-none overflow-y-auto">
             <div className="flex items-center justify-between gap-2 px-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#666666]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                 Workflow Steps ({stepperActivities.length})
               </span>
-              <div className="flex items-center gap-1">
-                <Button variant="outline" size="xs" onClick={() => setShowSummaryModal(true)}>
-                  Summary
-                </Button>
-                <button
-                  type="button"
-                  onClick={() => setStepsOpen(false)}
-                  title="Collapse steps"
-                  className="p-1 rounded text-slate-400 dark:text-[#666666] hover:text-slate-700 dark:hover:text-[#EDEDED] hover:bg-slate-200/60 dark:hover:bg-[#161616] cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setStepsOpen(false)}
+                title="Collapse steps"
+                className="p-1 rounded text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-200/60 dark:hover:bg-zinc-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
             <div className="relative space-y-0">
@@ -359,13 +412,13 @@ export function WorkflowSimulator({
                 const isLast = idx === stepperActivities.length - 1;
 
                 return (
-                  <div key={`${act.ActivityName}-${idx}`} className="relative flex items-start gap-2 pb-3">
+                  <div key={`${act.ActivityName}-${idx}`} className="relative flex items-start gap-2.5 pb-3.5">
                     {!isLast && (
                       <span
-                        className={`absolute left-[10px] top-5 bottom-0 w-[1.5px] transition-colors ${
+                        className={`absolute left-[11px] top-6 bottom-0 w-[1.5px] transition-colors ${
                           isCompleted
                             ? "bg-emerald-500"
-                            : "bg-slate-200 dark:bg-[#2A2A2A]"
+                            : "bg-slate-200 dark:bg-zinc-800"
                         }`}
                       />
                     )}
@@ -376,21 +429,21 @@ export function WorkflowSimulator({
                         setErrors({});
                         onSetCurrentActivity(act.ActivityName);
                       }}
-                      className={`relative z-10 w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-semibold cursor-pointer transition-all ${
+                      className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[11px] font-semibold cursor-pointer transition-all ${
                         hasStepError
                           ? "bg-rose-600 text-white ring-2 ring-rose-100 dark:ring-rose-500/30"
                           : isActive
-                          ? "bg-blue-600 dark:bg-white text-white dark:text-black ring-2 ring-blue-100 dark:ring-[#2E2E2E]"
+                          ? "bg-blue-600 text-white ring-2 ring-blue-100 dark:ring-blue-500/30"
                           : isCompleted
                           ? "bg-emerald-600 text-white"
-                          : "bg-white dark:bg-[#0A0A0A] border border-slate-300 dark:border-[#242424] text-slate-500 dark:text-[#888888] hover:border-blue-400 dark:hover:border-white/60 hover:text-blue-600 dark:hover:text-white"
+                          : "bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 text-slate-500 dark:text-zinc-400 hover:border-blue-400 hover:text-blue-600"
                       }`}
                       title={`Jump to ${act.ActivityName}`}
                     >
                       {hasStepError ? (
-                        <AlertCircle className="w-3 h-3" />
+                        <AlertCircle className="w-3.5 h-3.5" />
                       ) : isCompleted ? (
-                        <Check className="w-3 h-3 stroke-[2.5]" />
+                        <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                       ) : (
                         idx + 1
                       )}
@@ -402,19 +455,19 @@ export function WorkflowSimulator({
                         setErrors({});
                         onSetCurrentActivity(act.ActivityName);
                       }}
-                      className={`text-left text-[11px] leading-snug pt-0.5 cursor-pointer flex-1 min-w-0 rounded px-1.5 py-0.5 -mt-0.5 transition-colors ${
+                      className={`text-left text-[14px] leading-snug cursor-pointer flex-1 min-w-0 rounded-lg px-2 py-1 -mt-0.5 transition-colors ${
                         hasStepError
                           ? "text-rose-700 dark:text-rose-300 font-semibold bg-rose-50/70 dark:bg-rose-500/15"
                           : isActive
-                          ? "text-blue-700 dark:text-white font-semibold bg-blue-50/80 dark:bg-[#1A1A1A]"
+                          ? "text-blue-700 dark:text-blue-300 font-semibold bg-blue-50/80 dark:bg-blue-500/15"
                           : isCompleted
-                          ? "text-emerald-700 dark:text-emerald-400 font-medium hover:bg-slate-100 dark:hover:bg-[#161616]"
-                          : "text-slate-600 dark:text-[#888888] hover:text-slate-900 dark:hover:text-[#EDEDED] hover:bg-slate-100/70 dark:hover:bg-[#161616]"
+                          ? "text-emerald-700 dark:text-emerald-400 font-medium hover:bg-slate-100 dark:hover:bg-zinc-800/70"
+                          : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100/70 dark:hover:bg-zinc-800/70"
                       }`}
                     >
                       <div className="truncate">{act.ActivityName}</div>
                       {act.RoleName && (
-                        <span className="inline-block mt-0.5 text-[10px] px-1 py-0 rounded bg-slate-200/70 dark:bg-[#111111] text-slate-600 dark:text-[#888888] font-normal">
+                        <span className="inline-block mt-0.5 text-[11px] px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-normal">
                           {act.RoleName}
                         </span>
                       )}
@@ -426,69 +479,59 @@ export function WorkflowSimulator({
           </aside>
         )}
 
-        {/* Right Activity Form Preview — Single Clean Scroll Area */}
-        <section className="flex-1 min-w-0 min-h-0 p-4 md:p-5 bg-white dark:bg-black overflow-y-auto">
-          <div className="max-w-3xl mx-auto space-y-4">
+        {/* Right Activity Form Preview */}
+        <section className="flex-1 min-w-0 min-h-0 p-5 md:p-6 bg-white dark:bg-[#09090b] overflow-y-auto">
+          <div className="max-w-3xl mx-auto space-y-5">
             {/* Activity Header */}
-            <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-100 dark:border-[#242424]">
-              <div className="space-y-1">
-                <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100 dark:border-zinc-800">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2">
                   <Badge tone="blue">{currentActivity.Type || "form"}</Badge>
                   {currentActivity.RoleName && <Badge tone="amber">{currentActivity.RoleName}</Badge>}
                 </div>
-                <h2 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-[#EDEDED]">
+                <h1 className="text-[22px] sm:text-[24px] font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
                   {currentActivity.ActivityName}
-                </h2>
+                </h1>
                 {currentActivity.Description && actType !== "end" && (
-                  <p className="text-xs text-slate-600 dark:text-[#888888] leading-relaxed">
+                  <p className="text-[14px] text-slate-600 dark:text-zinc-400 leading-relaxed">
                     {currentActivity.Description}
                   </p>
                 )}
               </div>
 
-              <div className="flex items-center gap-1.5">
-                {!stepsOpen && (
-                  <Button variant="outline" size="xs" onClick={() => setShowSummaryModal(true)}>
-                    Summary
-                  </Button>
-                )}
+              <div className="flex items-center gap-2">
                 <Button variant="outline" size="xs" onClick={handleAutoFillCurrentStep}>
-                  <Sparkles className="w-3 h-3 text-blue-600 dark:text-white" /> Fill Step
-                </Button>
-                <Button
-                  variant={showQaMeta ? "secondary" : "outline"}
-                  size="xs"
-                  onClick={() => setShowQaMeta((v) => !v)}
-                >
-                  <Eye className="w-3 h-3" /> QA Trace
+                  <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" /> Fill Step
                 </Button>
               </div>
             </div>
 
             {/* QA Route Inspector Banner */}
             {showQaMeta && nextPreview && (
-              <div className="bg-slate-50/90 dark:bg-[#0A0A0A] border border-slate-200/80 dark:border-[#242424] rounded-lg px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 animate-field-in">
-                <div className="flex flex-wrap items-center gap-2 text-slate-600 dark:text-[#888888]">
-                  <GitBranch className="w-3.5 h-3.5 text-blue-600 dark:text-white shrink-0" />
+              <div className="bg-slate-50/90 dark:bg-[#111114] border border-slate-200/80 dark:border-zinc-800 rounded-xl px-4 py-2.5 text-[14px] flex flex-wrap items-center justify-between gap-2 animate-field-in">
+                <div className="flex flex-wrap items-center gap-2 text-slate-600 dark:text-zinc-400">
+                  <GitBranch className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                   <span>
                     Next step:{" "}
-                    <strong className="text-slate-900 dark:text-[#EDEDED]">
+                    <strong className="text-slate-900 dark:text-zinc-100">
                       {nextPreview.nextActivity?.ActivityName || "End / Submit"}
                     </strong>
                   </span>
-                  <span className="text-slate-400 dark:text-[#666666]">({nextPreview.reason})</span>
+                  <span className="text-[13px] text-slate-500 dark:text-zinc-500">
+                    ({nextPreview.reason})
+                  </span>
                 </div>
               </div>
             )}
 
-            {/* Validation Error Summary */}
+            {/* Prominent Validation Error Summary */}
             {errorCount > 0 && (
-              <div className="bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 rounded-lg p-3 text-xs text-rose-800 dark:text-rose-300 space-y-1 animate-field-in">
-                <div className="font-semibold flex items-center gap-1.5">
-                  <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+              <div className="bg-rose-50 dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/40 rounded-xl p-4 text-[14px] text-rose-900 dark:text-rose-200 space-y-1.5 animate-field-in">
+                <div className="font-semibold flex items-center gap-2">
+                  <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
                   Please fix {errorCount} required/validation issue(s) before continuing:
                 </div>
-                <ul className="list-disc pl-5 space-y-0.5 text-rose-700 dark:text-rose-300">
+                <ul className="list-disc pl-6 space-y-1 text-rose-800 dark:text-rose-300">
                   {Object.values(errors).map((err, i) => (
                     <li key={i}>{err}</li>
                   ))}
@@ -545,14 +588,14 @@ export function WorkflowSimulator({
                 onOpenPdfCenter={() => onOpenPdfCenter()}
               />
             ) : (
-              <div className="space-y-3.5">
+              <div className="space-y-4">
                 {currentActivity.HelpText && (
-                  <p className="text-xs text-slate-600 dark:text-[#888888] bg-slate-50 dark:bg-[#0A0A0A] border border-slate-200/70 dark:border-[#242424] rounded-lg px-3 py-2">
+                  <p className="text-[14px] text-slate-600 dark:text-zinc-300 bg-slate-50 dark:bg-[#111114] border border-slate-200/70 dark:border-zinc-800 rounded-xl px-4 py-3">
                     {currentActivity.HelpText}
                   </p>
                 )}
                 {visibleFields.length === 0 ? (
-                  <div className="border border-dashed border-slate-200 dark:border-[#242424] rounded-lg p-5 text-center text-xs text-slate-500 dark:text-[#888888]">
+                  <div className="border border-dashed border-slate-200 dark:border-zinc-800 rounded-xl p-6 text-center text-[14px] text-slate-500 dark:text-zinc-400">
                     No visible form fields in this activity (all fields are hidden by conditions or
                     none are defined).
                   </div>
@@ -574,12 +617,12 @@ export function WorkflowSimulator({
 
             {/* Configured Routes Preview */}
             {(currentActivity.Routes?.length || 0) > 1 && (
-              <div className="border border-slate-200/90 dark:border-[#242424] rounded-lg p-3 bg-slate-50/70 dark:bg-[#0A0A0A] space-y-2">
-                <div className="text-xs font-semibold text-slate-700 dark:text-[#EDEDED] flex items-center gap-1.5">
-                  <GitBranch className="w-3.5 h-3.5 text-blue-600 dark:text-white" />
+              <div className="border border-slate-200/90 dark:border-zinc-800 rounded-xl p-4 bg-slate-50/70 dark:bg-[#111114] space-y-2.5">
+                <div className="text-[14px] font-semibold text-slate-800 dark:text-zinc-200 flex items-center gap-2">
+                  <GitBranch className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                   Configured Routes From This Step
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {currentActivity.Routes!.map((r, i) => {
                     const isMatched =
                       nextPreview?.matchedRoute?.Name === r.Name &&
@@ -587,18 +630,18 @@ export function WorkflowSimulator({
                     return (
                       <div
                         key={i}
-                        className={`text-xs px-2.5 py-1.5 rounded-md flex items-center justify-between gap-2 border ${
+                        className={`text-[14px] px-3 py-2 rounded-lg flex items-center justify-between gap-2 border ${
                           isMatched
-                            ? "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-900 dark:text-emerald-300"
-                            : "bg-white dark:bg-black border-slate-200 dark:border-[#242424] text-slate-600 dark:text-[#888888]"
+                            ? "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-900 dark:text-emerald-200"
+                            : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300"
                         }`}
                       >
                         <span>
-                          <strong className="text-slate-900 dark:text-[#EDEDED]">{r.Name}</strong>{" "}
-                          <ChevronRight className="inline w-3 h-3 text-slate-400 dark:text-[#666666]" />{" "}
+                          <strong className="text-slate-900 dark:text-zinc-100">{r.Name}</strong>{" "}
+                          <ChevronRight className="inline w-3.5 h-3.5 text-slate-400 dark:text-zinc-500" />{" "}
                           <span className="font-medium">{r.ToActivity}</span>
                           {r.IsOtherwise && (
-                            <span className="ml-1 text-[11px] text-slate-400 dark:text-[#666666]">
+                            <span className="ml-1.5 text-[12px] text-slate-400 dark:text-zinc-500">
                               (Otherwise)
                             </span>
                           )}
@@ -606,7 +649,7 @@ export function WorkflowSimulator({
                         <button
                           type="button"
                           onClick={() => onSetCurrentActivity(r.ToActivity)}
-                          className="text-[11px] text-blue-600 dark:text-white hover:underline font-medium cursor-pointer shrink-0"
+                          className="text-[13px] text-blue-600 dark:text-blue-400 hover:underline font-medium cursor-pointer shrink-0"
                         >
                           Force Jump
                         </button>
@@ -621,25 +664,25 @@ export function WorkflowSimulator({
       </div>
 
       {/* Pinned Bottom Action Bar */}
-      <footer className="shrink-0 px-3.5 py-2 border-t border-slate-200/80 dark:border-[#242424] bg-slate-50/70 dark:bg-[#0A0A0A] flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
+      <footer className="shrink-0 px-4 py-2.5 border-t border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#111114] flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
           <Button variant="outline" size="xs" onClick={handleBack}>
-            <ChevronLeft className="w-3.5 h-3.5" /> Back
+            <ChevronLeft className="w-4 h-4" /> Back
           </Button>
           <Button variant="ghost" size="xs" onClick={onDiscard}>
-            <RotateCcw className="w-3.5 h-3.5" /> Discard
+            <RotateCcw className="w-4 h-4" /> Discard
           </Button>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <Button variant="outline" size="xs" onClick={onSaveExit}>
-            <Save className="w-3.5 h-3.5" /> Save &amp; Exit
-            <ChevronDown className="w-3 h-3 text-slate-400 dark:text-[#666666]" />
+            <Save className="w-4 h-4" /> Save &amp; Exit
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500" />
           </Button>
           <Button variant="primary" size="xs" onClick={handleNext}>
             {nextPreview?.nextActivity ? (
               <>
-                Next <ChevronRight className="w-3.5 h-3.5" />
+                Next <ChevronRight className="w-4 h-4" />
               </>
             ) : (
               "Submit Application"
@@ -650,11 +693,11 @@ export function WorkflowSimulator({
 
       {/* View Summary Modal */}
       {showSummaryModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/65 backdrop-blur-[2px] flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#0A0A0A] rounded-2xl shadow-2xl border border-slate-200 dark:border-[#242424] max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-field-in">
-            <div className="px-5 py-3.5 border-b border-slate-200 dark:border-[#242424] flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-[#EDEDED]">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 dark:bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#111114] rounded-2xl shadow-2xl border border-slate-200 dark:border-zinc-800 max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-field-in">
+            <div className="px-6 py-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <h3 className="text-[18px] font-semibold text-slate-900 dark:text-zinc-100">
                   Application Summary
                 </h3>
                 <Badge tone="blue" className="font-mono">
@@ -664,12 +707,12 @@ export function WorkflowSimulator({
               <button
                 type="button"
                 onClick={() => setShowSummaryModal(false)}
-                className="p-1 rounded-lg text-slate-400 dark:text-[#666666] hover:text-slate-700 dark:hover:text-[#EDEDED] hover:bg-slate-100 dark:hover:bg-[#161616] cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-5 overflow-y-auto space-y-3.5">
+            <div className="p-5 overflow-y-auto space-y-4">
               {activities
                 .filter((a) =>
                   flattenActivityFields(a.Fields).some(
@@ -679,23 +722,23 @@ export function WorkflowSimulator({
                 .map((act) => (
                   <div
                     key={act.ActivityName}
-                    className="border border-slate-200 dark:border-[#242424] bg-white dark:bg-black rounded-xl p-3.5"
+                    className="border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 rounded-xl p-4"
                   >
-                    <div className="text-xs font-semibold text-blue-700 dark:text-white mb-2">
+                    <div className="text-[15px] font-semibold text-blue-700 dark:text-blue-400 mb-2.5">
                       {act.ActivityName}
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[14px]">
                       {flattenActivityFields(act.Fields)
                         .filter((f) => values[f.Name] !== undefined && values[f.Name] !== "")
                         .map((f) => (
                           <div
                             key={f.Name}
-                            className="bg-slate-50 dark:bg-[#0A0A0A] border border-transparent dark:border-[#242424] px-2.5 py-1.5 rounded-lg"
+                            className="bg-slate-50 dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 px-3 py-2 rounded-lg"
                           >
-                            <span className="text-slate-500 dark:text-[#888888]">
+                            <span className="text-slate-500 dark:text-zinc-400">
                               {f.Label || f.Name}:
                             </span>{" "}
-                            <strong className="text-slate-900 dark:text-[#EDEDED]">
+                            <strong className="text-slate-900 dark:text-zinc-100">
                               {valueToString(values[f.Name])}
                             </strong>
                           </div>
@@ -704,7 +747,7 @@ export function WorkflowSimulator({
                   </div>
                 ))}
               {Object.keys(values).length === 0 && (
-                <p className="text-xs text-slate-500 dark:text-[#888888] text-center py-8">
+                <p className="text-[14px] text-slate-500 dark:text-zinc-400 text-center py-8">
                   No fields filled yet. Fill fields or click Auto-Fill All to inspect summary values.
                 </p>
               )}

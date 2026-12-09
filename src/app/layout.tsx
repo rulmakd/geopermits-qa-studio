@@ -23,6 +23,16 @@ const themeInitScript = `
     }
     root.dataset.theme = resolved;
     root.style.colorScheme = resolved;
+
+    var prefsRaw = localStorage.getItem('geopermits-qa-preferences');
+    var density = 'comfortable';
+    if (prefsRaw) {
+      var prefs = JSON.parse(prefsRaw);
+      if (prefs && (prefs.uiDensity === 'compact' || prefs.uiDensity === 'comfortable')) {
+        density = prefs.uiDensity;
+      }
+    }
+    root.dataset.density = density;
   } catch (e) {}
 })();
 `;

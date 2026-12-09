@@ -12,6 +12,7 @@ import {
   CircleDot,
   FileText,
   Filter,
+  MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
   RotateCcw,
@@ -40,6 +41,7 @@ import {
   SignoffActivityView,
 } from "./ActivityRenderers";
 import { FormFieldRenderer } from "./FormFieldRenderer";
+import { DropdownMenu, DropdownTriggerButton } from "./ui/DropdownMenu";
 import { Badge, Button, Card, INPUT_FIELD_CLASS, SegmentedControl } from "./ui/Primitives";
 
 interface SingleScreenFormProps {
@@ -238,29 +240,33 @@ export function SingleScreenForm({
   };
 
   const toolbarContent = (
-    <div className="space-y-2">
-      {/* Top Row: Permit Identity + Primary Testing Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+    <div className="space-y-2.5">
+      {/* Top Row: Permit Identity + Organized Testing Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => setActivityNavOpen((v) => !v)}
             title={activityNavOpen ? "Hide activity navigation" : "Show activity navigation"}
-            className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border text-[13px] font-medium cursor-pointer transition-colors ${
               activityNavOpen
-                ? "bg-blue-50 dark:bg-[#1A1A1A] border-blue-200 dark:border-[#2E2E2E] text-blue-700 dark:text-white"
-                : "bg-white dark:bg-[#111111] border-slate-200 dark:border-[#242424] text-slate-600 dark:text-[#888888] hover:bg-slate-50 dark:hover:bg-[#1A1A1A] hover:text-slate-900 dark:hover:text-[#EDEDED]"
+                ? "bg-blue-50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-300"
+                : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
             }`}
           >
             {activityNavOpen ? (
-              <PanelLeftClose className="w-3.5 h-3.5" />
+              <PanelLeftClose className="w-4 h-4" />
             ) : (
-              <PanelLeftOpen className="w-3.5 h-3.5" />
+              <PanelLeftOpen className="w-4 h-4" />
             )}
-            <span>Activities ({displayedActivities.length})</span>
+            <span>Steps ({displayedActivities.length})</span>
           </button>
 
-          <h1 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#EDEDED] truncate max-w-[220px] sm:max-w-xs">
+          <h1
+            className={`${
+              embedded ? "text-[18px]" : "text-[22px] sm:text-[24px]"
+            } font-semibold tracking-tight text-slate-900 dark:text-zinc-100 truncate max-w-[260px] sm:max-w-md`}
+          >
             {workflow.WorkflowDescription || "Permit Application"}
           </h1>
           <Badge tone="blue" className="font-mono">
@@ -273,47 +279,99 @@ export function SingleScreenForm({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="inline-flex items-center gap-1.5 bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#242424] rounded-md px-2 py-1 text-[11px] h-7">
-            <span className="text-slate-500 dark:text-[#888888]">Est.</span>
-            <strong className="text-slate-900 dark:text-[#EDEDED] font-semibold tabular-nums">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-1.5 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg px-3 text-[14px] h-8">
+            <span className="text-slate-500 dark:text-zinc-400">Est.</span>
+            <strong className="text-slate-900 dark:text-zinc-100 font-semibold tabular-nums">
               ${estimatedFee.toFixed(2)}
             </strong>
           </div>
 
-          <Button
-            variant="subtle-blue"
-            size="xs"
-            onClick={() => {
-              setValidationErrors({});
-              setValidatedSummary(null);
-              onAutoFillAll();
-            }}
-          >
-            <Sparkles className="w-3 h-3" /> Auto-Fill
+          <Button variant="outline" size="xs" onClick={handleValidateAll}>
+            <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400" /> Validate
           </Button>
 
-          <Button variant="outline" size="xs" onClick={handleValidateAll}>
-            <CheckCircle2 className="w-3 h-3 text-blue-600 dark:text-white" /> Validate
-          </Button>
+          <DropdownMenu
+            align="right"
+            widthClass="w-56"
+            sections={[
+              {
+                title: "Preview Actions",
+                items: [
+                  {
+                    id: "ff-autofill",
+                    label: "Auto-Fill Sample Data",
+                    icon: <Sparkles className="w-4 h-4" />,
+                    onClick: () => {
+                      setValidationErrors({});
+                      setValidatedSummary(null);
+                      onAutoFillAll();
+                    },
+                  },
+                  {
+                    id: "ff-pdfs",
+                    label: "Preview PDFs",
+                    icon: <FileText className="w-4 h-4" />,
+                    onClick: () => onOpenPdfCenter(),
+                  },
+                  {
+                    id: "ff-expand",
+                    label: "Expand All Sections",
+                    icon: <ChevronsUpDown className="w-4 h-4" />,
+                    onClick: () => setAllCollapsed(false),
+                  },
+                  {
+                    id: "ff-collapse",
+                    label: "Collapse All Sections",
+                    icon: <ChevronsDownUp className="w-4 h-4" />,
+                    onClick: () => setAllCollapsed(true),
+                  },
+                ],
+              },
+              {
+                title: "Reset",
+                items: [
+                  {
+                    id: "ff-reset",
+                    label: "Reset All Fields",
+                    icon: <RotateCcw className="w-4 h-4" />,
+                    tone: "danger",
+                    onClick: () => {
+                      setValidationErrors({});
+                      setValidatedSummary(null);
+                      onResetAll();
+                    },
+                  },
+                ],
+              },
+            ]}
+            trigger={(open) => (
+              <DropdownTriggerButton
+                label="Actions"
+                icon={<MoreHorizontal className="w-4 h-4" />}
+                open={open}
+                variant="secondary"
+              />
+            )}
+          />
 
           <Button variant="primary" size="xs" onClick={() => onOpenPdfCenter()}>
-            <FileText className="w-3 h-3" /> PDFs
+            <FileText className="w-4 h-4" /> PDFs
           </Button>
         </div>
       </div>
 
-      {/* Bottom Row: Search Fields, Scope, Active Route Path Filter, Expand/Collapse */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-[#242424]">
-        <div className="flex flex-wrap items-center gap-1.5">
+      {/* Bottom Row: Search Fields, Scope, Active Route Path Filter */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="w-3 h-3 text-slate-400 dark:text-[#666666] absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search fields or activities..."
-              className={`pl-7 pr-2.5 py-1 rounded-md text-[11px] w-44 sm:w-52 h-7 ${INPUT_FIELD_CLASS}`}
+              className={`pl-9 pr-3 py-1 rounded-lg text-[14px] w-52 sm:w-60 h-8 ${INPUT_FIELD_CLASS}`}
             />
           </div>
 
@@ -331,56 +389,47 @@ export function SingleScreenForm({
           <button
             type="button"
             onClick={() => setActivePathOnly((v) => !v)}
-            className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-medium h-7 cursor-pointer transition-all ${
+            className={`inline-flex items-center gap-1.5 px-3 rounded-lg border text-[13px] font-medium h-8 cursor-pointer transition-all ${
               activePathOnly
-                ? "bg-blue-50 dark:bg-[#1A1A1A] border-blue-300 dark:border-[#3A3A3A] text-blue-700 dark:text-white"
-                : "bg-white dark:bg-[#111111] border-slate-200 dark:border-[#242424] text-slate-600 dark:text-[#888888] hover:bg-slate-50 dark:hover:bg-[#1A1A1A]"
+                ? "bg-blue-50 dark:bg-blue-500/15 border-blue-300 dark:border-blue-500/40 text-blue-700 dark:text-blue-300"
+                : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
             }`}
           >
-            <Filter className="w-3 h-3" />
+            <Filter className="w-3.5 h-3.5" />
             Active Route
           </button>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="xs" onClick={() => setAllCollapsed(false)}>
-            <ChevronsUpDown className="w-3 h-3" /> Expand
-          </Button>
-          <Button variant="ghost" size="xs" onClick={() => setAllCollapsed(true)}>
-            <ChevronsDownUp className="w-3 h-3" /> Collapse
-          </Button>
         </div>
       </div>
 
       {/* Validation Result Banner */}
       {validatedSummary && (
         <div
-          className={`rounded-lg px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 animate-field-in ${
+          className={`rounded-xl px-4 py-3 text-[14px] flex flex-wrap items-center justify-between gap-2.5 animate-field-in ${
             validatedSummary.errorCount === 0
-              ? "bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300"
-              : "bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-300"
+              ? "bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 text-emerald-900 dark:text-emerald-200"
+              : "bg-rose-50 dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/40 text-rose-900 dark:text-rose-200"
           }`}
         >
           {validatedSummary.errorCount === 0 ? (
             <div className="flex items-center gap-2 font-medium">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               All visible required fields across {displayedActivities.length} sections passed
               validation.
             </div>
           ) : (
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 font-semibold">
-                <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 font-semibold">
+                <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
                 Found {validatedSummary.errorCount} validation error(s) in{" "}
                 {validatedSummary.sectionErrors.length} section(s):
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {validatedSummary.sectionErrors.map((se) => (
                   <button
                     key={se.activityName}
                     type="button"
                     onClick={() => scrollToSection(se.activityName)}
-                    className="px-2 py-0.5 rounded bg-white dark:bg-[#0A0A0A] border border-rose-200 dark:border-rose-500/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-[11px] font-medium cursor-pointer transition-colors"
+                    className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-rose-200 dark:border-rose-500/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-[13px] font-medium cursor-pointer transition-colors"
                   >
                     {se.activityName} ({se.count})
                   </button>
@@ -394,7 +443,7 @@ export function SingleScreenForm({
   );
 
   const navListContent = (
-    <div className="space-y-0.5">
+    <div className="space-y-1">
       {displayedActivities.map((act, idx) => {
         const sectionErrCount = flattenActivityFields(act.Fields).filter(
           (f) => validationErrors[f.Name]
@@ -407,30 +456,30 @@ export function SingleScreenForm({
             key={`${act.ActivityName}-${idx}`}
             type="button"
             onClick={() => scrollToSection(act.ActivityName)}
-            className={`w-full text-left px-2 py-1.5 rounded-md text-xs flex items-center justify-between gap-1.5 cursor-pointer transition-all ${
+            className={`w-full text-left px-2.5 py-2 rounded-lg text-[14px] flex items-center justify-between gap-2 cursor-pointer transition-all ${
               status === "error"
                 ? "bg-rose-50/90 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 font-medium"
                 : isFocused
-                ? "bg-blue-50 dark:bg-[#1A1A1A] text-blue-700 dark:text-white font-semibold ring-1 ring-blue-200/70 dark:ring-[#2E2E2E]"
-                : "hover:bg-slate-100/70 dark:hover:bg-[#161616] text-slate-700 dark:text-[#888888] dark:hover:text-[#EDEDED]"
+                ? "bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-semibold ring-1 ring-blue-200/80 dark:ring-blue-500/30"
+                : "hover:bg-slate-100/80 dark:hover:bg-zinc-800/70 text-slate-700 dark:text-zinc-300"
             }`}
           >
-            <span className="flex items-center gap-1.5 min-w-0">
+            <span className="flex items-center gap-2 min-w-0">
               {status === "error" ? (
-                <AlertCircle className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400 shrink-0" />
+                <AlertCircle className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0" />
               ) : status === "completed" ? (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
               ) : status === "active" ? (
-                <CircleDot className="w-3.5 h-3.5 text-blue-600 dark:text-white shrink-0" />
+                <CircleDot className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
               ) : (
-                <Circle className="w-3.5 h-3.5 text-slate-300 dark:text-[#404040] shrink-0" />
+                <Circle className="w-4 h-4 text-slate-300 dark:text-zinc-600 shrink-0" />
               )}
-              <span className="truncate text-[11px]">
+              <span className="truncate">
                 {idx + 1}. {act.ActivityName}
               </span>
             </span>
             {sectionErrCount > 0 && (
-              <span className="px-1.5 py-0 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-[10px] font-bold shrink-0">
+              <span className="px-1.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-[11px] font-bold shrink-0">
                 {sectionErrCount}
               </span>
             )}
@@ -458,8 +507,8 @@ export function SingleScreenForm({
             : status === "completed"
             ? "border-emerald-200/90 dark:border-emerald-500/35"
             : status === "active"
-            ? "border-slate-200/90 dark:border-[#242424] hover:border-slate-300 dark:hover:border-[#3A3A3A]"
-            : "border-slate-200/70 dark:border-[#242424]/80 opacity-95";
+            ? "border-slate-200/90 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700"
+            : "border-slate-200/70 dark:border-zinc-800/80 opacity-95";
 
         const badgeStepClass =
           status === "error"
@@ -467,50 +516,50 @@ export function SingleScreenForm({
             : status === "completed"
             ? "bg-emerald-600 text-white"
             : status === "active"
-            ? "bg-blue-600 dark:bg-white text-white dark:text-black"
-            : "bg-slate-200 dark:bg-[#111111] text-slate-600 dark:text-[#888888]";
+            ? "bg-blue-600 text-white"
+            : "bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400";
 
         return (
           <section
             id={secId}
             key={`${act.ActivityName}-${idx}`}
             onFocus={() => setFocusedSection(act.ActivityName)}
-            className={`bg-white dark:bg-[#0A0A0A] rounded-lg border shadow-2xs overflow-hidden scroll-mt-4 transition-all ${cardBorderClass}`}
+            className={`bg-white dark:bg-[#111114] rounded-xl border shadow-2xs overflow-hidden scroll-mt-4 transition-all ${cardBorderClass}`}
           >
             {/* Activity Card Header */}
             <button
               type="button"
               onClick={() => toggleCollapse(act.ActivityName)}
-              className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-[#111111]/60 hover:bg-slate-100/70 dark:hover:bg-[#161616] border-b border-slate-200/70 dark:border-[#242424] flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+              className="w-full px-4 py-3 bg-slate-50/70 dark:bg-zinc-900/50 hover:bg-slate-100/70 dark:hover:bg-zinc-800/70 border-b border-slate-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer transition-colors"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-3 min-w-0">
                 {isCollapsed ? (
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 dark:text-[#666666] shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-slate-400 dark:text-zinc-500 shrink-0" />
                 ) : (
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-[#666666] shrink-0" />
+                  <ChevronDown className="w-4 h-4 text-slate-400 dark:text-zinc-500 shrink-0" />
                 )}
                 <span
-                  className={`w-5 h-5 rounded-full text-[10px] font-semibold flex items-center justify-center shrink-0 ${badgeStepClass}`}
+                  className={`w-6 h-6 rounded-full text-[12px] font-semibold flex items-center justify-center shrink-0 ${badgeStepClass}`}
                 >
                   {status === "completed" ? (
-                    <CheckCircle2 className="w-3 h-3" />
+                    <CheckCircle2 className="w-3.5 h-3.5" />
                   ) : (
                     idx + 1
                   )}
                 </span>
                 <div className="min-w-0">
-                  <h2 className="text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-[#EDEDED] truncate">
+                  <h2 className="text-[17px] sm:text-[18px] font-semibold text-slate-900 dark:text-zinc-100 truncate">
                     {act.ActivityName}
                   </h2>
                   {act.Description && (
-                    <p className="text-[11px] text-slate-500 dark:text-[#888888] truncate max-w-xl">
+                    <p className="text-[13px] text-slate-500 dark:text-zinc-400 truncate max-w-2xl">
                       {act.Description}
                     </p>
                   )}
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {status === "error" && (
                   <Badge tone="rose">{sectionErrCount} required</Badge>
                 )}
@@ -518,7 +567,7 @@ export function SingleScreenForm({
                 {status === "active" && <Badge tone="blue">Active</Badge>}
                 {status === "pending" && <Badge tone="neutral">Pending</Badge>}
                 {act.RoleName && <Badge tone="amber">{act.RoleName}</Badge>}
-                <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-black text-slate-600 dark:text-[#888888] border border-transparent dark:border-[#242424] font-mono text-[10px]">
+                <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200/70 dark:border-zinc-700 font-mono text-[12px]">
                   {act.Type || "form"}
                 </span>
               </div>
@@ -526,7 +575,7 @@ export function SingleScreenForm({
 
             {/* Activity Card Body */}
             {!isCollapsed && (
-              <div className="p-3.5 sm:p-4 space-y-3.5">
+              <div className="p-4 sm:p-5 space-y-4">
                 {t === "parcelsearch" ? (
                   <ParcelSearchView activity={act} values={values} onBulkChange={onBulkChange} />
                 ) : t === "required-user" ? (
@@ -561,21 +610,21 @@ export function SingleScreenForm({
                 ) : t === "callworkflow" ? (
                   <CallWorkflowView activity={act} />
                 ) : t === "end" || t === "complete" || t === "optional-complete" ? (
-                  <div className="text-xs text-slate-600 dark:text-[#888888] bg-slate-50 dark:bg-black border border-slate-200 dark:border-[#242424] rounded-lg p-3">
+                  <div className="text-[14px] text-slate-600 dark:text-zinc-300 bg-slate-50 dark:bg-zinc-900/50 border border-slate-200 dark:border-zinc-800 rounded-xl p-4">
                     Terminal activity:{" "}
-                    <strong className="text-slate-900 dark:text-[#EDEDED]">
+                    <strong className="text-slate-900 dark:text-zinc-100">
                       {act.ActivityName}
                     </strong>
                     {act.Description ? ` — ${act.Description}` : ""}
                   </div>
                 ) : visibleFields.length === 0 ? (
-                  <div className="text-xs text-slate-400 dark:text-[#666666] italic py-1.5">
+                  <div className="text-[14px] text-slate-400 dark:text-zinc-500 italic py-2">
                     No visible fields in this section (hidden by current conditions or empty).
                   </div>
                 ) : (
-                  <div className="space-y-3.5">
+                  <div className="space-y-4">
                     {act.HelpText && (
-                      <p className="text-xs text-slate-600 dark:text-[#888888] bg-slate-50 dark:bg-black border border-slate-200/70 dark:border-[#242424] rounded-lg px-3 py-2">
+                      <p className="text-[14px] text-slate-600 dark:text-zinc-300 bg-slate-50 dark:bg-zinc-900/50 border border-slate-200/70 dark:border-zinc-800 rounded-xl px-4 py-3">
                         {act.HelpText}
                       </p>
                     )}
@@ -598,34 +647,34 @@ export function SingleScreenForm({
       })}
 
       {displayedActivities.length === 0 && (
-        <div className="bg-white dark:bg-[#0A0A0A] border border-slate-200 dark:border-[#242424] rounded-lg p-8 text-center text-xs text-slate-500 dark:text-[#888888]">
+        <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-zinc-800 rounded-xl p-10 text-center text-[14px] text-slate-500 dark:text-zinc-400">
           No sections match your current filters. Switch scope to &quot;All&quot; or clear the
           search filter.
         </div>
       )}
 
       {/* Bottom Action Bar */}
-      <div className="bg-white dark:bg-[#0A0A0A] border border-slate-200 dark:border-[#242424] rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-zinc-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
         <Button
           variant="outline"
-          size="xs"
+          size="sm"
           onClick={() => {
             setValidationErrors({});
             setValidatedSummary(null);
             onResetAll();
           }}
         >
-          <RotateCcw className="w-3.5 h-3.5" /> Reset All
+          <RotateCcw className="w-4 h-4" /> Reset All
         </Button>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="xs" onClick={handleValidateAll}>
+          <Button variant="outline" size="sm" onClick={handleValidateAll}>
             Validate Form
           </Button>
-          <Button variant="subtle-blue" size="xs" onClick={() => onOpenPdfCenter()}>
+          <Button variant="subtle-blue" size="sm" onClick={() => onOpenPdfCenter()}>
             Preview PDFs
           </Button>
-          <Button variant="primary" size="xs" onClick={handleSubmitFull}>
+          <Button variant="primary" size="sm" onClick={handleSubmitFull}>
             Submit Application
           </Button>
         </div>
@@ -633,35 +682,35 @@ export function SingleScreenForm({
     </>
   );
 
-  // Embedded IDE Preview Mode: single clean scroll pane, collapsible nav drawer, zero nested scrollbars
+  // Embedded IDE Preview Mode
   if (embedded) {
     return (
-      <div className="h-full min-h-0 flex flex-col overflow-hidden bg-[#f8fafc] dark:bg-black">
-        <div className="shrink-0 bg-white dark:bg-[#0A0A0A] border-b border-slate-200 dark:border-[#242424] px-3 py-2">
+      <div className="h-full min-h-0 flex flex-col overflow-hidden bg-[#f8fafc] dark:bg-[#09090b]">
+        <div className="shrink-0 bg-white dark:bg-[#111114] border-b border-slate-200 dark:border-zinc-800 px-3.5 py-2.5">
           {toolbarContent}
         </div>
 
         <div className="flex-1 min-h-0 flex relative overflow-hidden">
           {activityNavOpen && (
-            <aside className="w-52 sm:w-56 shrink-0 border-r border-slate-200 dark:border-[#242424] bg-white dark:bg-black flex flex-col min-h-0">
-              <div className="px-2.5 py-2 border-b border-slate-100 dark:border-[#242424] flex items-center justify-between shrink-0">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#666666]">
+            <aside className="w-60 sm:w-64 shrink-0 border-r border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0c0c0f] flex flex-col min-h-0">
+              <div className="px-3 py-2.5 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between shrink-0">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   Activity Navigation
                 </span>
                 <button
                   type="button"
                   onClick={() => setActivityNavOpen(false)}
                   title="Collapse activity navigation"
-                  className="p-0.5 rounded text-slate-400 dark:text-[#666666] hover:text-slate-700 dark:hover:text-[#EDEDED] hover:bg-slate-100 dark:hover:bg-[#161616] cursor-pointer"
+                  className="p-1 rounded text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="flex-1 min-h-0 overflow-y-auto p-1.5">{navListContent}</div>
+              <div className="flex-1 min-h-0 overflow-y-auto p-2">{navListContent}</div>
             </aside>
           )}
 
-          <div className="flex-1 min-w-0 min-h-0 overflow-y-auto p-3 space-y-3">
+          <div className="flex-1 min-w-0 min-h-0 overflow-y-auto p-4 space-y-4">
             {formSectionsContent}
           </div>
         </div>
@@ -671,34 +720,34 @@ export function SingleScreenForm({
 
   // Standalone Full Form Tab Mode
   return (
-    <div className="space-y-3">
-      <Card className="p-3 sticky top-0 z-20 bg-white/95 dark:bg-[#0A0A0A]/95 backdrop-blur-md">
+    <div className="max-w-7xl w-full mx-auto space-y-4">
+      <Card className="p-4 sticky top-0 z-20 bg-white/95 dark:bg-[#111114]/95 backdrop-blur-md">
         {toolbarContent}
       </Card>
 
-      <div className="flex flex-col lg:flex-row gap-3 items-start">
+      <div className="flex flex-col lg:flex-row gap-4 items-start">
         {activityNavOpen && (
-          <aside className="w-full lg:w-60 shrink-0 lg:sticky lg:top-[106px]">
-            <Card className="p-2.5 space-y-1.5">
-              <div className="px-1.5 pb-1.5 border-b border-slate-100 dark:border-[#242424] flex items-center justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#666666]">
+          <aside className="w-full lg:w-68 shrink-0 lg:sticky lg:top-[124px]">
+            <Card className="p-3 space-y-2">
+              <div className="px-1.5 pb-2 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   Activity Navigation ({displayedActivities.length})
                 </span>
                 <button
                   type="button"
                   onClick={() => setActivityNavOpen(false)}
                   title="Collapse activity navigation"
-                  className="p-0.5 rounded text-slate-400 dark:text-[#666666] hover:text-slate-700 dark:hover:text-[#EDEDED] hover:bg-slate-100 dark:hover:bg-[#161616] cursor-pointer"
+                  className="p-1 rounded text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
                 >
-                  <PanelLeftClose className="w-3.5 h-3.5" />
+                  <PanelLeftClose className="w-4 h-4" />
                 </button>
               </div>
-              <div className="max-h-[calc(100vh-220px)] overflow-y-auto">{navListContent}</div>
+              <div className="max-h-[calc(100vh-240px)] overflow-y-auto">{navListContent}</div>
             </Card>
           </aside>
         )}
 
-        <div className="flex-1 min-w-0 w-full space-y-3">{formSectionsContent}</div>
+        <div className="flex-1 min-w-0 w-full space-y-4">{formSectionsContent}</div>
       </div>
     </div>
   );

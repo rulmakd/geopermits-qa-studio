@@ -28,7 +28,8 @@ loader.config({ paths: { vs: "/vs" } });
 interface LivePdfHtmlEditorProps {
   workflow: WorkflowDefinition;
   values: FormValues;
-  editorTheme: "vs" | "vs-dark" | "geopermits-dark";
+  editorTheme: "vs" | "vs-dark" | "geopermits-dark" | "geopermits-light";
+  editorFontSize?: number;
   onSyncTemplateToJson: (activityName: string, updatedHtml: string) => void;
 }
 
@@ -36,6 +37,7 @@ export function LivePdfHtmlEditor({
   workflow,
   values,
   editorTheme,
+  editorFontSize = 15,
   onSyncTemplateToJson,
 }: LivePdfHtmlEditorProps) {
   const templates = useMemo(
@@ -236,16 +238,16 @@ export function LivePdfHtmlEditor({
 
   if (templates.length === 0) {
     return (
-      <div className="h-full flex items-center justify-center p-6 bg-[#f8fafc] dark:bg-black">
-        <div className="bg-white dark:bg-[#0A0A0A] border border-slate-200 dark:border-[#242424] rounded-xl p-10 text-center space-y-2.5 max-w-md shadow-2xs">
-          <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#111111] text-slate-400 dark:text-[#666666] flex items-center justify-center mx-auto">
-            <FileText className="w-5 h-5" />
+      <div className="h-full flex items-center justify-center p-6 bg-[#f8fafc] dark:bg-[#09090b]">
+        <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-zinc-800 rounded-2xl p-10 text-center space-y-3 max-w-md shadow-2xs">
+          <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 flex items-center justify-center mx-auto">
+            <FileText className="w-6 h-6" />
           </div>
-          <div className="text-sm font-semibold text-slate-900 dark:text-[#EDEDED]">
+          <div className="text-[18px] font-semibold text-slate-900 dark:text-zinc-100">
             No MigrationHTMLTemplate Found
           </div>
-          <p className="text-xs text-slate-500 dark:text-[#888888]">
-            This workflow JSON does not currently contain a <code className="font-mono bg-slate-100 dark:bg-[#111111] px-1 py-0.5 rounded">printtemplate</code> activity or <code className="font-mono bg-slate-100 dark:bg-[#111111] px-1 py-0.5 rounded">MigrationHTMLTemplate</code> property.
+          <p className="text-[14px] text-slate-500 dark:text-zinc-400">
+            This workflow JSON does not currently contain a <code className="font-mono bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">printtemplate</code> activity or <code className="font-mono bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">MigrationHTMLTemplate</code> property.
           </p>
         </div>
       </div>
@@ -253,18 +255,18 @@ export function LivePdfHtmlEditor({
   }
 
   return (
-    <div className="h-full min-h-0 flex flex-col bg-[#f8fafc] dark:bg-black overflow-hidden">
+    <div className="h-full min-h-0 flex flex-col bg-[#f8fafc] dark:bg-[#09090b] overflow-hidden">
       {/* PDF HTML Editor Toolbar */}
-      <div className="shrink-0 bg-white dark:bg-[#0A0A0A] border-b border-slate-200 dark:border-[#242424] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="shrink-0 bg-white dark:bg-[#111114] border-b border-slate-200 dark:border-zinc-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#EDEDED]">
-            <Code2 className="w-4 h-4 text-blue-600 dark:text-white" />
+          <div className="flex items-center gap-1.5 text-[14px] font-semibold text-slate-800 dark:text-zinc-200">
+            <Code2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             <span>Template:</span>
           </div>
           <select
             value={activeTemplate?.ActivityName || ""}
             onChange={(e) => setSelectedName(e.target.value)}
-            className={`rounded-lg px-2.5 py-1 text-xs font-medium max-w-[240px] ${SELECT_FIELD_CLASS}`}
+            className={`rounded-lg px-3 h-8 text-[14px] font-medium max-w-[260px] ${SELECT_FIELD_CLASS}`}
           >
             {templates.map((tpl) => (
               <option key={tpl.ActivityName} value={tpl.ActivityName}>
@@ -276,7 +278,7 @@ export function LivePdfHtmlEditor({
           {isTemplateDirty && <Badge tone="amber">Unsynced HTML Edits</Badge>}
           {justSynced && (
             <Badge tone="emerald">
-              <Check className="w-3 h-3" /> Synced to JSON
+              <Check className="w-3.5 h-3.5" /> Synced to JSON
             </Badge>
           )}
         </div>
@@ -285,7 +287,7 @@ export function LivePdfHtmlEditor({
           <select
             value={pageSize}
             onChange={(e) => setPageSize(e.target.value as "A4" | "Letter")}
-            className={`rounded-lg px-2 py-1 text-xs ${SELECT_FIELD_CLASS}`}
+            className={`rounded-lg px-2.5 h-8 text-[14px] ${SELECT_FIELD_CLASS}`}
           >
             <option value="A4">A4</option>
             <option value="Letter">Letter</option>
@@ -294,42 +296,42 @@ export function LivePdfHtmlEditor({
           <select
             value={orientation}
             onChange={(e) => setOrientation(e.target.value as "portrait" | "landscape")}
-            className={`rounded-lg px-2 py-1 text-xs ${SELECT_FIELD_CLASS}`}
+            className={`rounded-lg px-2.5 h-8 text-[14px] ${SELECT_FIELD_CLASS}`}
           >
             <option value="portrait">Portrait</option>
             <option value="landscape">Landscape</option>
           </select>
 
-          <div className="inline-flex items-center border border-slate-200 dark:border-[#242424] rounded-lg bg-white dark:bg-[#111111] overflow-hidden">
+          <div className="inline-flex items-center border border-slate-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-zinc-900 h-8 overflow-hidden">
             <button
               type="button"
               onClick={() => setZoom((z) => Math.max(45, z - 10))}
-              className="p-1.5 text-slate-500 dark:text-[#888888] hover:text-slate-900 dark:hover:text-[#EDEDED] hover:bg-slate-50 dark:hover:bg-[#1A1A1A] cursor-pointer"
+              className="p-1.5 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
               title="Zoom out"
             >
-              <ZoomOut className="w-3.5 h-3.5" />
+              <ZoomOut className="w-4 h-4" />
             </button>
-            <span className="px-2 text-xs font-medium text-slate-700 dark:text-[#EDEDED] tabular-nums">{zoom}%</span>
+            <span className="px-2 text-[14px] font-medium text-slate-800 dark:text-zinc-200 tabular-nums">{zoom}%</span>
             <button
               type="button"
               onClick={() => setZoom((z) => Math.min(125, z + 10))}
-              className="p-1.5 text-slate-500 dark:text-[#888888] hover:text-slate-900 dark:hover:text-[#EDEDED] hover:bg-slate-50 dark:hover:bg-[#1A1A1A] cursor-pointer"
+              className="p-1.5 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
               title="Zoom in"
             >
-              <ZoomIn className="w-3.5 h-3.5" />
+              <ZoomIn className="w-4 h-4" />
             </button>
           </div>
 
           <button
             type="button"
             onClick={() => setShowGuides((v) => !v)}
-            className={`px-2.5 py-1 rounded-lg border text-xs font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
+            className={`px-3 h-8 rounded-lg border text-[14px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
               showGuides
-                ? "bg-blue-50 dark:bg-[#1A1A1A] border-blue-300 dark:border-[#3A3A3A] text-blue-700 dark:text-white"
-                : "bg-white dark:bg-[#111111] border-slate-200 dark:border-[#242424] text-slate-600 dark:text-[#888888] hover:bg-slate-50 dark:hover:bg-[#1A1A1A]"
+                ? "bg-blue-50 dark:bg-blue-500/15 border-blue-300 dark:border-blue-500/40 text-blue-700 dark:text-blue-300"
+                : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
             }`}
           >
-            <Ruler className="w-3.5 h-3.5" /> Guides
+            <Ruler className="w-4 h-4" /> Guides
           </button>
 
           {isTemplateDirty && activeTemplate && (
@@ -345,7 +347,7 @@ export function LivePdfHtmlEditor({
                   })
                 }
               >
-                <RefreshCw className="w-3 h-3" /> Revert HTML
+                <RefreshCw className="w-3.5 h-3.5" /> Revert HTML
               </Button>
               <Button
                 variant="primary"
@@ -361,13 +363,13 @@ export function LivePdfHtmlEditor({
                   setTimeout(() => setJustSynced(false), 2500);
                 }}
               >
-                <Check className="w-3.5 h-3.5" /> Sync HTML to JSON
+                <Check className="w-4 h-4" /> Sync HTML to JSON
               </Button>
             </>
           )}
 
           <Button variant="outline" size="xs" onClick={handlePrintPdf}>
-            <Printer className="w-3.5 h-3.5" /> Print
+            <Printer className="w-4 h-4" /> Print
           </Button>
           <Button
             variant="primary"
@@ -375,24 +377,24 @@ export function LivePdfHtmlEditor({
             disabled={exportingPdf}
             onClick={handleDownloadPdf}
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-4 h-4" />
             {exportingPdf ? "Exporting..." : "PDF"}
           </Button>
         </div>
       </div>
 
       {exportNotice && (
-        <div className="shrink-0 bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-500/30 px-3.5 py-1.5 text-xs text-amber-800 dark:text-amber-300">
+        <div className="shrink-0 bg-amber-50 dark:bg-amber-950/60 border-b border-amber-300 dark:border-amber-500/40 px-4 py-2 text-[14px] text-amber-900 dark:text-amber-200">
           {exportNotice}
         </div>
       )}
 
       {missingTokens.length > 0 && (
-        <div className="shrink-0 bg-amber-50/90 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-500/30 px-3.5 py-1.5 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-2">
+        <div className="shrink-0 bg-amber-50/90 dark:bg-amber-950/60 border-b border-amber-300 dark:border-amber-500/40 px-4 py-2 text-[14px] text-amber-900 dark:text-amber-200 flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div>
             <strong>{missingTokens.length} unmapped token(s):</strong>{" "}
-            <span className="font-mono text-[11px]">
+            <span className="font-mono text-[13px]">
               {missingTokens.map((t) => `\${${t}}`).join(", ")}
             </span>
           </div>
@@ -407,12 +409,12 @@ export function LivePdfHtmlEditor({
           minRatio={25}
           maxRatio={75}
           left={
-            <div className="h-full min-h-0 bg-white dark:bg-black flex flex-col overflow-hidden">
-              <div className="h-8 shrink-0 px-3 border-b border-slate-200 dark:border-[#242424] bg-slate-50/80 dark:bg-[#0A0A0A] flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-700 dark:text-[#EDEDED] truncate">
+            <div className="h-full min-h-0 bg-white dark:bg-[#09090b] flex flex-col overflow-hidden">
+              <div className="h-10 shrink-0 px-3.5 border-b border-slate-200 dark:border-zinc-800 bg-slate-50/80 dark:bg-[#111114] flex items-center justify-between text-[14px]">
+                <span className="font-semibold text-slate-800 dark:text-zinc-200 truncate">
                   MigrationHTMLTemplate (HTML / CSS)
                 </span>
-                <span className="text-[11px] text-slate-400 dark:text-[#666666] font-mono">html</span>
+                <span className="text-[12px] text-slate-400 dark:text-zinc-500 font-mono">html</span>
               </div>
               <div className="flex-1 min-h-0">
                 <Editor
@@ -430,15 +432,15 @@ export function LivePdfHtmlEditor({
                   }}
                   options={{
                     minimap: { enabled: false },
-                    fontSize: 12.5,
-                    lineHeight: 19,
+                    fontSize: editorFontSize,
+                    lineHeight: Math.round(editorFontSize * 1.6),
                     lineNumbers: "on",
                     folding: true,
                     wordWrap: "on",
                     scrollBeyondLastLine: false,
                     automaticLayout: true,
                     tabSize: 2,
-                    padding: { top: 8, bottom: 8 },
+                    padding: { top: 10, bottom: 10 },
                   }}
                 />
               </div>

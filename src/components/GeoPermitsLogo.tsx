@@ -10,8 +10,8 @@ export function GeoPermitsLogo({ className = "w-8 h-8" }: { className?: string }
     >
       <defs>
         <linearGradient id="gpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#1e3a8a" />
-          <stop offset="100%" stopColor="#2563eb" />
+          <stop offset="0%" stopColor="#1d4ed8" />
+          <stop offset="100%" stopColor="#3b82f6" />
         </linearGradient>
       </defs>
       <rect
@@ -21,28 +21,25 @@ export function GeoPermitsLogo({ className = "w-8 h-8" }: { className?: string }
         height="60"
         rx="16"
         fill="url(#gpGrad)"
-        className="dark:fill-white"
       />
       <rect
-        x="17"
+        x="16"
         y="17"
         width="26"
-        height="26"
-        rx="4"
+        height="28"
+        rx="5"
         fill="none"
-        stroke="currentColor"
-        strokeOpacity="0.9"
+        stroke="#ffffff"
+        strokeOpacity="0.92"
         strokeWidth="3.2"
-        className="text-white dark:text-black"
       />
       <path
-        d="M23 31 L29.5 37.5 L47 16"
+        d="M22.5 31.5 L29 38 L47.5 16.5"
         fill="none"
-        stroke="currentColor"
-        strokeWidth="4.2"
+        stroke="#ffffff"
+        strokeWidth="4.4"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="text-white dark:text-black"
       />
     </svg>
   );

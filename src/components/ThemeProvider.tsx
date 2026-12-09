@@ -5,13 +5,35 @@ import { Monitor, Moon, Sun } from "lucide-react";
 
 export type ThemeMode = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
+export type EditorThemePreference = "system" | "light" | "dark";
+export type UiDensity = "comfortable" | "compact";
+export type SidebarDefaultState = "expanded" | "collapsed";
+
+export interface AppPreferences {
+  editorFontSize: number;
+  editorTheme: EditorThemePreference;
+  sidebarDefaultState: SidebarDefaultState;
+  uiDensity: UiDensity;
+}
+
+export const DEFAULT_PREFERENCES: AppPreferences = {
+  editorFontSize: 15,
+  editorTheme: "system",
+  sidebarDefaultState: "expanded",
+  uiDensity: "comfortable",
+};
 
 export const THEME_STORAGE_KEY = "geopermits-qa-theme";
+export const PREFS_STORAGE_KEY = "geopermits-qa-preferences";
+export const SIDEBAR_STORAGE_KEY = "geopermits-qa-sidebar-collapsed";
 
 interface ThemeContextValue {
   theme: ThemeMode;
   resolvedTheme: ResolvedTheme;
   setTheme: (mode: ThemeMode) => void;
+  preferences: AppPreferences;
+  updatePreferences: (patch: Partial<AppPreferences>) => void;
+  resetPreferences: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
@@ -29,26 +51,68 @@ function applyThemeToDom(resolved: ResolvedTheme) {
   root.style.colorScheme = resolved;
 }
 
+function applyDensityToDom(density: UiDensity) {
+  if (typeof document === "undefined") return;
+  document.documentElement.dataset.density = density;
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>("system");
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("light");
+  const [preferences, setPreferences] = useState<AppPreferences>(DEFAULT_PREFERENCES);
 
-  // Sync initial preference from localStorage on client mount
+  // Sync initial preferences from localStorage on client mount
   useEffect(() => {
-    let saved: ThemeMode = "system";
+    let savedTheme: ThemeMode = "system";
     try {
       const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
       if (raw === "light" || raw === "dark" || raw === "system") {
-        saved = raw;
+        savedTheme = raw;
       }
     } catch {
       // Ignore storage errors
     }
 
-    const resolved = saved === "system" ? getSystemTheme() : saved;
-    setThemeState(saved);
+    const resolved = savedTheme === "system" ? getSystemTheme() : savedTheme;
+    setThemeState(savedTheme);
     setResolvedTheme(resolved);
     applyThemeToDom(resolved);
+
+    let nextPrefs = { ...DEFAULT_PREFERENCES };
+    try {
+      const rawPrefs = window.localStorage.getItem(PREFS_STORAGE_KEY);
+      if (rawPrefs) {
+        const parsed = JSON.parse(rawPrefs) as Partial<AppPreferences>;
+        if (
+          typeof parsed.editorFontSize === "number" &&
+          parsed.editorFontSize >= 13 &&
+          parsed.editorFontSize <= 20
+        ) {
+          nextPrefs.editorFontSize = parsed.editorFontSize;
+        }
+        if (
+          parsed.editorTheme === "system" ||
+          parsed.editorTheme === "light" ||
+          parsed.editorTheme === "dark"
+        ) {
+          nextPrefs.editorTheme = parsed.editorTheme;
+        }
+        if (
+          parsed.sidebarDefaultState === "expanded" ||
+          parsed.sidebarDefaultState === "collapsed"
+        ) {
+          nextPrefs.sidebarDefaultState = parsed.sidebarDefaultState;
+        }
+        if (parsed.uiDensity === "comfortable" || parsed.uiDensity === "compact") {
+          nextPrefs.uiDensity = parsed.uiDensity;
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    setPreferences(nextPrefs);
+    applyDensityToDom(nextPrefs.uiDensity);
   }, []);
 
   // Listen for OS theme changes when in "system" mode
@@ -80,8 +144,48 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const updatePreferences = useCallback((patch: Partial<AppPreferences>) => {
+    setPreferences((prev) => {
+      const next = { ...prev, ...patch };
+      applyDensityToDom(next.uiDensity);
+      try {
+        window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next));
+        if (patch.sidebarDefaultState) {
+          window.localStorage.setItem(
+            SIDEBAR_STORAGE_KEY,
+            String(patch.sidebarDefaultState === "collapsed")
+          );
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const resetPreferences = useCallback(() => {
+    setTheme("system");
+    setPreferences(DEFAULT_PREFERENCES);
+    applyDensityToDom(DEFAULT_PREFERENCES.uiDensity);
+    try {
+      window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(DEFAULT_PREFERENCES));
+      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, "false");
+    } catch {
+      // Ignore storage errors
+    }
+  }, [setTheme]);
+
   return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        resolvedTheme,
+        setTheme,
+        preferences,
+        updatePreferences,
+        resetPreferences,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );
@@ -99,16 +203,16 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
   const { theme, setTheme } = useTheme();
 
   const options: { value: ThemeMode; label: string; icon: React.ReactNode }[] = [
-    { value: "light", label: "Light", icon: <Sun className="w-3.5 h-3.5" /> },
-    { value: "dark", label: "Dark", icon: <Moon className="w-3.5 h-3.5" /> },
-    { value: "system", label: "System", icon: <Monitor className="w-3.5 h-3.5" /> },
+    { value: "light", label: "Light", icon: <Sun className="w-4 h-4" /> },
+    { value: "dark", label: "Dark", icon: <Moon className="w-4 h-4" /> },
+    { value: "system", label: "System", icon: <Monitor className="w-4 h-4" /> },
   ];
 
   return (
     <div
       role="group"
       aria-label="Color theme"
-      className="inline-flex items-center rounded-lg bg-slate-100 dark:bg-black p-0.5 border border-slate-200/80 dark:border-[#242424]"
+      className="inline-flex items-center rounded-lg bg-slate-100 dark:bg-zinc-900 p-1 border border-slate-200/80 dark:border-zinc-800"
     >
       {options.map((opt) => {
         const active = theme === opt.value;
@@ -119,14 +223,14 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
             onClick={() => setTheme(opt.value)}
             title={`${opt.label} theme`}
             aria-pressed={active}
-            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-all duration-150 cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-all duration-150 cursor-pointer ${
               active
-                ? "bg-white dark:bg-[#1A1A1A] text-slate-900 dark:text-[#EDEDED] shadow-xs dark:shadow-none ring-1 ring-slate-200/70 dark:ring-[#2E2E2E]"
-                : "text-slate-500 dark:text-[#888888] hover:text-slate-900 dark:hover:text-[#EDEDED]"
+                ? "bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 shadow-xs ring-1 ring-slate-200/70 dark:ring-zinc-700"
+                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
             }`}
           >
             {opt.icon}
-            {!compact && <span className="hidden lg:inline">{opt.label}</span>}
+            {!compact && <span>{opt.label}</span>}
           </button>
         );
       })}

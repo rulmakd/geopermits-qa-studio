@@ -84,7 +84,7 @@ export function ParcelSearchView({ activity, values, onBulkChange }: ParcelSearc
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-slate-600 dark:text-[#888888]">
+        <p className="text-[14px] text-slate-600 dark:text-zinc-400">
           {activity.HelpText || "Search for your parcel by ID, owner name, or property address."}
         </p>
 
@@ -104,14 +104,14 @@ export function ParcelSearchView({ activity, values, onBulkChange }: ParcelSearc
       </div>
 
       {tab === "MAP" ? (
-        <div className="border border-slate-200 dark:border-[#242424] rounded-xl bg-slate-50/70 dark:bg-black p-6 text-center space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-[#1A1A1A] text-blue-600 dark:text-white flex items-center justify-center mx-auto">
+        <div className="border border-slate-200 dark:border-zinc-800 rounded-xl bg-slate-50/70 dark:bg-zinc-900/40 p-6 text-center space-y-3">
+          <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto">
             <MapPin className="w-5 h-5" />
           </div>
-          <div className="text-sm font-semibold text-slate-800 dark:text-[#EDEDED]">
+          <div className="text-[17px] font-semibold text-slate-900 dark:text-zinc-100">
             Interactive GIS Map Simulator (Offline QA Mode)
           </div>
-          <p className="text-xs text-slate-500 dark:text-[#888888] max-w-md mx-auto">
+          <p className="text-[14px] text-slate-500 dark:text-zinc-400 max-w-md mx-auto">
             Click any parcel pin below to populate all PARCEL_SEARCH_* external source fields.
           </p>
           <div className="flex flex-wrap justify-center gap-2 pt-1">
@@ -123,10 +123,10 @@ export function ParcelSearchView({ activity, values, onBulkChange }: ParcelSearc
                   selectParcel(p);
                   setHasSearched(true);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-all ${
+                className={`px-3.5 py-2 rounded-lg text-[14px] font-medium border cursor-pointer transition-all ${
                   selectedParcelId === p.ParcelID
-                    ? "bg-blue-600 dark:bg-white text-white dark:text-black border-blue-600 dark:border-white shadow-xs"
-                    : "bg-white dark:bg-[#111111] text-slate-700 dark:text-[#EDEDED] border-slate-200 dark:border-[#242424] hover:border-blue-300 dark:hover:border-white/60 hover:bg-blue-50/50 dark:hover:bg-[#1A1A1A]"
+                    ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                    : "bg-white dark:bg-[#111114] text-slate-700 dark:text-zinc-200 border-slate-200 dark:border-zinc-800 hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-zinc-800"
                 }`}
               >
                 {p.ParcelID} — {p.Address}
@@ -137,9 +137,9 @@ export function ParcelSearchView({ activity, values, onBulkChange }: ParcelSearc
       ) : (
         <>
           {tab === "SEARCH" && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-slate-600 dark:text-[#888888]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div className="space-y-1.5">
+                <label className="text-[14px] font-medium text-slate-700 dark:text-zinc-300">
                   Parcel ID
                 </label>
                 <div className="flex gap-1.5">
@@ -148,20 +148,20 @@ export function ParcelSearchView({ activity, values, onBulkChange }: ParcelSearc
                     value={parcelIdQuery}
                     onChange={(e) => setParcelIdQuery(e.target.value)}
                     placeholder="e.g. 211-30-0"
-                    className={`w-full rounded-lg px-3 py-1.5 text-xs ${INPUT_FIELD_CLASS}`}
+                    className={`w-full rounded-lg px-3 py-2 text-[15px] ${INPUT_FIELD_CLASS}`}
                   />
                   <Button
                     variant="primary"
-                    size="xs"
+                    size="sm"
                     onClick={() => handleSearch(`Parcel ID: ${parcelIdQuery || "All"}`)}
                   >
-                    <Search className="w-3.5 h-3.5" />
+                    <Search className="w-4 h-4" />
                   </Button>
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-slate-600 dark:text-[#888888]">
+              <div className="space-y-1.5">
+                <label className="text-[14px] font-medium text-slate-700 dark:text-zinc-300">
                   Property Owner
                 </label>
                 <div className="flex gap-1.5">
@@ -170,20 +170,20 @@ export function ParcelSearchView({ activity, values, onBulkChange }: ParcelSearc
                     value={ownerQuery}
                     onChange={(e) => setOwnerQuery(e.target.value)}
                     placeholder="e.g. OMASTA"
-                    className={`w-full rounded-lg px-3 py-1.5 text-xs ${INPUT_FIELD_CLASS}`}
+                    className={`w-full rounded-lg px-3 py-2 text-[15px] ${INPUT_FIELD_CLASS}`}
                   />
                   <Button
                     variant="primary"
-                    size="xs"
+                    size="sm"
                     onClick={() => handleSearch(`Property Owner: ${ownerQuery || "All"}`)}
                   >
-                    <Search className="w-3.5 h-3.5" />
+                    <Search className="w-4 h-4" />
                   </Button>
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-slate-600 dark:text-[#888888]">
+              <div className="space-y-1.5">
+                <label className="text-[14px] font-medium text-slate-700 dark:text-zinc-300">
                   Property Address
                 </label>
                 <div className="flex gap-1.5">
@@ -192,14 +192,14 @@ export function ParcelSearchView({ activity, values, onBulkChange }: ParcelSearc
                     value={addressQuery}
                     onChange={(e) => setAddressQuery(e.target.value)}
                     placeholder="e.g. 123"
-                    className={`w-full rounded-lg px-3 py-1.5 text-xs ${INPUT_FIELD_CLASS}`}
+                    className={`w-full rounded-lg px-3 py-2 text-[15px] ${INPUT_FIELD_CLASS}`}
                   />
                   <Button
                     variant="primary"
-                    size="xs"
+                    size="sm"
                     onClick={() => handleSearch(`Property Address: ${addressQuery || "All"}`)}
                   >
-                    <Search className="w-3.5 h-3.5" />
+                    <Search className="w-4 h-4" />
                   </Button>
                 </div>
               </div>
@@ -207,16 +207,16 @@ export function ParcelSearchView({ activity, values, onBulkChange }: ParcelSearc
           )}
 
           {(hasSearched || tab === "MY PARCELS") && (
-            <div className="space-y-2 pt-1">
-              <div className="text-[11px] text-slate-500 dark:text-[#888888]">
+            <div className="space-y-2.5 pt-1">
+              <div className="text-[13px] text-slate-500 dark:text-zinc-400">
                 Showing results for{" "}
-                <strong className="text-slate-800 dark:text-[#EDEDED]">
+                <strong className="text-slate-800 dark:text-zinc-200">
                   {tab === "MY PARCELS" ? "My Parcels" : activeQueryLabel}
                 </strong>
               </div>
-              <div className="overflow-x-auto border border-slate-200 dark:border-[#242424] rounded-xl bg-white dark:bg-[#0A0A0A]">
-                <table className="w-full text-xs text-left border-collapse">
-                  <thead className="bg-slate-50/90 dark:bg-black/70 text-slate-500 dark:text-[#888888] border-b border-slate-200 dark:border-[#242424] text-[10px] uppercase tracking-wider font-semibold">
+              <div className="overflow-x-auto border border-slate-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-[#111114]">
+                <table className="w-full text-[14px] text-left border-collapse">
+                  <thead className="bg-slate-50/90 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400 border-b border-slate-200 dark:border-zinc-800 text-[12px] uppercase tracking-wider font-semibold">
                     <tr>
                       <th className="py-2.5 px-3 w-10"></th>
                       <th className="py-2.5 px-3">Parcel ID</th>
@@ -226,7 +226,7 @@ export function ParcelSearchView({ activity, values, onBulkChange }: ParcelSearc
                       <th className="py-2.5 px-3 text-right">Acres</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-[#1F1F1F]">
+                  <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
                     {filteredParcels.map((p) => {
                       const isSel = selectedParcelId === p.ParcelID;
                       return (
@@ -235,32 +235,32 @@ export function ParcelSearchView({ activity, values, onBulkChange }: ParcelSearc
                           onClick={() => selectParcel(p)}
                           className={`cursor-pointer transition-colors ${
                             isSel
-                              ? "bg-blue-50/70 dark:bg-[#1A1A1A]"
-                              : "hover:bg-slate-50/80 dark:hover:bg-[#161616]/60"
+                              ? "bg-blue-50/70 dark:bg-blue-500/15"
+                              : "hover:bg-slate-50/80 dark:hover:bg-zinc-800/50"
                           }`}
                         >
-                          <td className="py-2.5 px-3 text-center">
+                          <td className="py-3 px-3 text-center">
                             <input
                               type="radio"
                               name="parcelSelection"
                               checked={isSel}
                               onChange={() => selectParcel(p)}
-                              className="w-4 h-4 text-blue-600 accent-blue-600 dark:accent-white cursor-pointer"
+                              className="w-4 h-4 text-blue-600 accent-blue-600 cursor-pointer"
                             />
                           </td>
-                          <td className="py-2.5 px-3 font-mono font-semibold text-slate-900 dark:text-[#EDEDED]">
+                          <td className="py-3 px-3 font-mono font-semibold text-slate-900 dark:text-zinc-100">
                             {p.ParcelID}
                           </td>
-                          <td className="py-2.5 px-3 text-slate-700 dark:text-[#EDEDED]">
+                          <td className="py-3 px-3 text-slate-700 dark:text-zinc-200">
                             {p.Address}
                           </td>
-                          <td className="py-2.5 px-3 text-slate-600 dark:text-[#888888]">
+                          <td className="py-3 px-3 text-slate-600 dark:text-zinc-400">
                             {p.City}
                           </td>
-                          <td className="py-2.5 px-3 text-slate-700 dark:text-[#EDEDED] font-medium">
+                          <td className="py-3 px-3 text-slate-800 dark:text-zinc-200 font-medium">
                             {p.OwnerName}
                           </td>
-                          <td className="py-2.5 px-3 text-right tabular-nums text-slate-600 dark:text-[#888888]">
+                          <td className="py-3 px-3 text-right tabular-nums text-slate-600 dark:text-zinc-400">
                             {p.Acres}
                           </td>
                         </tr>
@@ -268,7 +268,7 @@ export function ParcelSearchView({ activity, values, onBulkChange }: ParcelSearc
                     })}
                     {filteredParcels.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="py-6 text-center text-slate-400 dark:text-[#666666]">
+                        <td colSpan={6} className="py-6 text-center text-slate-400 dark:text-zinc-500">
                           No mock parcels matched your search. Clear filters to show all.
                         </td>
                       </tr>
@@ -315,25 +315,25 @@ export function RequireUserView({ activity, values, onBulkChange }: RequireUserV
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-slate-600 dark:text-[#888888] leading-relaxed">
+      <p className="text-[14px] text-slate-600 dark:text-zinc-400 leading-relaxed">
         {activity.HelpText ||
           "Please log-in or create an account. This will allow you to check on the status, schedule inspections, and receive your permit online."}
       </p>
 
-      <div className="border border-slate-200 dark:border-[#242424] rounded-xl p-4 bg-slate-50/50 dark:bg-black space-y-3.5">
-        <div className="text-xs font-semibold text-slate-800 dark:text-[#EDEDED]">
+      <div className="border border-slate-200 dark:border-zinc-800 rounded-xl p-4 sm:p-5 bg-slate-50/60 dark:bg-zinc-900/40 space-y-4">
+        <div className="text-[15px] font-semibold text-slate-900 dark:text-zinc-100">
           Apply on behalf of:
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {["Existing User", "New User", "Myself"].map((opt) => {
             const active = mode === opt;
             return (
               <label
                 key={opt}
-                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg border cursor-pointer transition-all ${
+                className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border cursor-pointer transition-all ${
                   active
-                    ? "bg-white dark:bg-[#1A1A1A] border-blue-500 dark:border-[#525252] ring-2 ring-blue-500/15 dark:ring-[#2A2A2A] text-slate-900 dark:text-[#EDEDED]"
-                    : "bg-white dark:bg-[#111111] border-slate-200 dark:border-[#242424] hover:border-slate-300 dark:hover:border-[#3A3A3A] text-slate-700 dark:text-[#EDEDED]"
+                    ? "bg-white dark:bg-blue-500/15 border-blue-500 ring-2 ring-blue-500/15 text-slate-900 dark:text-zinc-100"
+                    : "bg-white dark:bg-[#111114] border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700 text-slate-700 dark:text-zinc-200"
                 }`}
               >
                 <input
@@ -341,24 +341,24 @@ export function RequireUserView({ activity, values, onBulkChange }: RequireUserV
                   name="applyOnBehalfOf"
                   checked={active}
                   onChange={() => setMode(opt)}
-                  className="w-4 h-4 text-blue-600 accent-blue-600 dark:accent-white cursor-pointer"
+                  className="w-4 h-4 text-blue-600 accent-blue-600 cursor-pointer"
                 />
-                <span className="text-xs font-medium">{opt}</span>
+                <span className="text-[15px] font-medium">{opt}</span>
               </label>
             );
           })}
         </div>
 
-        <div className="pt-2.5 border-t border-slate-200/70 dark:border-[#242424] text-xs text-slate-600 dark:text-[#888888] space-y-1.5">
+        <div className="pt-3 border-t border-slate-200/70 dark:border-zinc-800 text-[14px] text-slate-600 dark:text-zinc-300 space-y-1.5">
           <div className="flex items-center gap-2">
             <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>
               Simulated applicant:{" "}
-              <strong className="text-slate-900 dark:text-[#EDEDED]">{username}</strong> (
+              <strong className="text-slate-900 dark:text-zinc-100">{username}</strong> (
               {DEFAULT_APPLICANT_PROFILE.APPLICANT_EMAIL_ADDRESS})
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 dark:text-[#666666]">
+          <div className="text-[13px] text-slate-500 dark:text-zinc-400">
             Populates APPLICANT_FULL_NAME, APPLICANT_STREET_ADDRESS, APPLICANT_CITY, APPLICANT_STATE,
             APPLICANT_ZIP, APPLICANT_PHONE_NUMBER, and APPLICANT_EMAIL_ADDRESS automatically.
           </div>
@@ -388,13 +388,13 @@ export function PrintTemplateInlineView({
     : { renderedHtml: "<p>No MigrationHTMLTemplate defined.</p>", missingTokens: [] };
 
   return (
-    <div className="space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-blue-50/70 dark:bg-[#0A0A0A] border border-blue-200/80 dark:border-[#2E2E2E] rounded-xl px-4 py-3">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 bg-blue-50/70 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-500/30 rounded-xl px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-[#222222] text-blue-700 dark:text-white flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 flex items-center justify-center shrink-0">
             <FileText className="w-4 h-4" />
           </div>
-          <div className="text-xs text-slate-800 dark:text-[#EDEDED] flex flex-wrap items-center gap-2">
+          <div className="text-[14px] text-slate-800 dark:text-zinc-200 flex flex-wrap items-center gap-2">
             <strong className="font-semibold">{docTitle || activity.ActivityName}</strong>
             {activity.AutoContinue && <Badge tone="blue">AutoContinue: true</Badge>}
           </div>
@@ -409,14 +409,14 @@ export function PrintTemplateInlineView({
       </div>
 
       {missingTokens.length > 0 && (
-        <div className="bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 rounded-lg px-3.5 py-2 text-xs text-amber-800 dark:text-amber-300">
+        <div className="bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/35 rounded-xl px-4 py-2.5 text-[14px] text-amber-900 dark:text-amber-200">
           <strong>Unmapped Template Tokens:</strong>{" "}
-          <span className="font-mono">{missingTokens.join(", ")}</span>
+          <span className="font-mono text-[13px]">{missingTokens.join(", ")}</span>
         </div>
       )}
 
       {/* Keep actual rendered document page white */}
-      <div className="border border-slate-200 dark:border-[#242424] rounded-xl bg-paper-desk p-3 overflow-hidden shadow-2xs">
+      <div className="border border-slate-200 dark:border-zinc-800 rounded-xl bg-paper-desk p-3 overflow-hidden shadow-2xs">
         <div className="bg-white rounded shadow-sm overflow-hidden">
           <iframe
             title={`preview-${activity.ActivityName}`}
@@ -443,33 +443,33 @@ export function EmailActivityView({
     );
 
   return (
-    <div className="border border-slate-200 dark:border-[#242424] rounded-xl bg-white dark:bg-[#0A0A0A] p-4 space-y-3">
-      <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-[#EDEDED]">
-        <Mail className="w-4 h-4 text-blue-600 dark:text-white" />
+    <div className="border border-slate-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-[#111114] p-4 sm:p-5 space-y-3.5">
+      <div className="flex items-center gap-2 text-[15px] font-semibold text-slate-900 dark:text-zinc-100">
+        <Mail className="w-4 h-4 text-blue-600 dark:text-blue-400" />
         Simulated Notification Email
       </div>
-      <div className="grid grid-cols-1 gap-1.5 text-xs bg-slate-50/80 dark:bg-black p-3 rounded-lg border border-slate-200/80 dark:border-[#242424]">
+      <div className="grid grid-cols-1 gap-1.5 text-[14px] bg-slate-50/80 dark:bg-zinc-900/60 p-3.5 rounded-lg border border-slate-200/80 dark:border-zinc-800">
         <div>
-          <span className="text-slate-500 dark:text-[#888888] font-medium">To:</span>{" "}
-          <span className="text-slate-800 dark:text-[#EDEDED]">
+          <span className="text-slate-500 dark:text-zinc-400 font-medium">To:</span>{" "}
+          <span className="text-slate-800 dark:text-zinc-200">
             {interpolate(activity.To) || activity.RoleRecipients?.join(", ") || "Applicant"}
           </span>
         </div>
         {activity.CC && (
           <div>
-            <span className="text-slate-500 dark:text-[#888888] font-medium">CC:</span>{" "}
-            <span className="text-slate-800 dark:text-[#EDEDED]">{interpolate(activity.CC)}</span>
+            <span className="text-slate-500 dark:text-zinc-400 font-medium">CC:</span>{" "}
+            <span className="text-slate-800 dark:text-zinc-200">{interpolate(activity.CC)}</span>
           </div>
         )}
         <div>
-          <span className="text-slate-500 dark:text-[#888888] font-medium">Subject:</span>{" "}
-          <strong className="text-slate-900 dark:text-[#EDEDED]">
+          <span className="text-slate-500 dark:text-zinc-400 font-medium">Subject:</span>{" "}
+          <strong className="text-slate-900 dark:text-zinc-100">
             {interpolate(activity.Subject) || activity.ActivityName}
           </strong>
         </div>
       </div>
       <div
-        className="text-sm text-slate-700 dark:text-[#EDEDED] border border-slate-200/80 dark:border-[#242424] rounded-lg p-4 bg-white dark:bg-black leading-relaxed"
+        className="text-[15px] text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-zinc-800 rounded-lg p-4 bg-white dark:bg-[#0c0c0f] leading-relaxed"
         dangerouslySetInnerHTML={{
           __html: interpolate(activity.Body) || "<p><em>No email body specified.</em></p>",
         }}
@@ -500,18 +500,18 @@ export function SignoffActivityView({
   ];
 
   return (
-    <div className="border border-slate-200 dark:border-[#242424] rounded-xl bg-white dark:bg-[#0A0A0A] p-4 space-y-3.5">
-      <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-[#EDEDED]">
-        <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-white" />
+    <div className="border border-slate-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-[#111114] p-4 sm:p-5 space-y-3.5">
+      <div className="flex items-center gap-2 text-[15px] font-semibold text-slate-900 dark:text-zinc-100">
+        <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
         Department Sign-off Simulator ({activity.RoleName || activity.ActivityName})
       </div>
-      <p className="text-xs text-slate-600 dark:text-[#888888]">
+      <p className="text-[14px] text-slate-600 dark:text-zinc-400">
         Select a simulated sign-off decision to test branching routes for{" "}
-        <code className="font-mono text-[11px] bg-slate-100 dark:bg-[#111111] px-1.5 py-0.5 rounded text-slate-800 dark:text-[#EDEDED]">
+        <code className="font-mono text-[13px] bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded text-slate-800 dark:text-zinc-200">
           {decisionField}
         </code>
       </p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {choices.map((c) => {
           const active = current === c.val;
           return (
@@ -524,16 +524,16 @@ export function SignoffActivityView({
                   [`${decisionField.replace(/_DECISION$/, "_USER")}`]: "QA Department Reviewer",
                 })
               }
-              className={`text-left p-3 rounded-xl border cursor-pointer transition-all ${
+              className={`text-left p-3.5 rounded-xl border cursor-pointer transition-all ${
                 active
-                  ? "border-blue-500 dark:border-[#525252] bg-blue-50/70 dark:bg-[#1A1A1A] ring-1 ring-blue-500/20 dark:ring-[#2E2E2E]"
-                  : "border-slate-200 dark:border-[#242424] bg-white dark:bg-[#111111] hover:border-slate-300 dark:hover:border-[#3A3A3A] hover:bg-slate-50/70 dark:hover:bg-[#1A1A1A]"
+                  ? "border-blue-500 bg-blue-50/70 dark:bg-blue-500/15 ring-1 ring-blue-500/20"
+                  : "border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0f0f12] hover:border-slate-300 dark:hover:border-zinc-700 hover:bg-slate-50/70 dark:hover:bg-zinc-800/60"
               }`}
             >
-              <div className="text-xs font-semibold text-slate-900 dark:text-[#EDEDED]">
+              <div className="text-[15px] font-semibold text-slate-900 dark:text-zinc-100">
                 {c.label}
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-[#888888] mt-0.5">{c.desc}</div>
+              <div className="text-[13px] text-slate-500 dark:text-zinc-400 mt-0.5">{c.desc}</div>
             </button>
           );
         })}
@@ -570,20 +570,20 @@ export function PaymentActivityView({
   };
 
   return (
-    <div className="border border-slate-200 dark:border-[#242424] rounded-xl bg-white dark:bg-[#0A0A0A] p-4 space-y-3.5">
+    <div className="border border-slate-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-[#111114] p-4 sm:p-5 space-y-3.5">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-[#EDEDED]">
-          <CreditCard className="w-4 h-4 text-blue-600 dark:text-white" />
+        <div className="flex items-center gap-2 text-[15px] font-semibold text-slate-900 dark:text-zinc-100">
+          <CreditCard className="w-4 h-4 text-blue-600 dark:text-blue-400" />
           Simulated Fee Payment
         </div>
-        <span className="text-lg font-bold tabular-nums text-slate-900 dark:text-[#EDEDED]">
+        <span className="text-[20px] font-bold tabular-nums text-slate-900 dark:text-zinc-100">
           ${fee.toFixed(2)}
         </span>
       </div>
 
       {paid ? (
-        <div className="bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 rounded-lg p-3 text-xs text-emerald-800 dark:text-emerald-300 space-y-1">
-          <div className="font-semibold flex items-center gap-1.5">
+        <div className="bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 rounded-xl p-3.5 text-[14px] text-emerald-800 dark:text-emerald-200 space-y-1">
+          <div className="font-semibold flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4" /> Mock Payment Recorded
           </div>
           <div>
@@ -596,7 +596,7 @@ export function PaymentActivityView({
         <button
           type="button"
           onClick={simulatePayment}
-          className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer transition-colors shadow-xs"
+          className="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[14px] font-semibold cursor-pointer transition-colors shadow-xs"
         >
           Simulate Payment (${fee.toFixed(2)}) &amp; Generate Receipt
         </button>
@@ -622,22 +622,22 @@ export function GenerateAppNumberView({
     `${prefix}-${String(start).padStart(len, "0")}`;
 
   return (
-    <div className="border border-slate-200 dark:border-[#242424] rounded-xl bg-white dark:bg-[#0A0A0A] p-4 space-y-3">
-      <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-[#EDEDED]">
-        <Hash className="w-4 h-4 text-blue-600 dark:text-white" />
+    <div className="border border-slate-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-[#111114] p-4 sm:p-5 space-y-3.5">
+      <div className="flex items-center gap-2 text-[15px] font-semibold text-slate-900 dark:text-zinc-100">
+        <Hash className="w-4 h-4 text-blue-600 dark:text-blue-400" />
         Generate Permit / Application Number
       </div>
-      <div className="text-xs text-slate-500 dark:text-[#888888]">
-        Prefix: <strong className="text-slate-800 dark:text-[#EDEDED]">{prefix}</strong> ·
-        StartingNumber: <strong className="text-slate-800 dark:text-[#EDEDED]">{start}</strong> ·
-        Length: <strong className="text-slate-800 dark:text-[#EDEDED]">{len}</strong>
+      <div className="text-[14px] text-slate-500 dark:text-zinc-400">
+        Prefix: <strong className="text-slate-800 dark:text-zinc-200">{prefix}</strong> ·
+        StartingNumber: <strong className="text-slate-800 dark:text-zinc-200">{start}</strong> ·
+        Length: <strong className="text-slate-800 dark:text-zinc-200">{len}</strong>
       </div>
       <div className="flex flex-wrap items-center gap-2.5">
         <input
           type="text"
           value={generated}
           onChange={(e) => onBulkChange({ GENERATED_APPLICATION_NUMBER: e.target.value })}
-          className={`rounded-lg px-3 py-1.5 text-sm font-mono ${INPUT_FIELD_CLASS}`}
+          className={`rounded-lg px-3.5 py-2 text-[15px] font-mono ${INPUT_FIELD_CLASS}`}
         />
         <Button
           variant="primary"
@@ -659,14 +659,14 @@ export function GenerateAppNumberView({
 
 export function CallWorkflowView({ activity }: { activity: WorkflowActivity }) {
   return (
-    <div className="border border-slate-200 dark:border-[#242424] rounded-xl bg-white dark:bg-[#0A0A0A] p-4 space-y-2">
-      <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-[#EDEDED]">
-        <Wrench className="w-4 h-4 text-blue-600 dark:text-white" />
+    <div className="border border-slate-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-[#111114] p-4 sm:p-5 space-y-2">
+      <div className="flex items-center gap-2 text-[15px] font-semibold text-slate-900 dark:text-zinc-100">
+        <Wrench className="w-4 h-4 text-blue-600 dark:text-blue-400" />
         Sub-Workflow Call: {activity.TargetWorkflowName || activity.ActivityName}
       </div>
-      <p className="text-xs text-slate-600 dark:text-[#888888] leading-relaxed">
+      <p className="text-[14px] text-slate-600 dark:text-zinc-400 leading-relaxed">
         In production GeoPermits, this step launches child inspection workflow{" "}
-        <strong className="text-slate-800 dark:text-[#EDEDED]">
+        <strong className="text-slate-800 dark:text-zinc-200">
           {activity.TargetWorkflowName || activity.ActivityName}
         </strong>
         . Click Next to simulate completion and continue.
@@ -686,26 +686,26 @@ export function EndActivityView({
 }) {
   const isDenied = activity.ActivityName.toLowerCase().includes("denied");
   return (
-    <div className="border border-slate-200 dark:border-[#242424] rounded-xl bg-white dark:bg-[#0A0A0A] p-7 text-center space-y-4">
+    <div className="border border-slate-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-[#111114] p-8 text-center space-y-4">
       {isDenied ? (
-        <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-500 dark:text-rose-400 flex items-center justify-center mx-auto">
-          <XCircle className="w-7 h-7" />
+        <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-500 dark:text-rose-400 flex items-center justify-center mx-auto">
+          <XCircle className="w-8 h-8" />
         </div>
       ) : (
-        <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-7 h-7" />
+        <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+          <CheckCircle2 className="w-8 h-8" />
         </div>
       )}
-      <div className="space-y-1">
-        <h3 className="text-base font-semibold text-slate-900 dark:text-[#EDEDED]">
+      <div className="space-y-1.5">
+        <h3 className="text-[20px] font-semibold text-slate-900 dark:text-zinc-100">
           {activity.ActivityName}
         </h3>
-        <p className="text-xs text-slate-600 dark:text-[#888888] max-w-md mx-auto leading-relaxed">
+        <p className="text-[14px] text-slate-600 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
           {activity.Description ||
             "You have reached the end of this workflow path in QA simulation mode."}
         </p>
       </div>
-      <div className="flex flex-wrap justify-center gap-2.5 pt-1">
+      <div className="flex flex-wrap justify-center gap-3 pt-1">
         <Button variant="primary" size="md" onClick={onOpenPdfCenter}>
           Preview &amp; Download PDFs
         </Button>
