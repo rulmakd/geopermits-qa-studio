@@ -5,6 +5,7 @@ import {
   Activity,
   AlertCircle,
   ArrowRight,
+  Braces,
   Building2,
   CheckCircle2,
   ChevronRight,
@@ -44,6 +45,7 @@ import {
 } from "@/lib/geopermits/validator";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { GeoPermitsLogo } from "./GeoPermitsLogo";
+import { LiveJsonEditor } from "./LiveJsonEditor";
 import { PdfCenter } from "./PdfCenter";
 import { SingleScreenForm } from "./SingleScreenForm";
 import { TestDataPanel } from "./TestDataPanel";
@@ -55,6 +57,8 @@ interface LoadedWorkflow {
   id: string;
   fileName: string;
   uploadedAt: string;
+  originalJsonText: string;
+  committedJsonText: string;
   definition: WorkflowDefinition;
 }
 
@@ -65,7 +69,8 @@ type NavTab =
   | "pdfs"
   | "diagnostics"
   | "map"
-  | "testdata";
+  | "testdata"
+  | "editor";
 
 function makeInitialValues(def: WorkflowDefinition): FormValues {
   const prefix = def.NumberPrefix || "APP";
@@ -154,6 +159,8 @@ export function GeoPermitsWorkbench() {
           id,
           fileName: file.name,
           uploadedAt: new Date().toISOString(),
+          originalJsonText: text,
+          committedJsonText: text,
           definition: parsed,
         });
       } catch (err) {
@@ -199,9 +206,10 @@ export function GeoPermitsWorkbench() {
   }, [openUploadAsFullForm]);
 
   const updateValues = useCallback(
-    (patch: FormValues, manualCalcField?: string) => {
+    (patch: FormValues, manualCalcField?: string, workflowOverride?: WorkflowDefinition) => {
       if (!activeWorkflow) return;
       const wfId = activeWorkflow.id;
+      const targetDef = workflowOverride || activeWorkflow.definition;
 
       const nextEdited = new Set(editedCalcByWorkflow[wfId] || []);
       if (manualCalcField) {
@@ -213,9 +221,9 @@ export function GeoPermitsWorkbench() {
       }
 
       setValuesByWorkflow((prev) => {
-        const current = prev[wfId] || makeInitialValues(activeWorkflow.definition);
+        const current = prev[wfId] || makeInitialValues(targetDef);
         const merged = { ...current, ...patch };
-        const recomputed = recomputeCalculatedValues(activeWorkflow.definition, merged, nextEdited);
+        const recomputed = recomputeCalculatedValues(targetDef, merged, nextEdited);
         return { ...prev, [wfId]: recomputed };
       });
     },
@@ -226,29 +234,34 @@ export function GeoPermitsWorkbench() {
     updateValues({ [name]: value }, isManualCalcEdit ? name : undefined);
   };
 
-  const handleAutoFillAll = () => {
+  const handleAutoFillAll = (workflowOverride?: WorkflowDefinition) => {
     if (!activeWorkflow) return;
-    const sample = generateSampleTestData(activeWorkflow.definition);
-    updateValues({
-      ...sample,
-      PARCEL_SEARCH_ParcelID: "211-30-0",
-      PARCEL_SEARCH_PARCELID: "211-30-0",
-      PARCEL_SEARCH_Address: "123 NORTH HATFIELD RD",
-      PARCEL_SEARCH_ADDRESS: "123 NORTH HATFIELD RD",
-      PARCEL_SEARCH_City: "Hatfield",
-      PARCEL_SEARCH_State: "MA",
-      PARCEL_SEARCH_Zip: "01038",
-      PARCEL_SEARCH_ZIPCODE: "01038",
-      PARCEL_SEARCH_UNITNUMBER: "",
-      PARCEL_SEARCH_OwnerName: "OMASTA GREGORY J",
-      PARCEL_SEARCH_OwnerAddress: "123 NORTH HATFIELD RD",
-      PARCEL_SEARCH_OwnerAddr1: "123 NORTH HATFIELD RD",
-      PARCEL_SEARCH_OwnerCity: "Hatfield",
-      PARCEL_SEARCH_OwnerState: "MA",
-      PARCEL_SEARCH_OwnerZip: "01038",
-      PARCEL_SEARCH_OwnerPhone: "413-555-0142",
-      PARCEL_SEARCH_OwnerEmail: "gregory.omasta@example.com",
-    });
+    const targetDef = workflowOverride || activeWorkflow.definition;
+    const sample = generateSampleTestData(targetDef);
+    updateValues(
+      {
+        ...sample,
+        PARCEL_SEARCH_ParcelID: "211-30-0",
+        PARCEL_SEARCH_PARCELID: "211-30-0",
+        PARCEL_SEARCH_Address: "123 NORTH HATFIELD RD",
+        PARCEL_SEARCH_ADDRESS: "123 NORTH HATFIELD RD",
+        PARCEL_SEARCH_City: "Hatfield",
+        PARCEL_SEARCH_State: "MA",
+        PARCEL_SEARCH_Zip: "01038",
+        PARCEL_SEARCH_ZIPCODE: "01038",
+        PARCEL_SEARCH_UNITNUMBER: "",
+        PARCEL_SEARCH_OwnerName: "OMASTA GREGORY J",
+        PARCEL_SEARCH_OwnerAddress: "123 NORTH HATFIELD RD",
+        PARCEL_SEARCH_OwnerAddr1: "123 NORTH HATFIELD RD",
+        PARCEL_SEARCH_OwnerCity: "Hatfield",
+        PARCEL_SEARCH_OwnerState: "MA",
+        PARCEL_SEARCH_OwnerZip: "01038",
+        PARCEL_SEARCH_OwnerPhone: "413-555-0142",
+        PARCEL_SEARCH_OwnerEmail: "gregory.omasta@example.com",
+      },
+      undefined,
+      targetDef
+    );
     showToast("Populated sample QA test values across workflow fields.");
   };
 
@@ -265,17 +278,21 @@ export function GeoPermitsWorkbench() {
     showToast("Application form reset.");
   };
 
-  const saveSessionRecord = (status: WorkflowSessionRecord["status"]) => {
+  const saveSessionRecord = (
+    status: WorkflowSessionRecord["status"],
+    workflowOverride?: WorkflowDefinition
+  ) => {
     if (!activeWorkflow) return;
+    const targetDef = workflowOverride || activeWorkflow.definition;
     const appNum = String(activeValues["APPLICATION_NUMBER"] || "APP-001");
     const genNum = String(activeValues["GENERATED_APPLICATION_NUMBER"] || "");
-    const fee = computeEstimatedFee(activeWorkflow.definition, activeValues);
+    const fee = computeEstimatedFee(targetDef, activeValues);
 
     const record: WorkflowSessionRecord = {
       id: `${activeWorkflow.id}-${appNum}`,
       fileName: activeWorkflow.fileName,
-      workflowName: activeWorkflow.definition.WorkflowDescription || activeWorkflow.fileName,
-      department: activeWorkflow.definition.Department || "Building Department",
+      workflowName: targetDef.WorkflowDescription || activeWorkflow.fileName,
+      department: targetDef.Department || "Building Department",
       applicationNumber: appNum,
       generatedNumber: genNum,
       status,
@@ -553,6 +570,18 @@ export function GeoPermitsWorkbench() {
                   QA &amp; Inspection
                 </div>
               )}
+              <NavItem
+                active={activeTab === "editor" && !showDepartmentDirectory}
+                collapsed={sidebarCollapsed}
+                onClick={() => {
+                  setActiveTab("editor");
+                  setShowDepartmentDirectory(false);
+                  setMobileMenuOpen(false);
+                }}
+                icon={<Braces className="w-4 h-4" />}
+                label="Live JSON Editor"
+                badge="LIVE"
+              />
               <NavItem
                 active={activeTab === "pdfs"}
                 collapsed={sidebarCollapsed}
@@ -893,7 +922,7 @@ export function GeoPermitsWorkbench() {
               applicationNumber={String(activeValues["APPLICATION_NUMBER"] || "APP-001")}
               onChange={handleFieldChange}
               onBulkChange={(patch) => updateValues(patch)}
-              onAutoFillAll={handleAutoFillAll}
+              onAutoFillAll={() => handleAutoFillAll()}
               onResetAll={handleResetWorkflow}
               onSubmitApplication={() => saveSessionRecord("Submitted")}
               onOpenPdfCenter={(tplName) => {
@@ -931,12 +960,48 @@ export function GeoPermitsWorkbench() {
                 setActiveTab("pdfs");
               }}
             />
+          ) : activeTab === "editor" ? (
+            <LiveJsonEditor
+              workflowId={activeWorkflow.id}
+              fileName={activeWorkflow.fileName}
+              originalJsonText={activeWorkflow.originalJsonText}
+              committedJsonText={activeWorkflow.committedJsonText}
+              values={activeValues}
+              applicationNumber={String(activeValues["APPLICATION_NUMBER"] || "APP-001")}
+              onChangeField={handleFieldChange}
+              onBulkChangeFields={(patch, wfOverride) => updateValues(patch, undefined, wfOverride)}
+              onAutoFillAll={(wfOverride) => handleAutoFillAll(wfOverride)}
+              onResetValues={handleResetWorkflow}
+              onCommitWorkflowJson={(newDef, newRaw) => {
+                setLoadedWorkflows((prev) =>
+                  prev.map((w) =>
+                    w.id === activeWorkflow.id
+                      ? { ...w, definition: newDef, committedJsonText: newRaw }
+                      : w
+                  )
+                );
+                setValuesByWorkflow((prev) => {
+                  const cur = prev[activeWorkflow.id] || makeInitialValues(newDef);
+                  const edited = new Set(editedCalcByWorkflow[activeWorkflow.id] || []);
+                  return {
+                    ...prev,
+                    [activeWorkflow.id]: recomputeCalculatedValues(newDef, cur, edited),
+                  };
+                });
+                showToast(`Saved live JSON changes to "${activeWorkflow.fileName}".`);
+              }}
+              onOpenPdfCenter={(tplName) => {
+                setPdfFocusName(tplName);
+                setActiveTab("pdfs");
+              }}
+              onSaveSession={(status, wfOverride) => saveSessionRecord(status, wfOverride)}
+            />
           ) : activeTab === "pdfs" ? (
             <PdfCenter
               workflow={activeWorkflow.definition}
               values={activeValues}
               initialTemplateName={pdfFocusName}
-              onAutoFillTestValues={handleAutoFillAll}
+              onAutoFillTestValues={() => handleAutoFillAll()}
             />
           ) : activeTab === "diagnostics" && activeReport ? (
             <DiagnosticsPanel
@@ -971,7 +1036,7 @@ export function GeoPermitsWorkbench() {
               values={activeValues}
               onChangeValue={(key, val) => updateValues({ [key]: val })}
               onBulkChange={(patch) => updateValues(patch)}
-              onAutoFillAll={handleAutoFillAll}
+              onAutoFillAll={() => handleAutoFillAll()}
               onResetAll={handleResetWorkflow}
             />
           ) : (
