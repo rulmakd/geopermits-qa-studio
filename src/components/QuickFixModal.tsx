@@ -24,38 +24,38 @@ export function QuickFixModal({ proposal, onClose, onApply }: QuickFixModalProps
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/45 dark:bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#161616] rounded-2xl shadow-2xl border border-slate-200 dark:border-[#2A2A2A] max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-field-in">
+      <div className="bg-white dark:bg-[#0A0A0A] rounded-2xl shadow-2xl border border-slate-200 dark:border-[#242424] max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-field-in">
         {/* Modal Header */}
-        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-[#2A2A2A] flex items-center justify-between gap-3 bg-slate-50/70 dark:bg-[#1C1C1C]/60">
+        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-[#242424] flex items-center justify-between gap-3 bg-slate-50/70 dark:bg-[#111111]/60">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-white/10 border border-blue-200/80 dark:border-white/20 text-blue-600 dark:text-white flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-[#1A1A1A] border border-blue-200/80 dark:border-[#2E2E2E] text-blue-600 dark:text-white flex items-center justify-center shrink-0">
               <GitCompare className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA] truncate">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-[#EDEDED] truncate">
                   Quick Fix Preview: {proposal.title}
                 </h3>
                 <Badge tone="emerald">
                   <ShieldCheck className="w-3 h-3" /> Safe Fix
                 </Badge>
               </div>
-              <p className="text-xs text-slate-500 dark:text-[#A3A3A3] truncate">{proposal.description}</p>
+              <p className="text-xs text-slate-500 dark:text-[#888888] truncate">{proposal.description}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 dark:text-[#8A8A8A] hover:text-slate-700 dark:hover:text-[#FAFAFA] hover:bg-slate-200/60 dark:hover:bg-[#1C1C1C] cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 dark:text-[#666666] hover:text-slate-700 dark:hover:text-[#EDEDED] hover:bg-slate-200/60 dark:hover:bg-[#161616] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Diff Summary Bar */}
-        <div className="px-5 py-2 border-b border-slate-100 dark:border-[#2A2A2A] bg-white dark:bg-[#161616] flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="text-slate-600 dark:text-[#A3A3A3]">
+        <div className="px-5 py-2 border-b border-slate-100 dark:border-[#242424] bg-white dark:bg-[#0A0A0A] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-slate-600 dark:text-[#888888]">
             Review the before-and-after changes below before applying to your working JSON.
           </span>
           <div className="flex items-center gap-2 font-mono text-[11px]">
@@ -69,7 +69,7 @@ export function QuickFixModal({ proposal, onClose, onApply }: QuickFixModalProps
         </div>
 
         {/* Before & After Diff Viewer */}
-        <div className="flex-1 overflow-auto bg-slate-950 dark:bg-[#0A0A0A] text-slate-100 dark:text-[#FAFAFA] font-mono text-[11px] leading-5 p-3">
+        <div className="flex-1 overflow-auto bg-slate-950 dark:bg-black text-slate-100 dark:text-[#EDEDED] font-mono text-[11px] leading-5 p-3">
           {diffLines.length === 0 ? (
             <div className="py-10 text-center text-slate-400">No textual differences detected.</div>
           ) : (
@@ -106,8 +106,8 @@ export function QuickFixModal({ proposal, onClose, onApply }: QuickFixModalProps
         </div>
 
         {/* Modal Footer */}
-        <div className="px-5 py-3 border-t border-slate-200 dark:border-[#2A2A2A] bg-slate-50/70 dark:bg-[#1C1C1C]/60 flex items-center justify-between gap-3">
-          <span className="text-[11px] text-slate-500 dark:text-[#A3A3A3]">
+        <div className="px-5 py-3 border-t border-slate-200 dark:border-[#242424] bg-slate-50/70 dark:bg-[#111111]/60 flex items-center justify-between gap-3">
+          <span className="text-[11px] text-slate-500 dark:text-[#888888]">
             Applying creates an undoable step. Your original uploaded JSON remains untouched until you save or export.
           </span>
           <div className="flex items-center gap-2">

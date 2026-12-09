@@ -108,7 +108,7 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
     <div
       role="group"
       aria-label="Color theme"
-      className="inline-flex items-center rounded-lg bg-slate-100 dark:bg-[#0A0A0A] p-0.5 border border-slate-200/80 dark:border-[#2A2A2A]"
+      className="inline-flex items-center rounded-lg bg-slate-100 dark:bg-black p-0.5 border border-slate-200/80 dark:border-[#242424]"
     >
       {options.map((opt) => {
         const active = theme === opt.value;
@@ -121,8 +121,8 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
             aria-pressed={active}
             className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-all duration-150 cursor-pointer ${
               active
-                ? "bg-white dark:bg-[#262626] text-slate-900 dark:text-white shadow-xs ring-1 ring-slate-200/70 dark:ring-[#3A3A3A]"
-                : "text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white"
+                ? "bg-white dark:bg-[#1A1A1A] text-slate-900 dark:text-[#EDEDED] shadow-xs dark:shadow-none ring-1 ring-slate-200/70 dark:ring-[#2E2E2E]"
+                : "text-slate-500 dark:text-[#888888] hover:text-slate-900 dark:hover:text-[#EDEDED]"
             }`}
           >
             {opt.icon}

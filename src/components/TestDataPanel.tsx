@@ -61,7 +61,7 @@ export function TestDataPanel({
       <Card className="p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 dark:text-[#737373] absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-400 dark:text-[#666666] absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
@@ -79,7 +79,7 @@ export function TestDataPanel({
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="px-2.5 py-1.5 h-7 rounded-md border border-slate-200 dark:border-[#2A2A2A] hover:border-slate-300 dark:hover:border-[#404040] bg-white dark:bg-[#161616] hover:bg-slate-50 dark:hover:bg-[#1C1C1C] text-slate-700 dark:text-[#FAFAFA] text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-all">
+          <label className="px-2.5 py-1.5 h-7 rounded-md border border-slate-200 dark:border-[#242424] hover:border-slate-300 dark:hover:border-[#3A3A3A] bg-white dark:bg-[#0A0A0A] hover:bg-slate-50 dark:hover:bg-[#161616] text-slate-700 dark:text-[#EDEDED] text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-all">
             <Upload className="w-3.5 h-3.5" /> Import JSON
             <input type="file" accept=".json" className="hidden" onChange={importTestData} />
           </label>
@@ -91,7 +91,7 @@ export function TestDataPanel({
 
       {/* Add / Override Variable */}
       <Card className="p-3.5 flex flex-wrap items-center gap-2.5">
-        <span className="text-xs font-semibold text-slate-700 dark:text-[#FAFAFA]">
+        <span className="text-xs font-semibold text-slate-700 dark:text-[#EDEDED]">
           Set / Override Variable:
         </span>
         <input
@@ -126,25 +126,25 @@ export function TestDataPanel({
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse">
-            <thead className="bg-slate-50/90 dark:bg-[#0A0A0A]/70 text-slate-500 dark:text-[#A3A3A3] border-b border-slate-200/80 dark:border-[#2A2A2A] text-[10px] uppercase tracking-wider font-semibold">
+            <thead className="bg-slate-50/90 dark:bg-black/70 text-slate-500 dark:text-[#888888] border-b border-slate-200/80 dark:border-[#242424] text-[10px] uppercase tracking-wider font-semibold">
               <tr>
                 <th className="py-2.5 px-4 w-1/3">Variable / Field Key</th>
                 <th className="py-2.5 px-4">Current Value</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#2A2A2A]">
+            <tbody className="divide-y divide-slate-100 dark:divide-[#1F1F1F]">
               {entries.map(([k, v]) => (
                 <tr
                   key={k}
-                  className="hover:bg-slate-50/70 dark:hover:bg-[#1C1C1C]/50 transition-colors"
+                  className="hover:bg-slate-50/70 dark:hover:bg-[#161616]/50 transition-colors"
                 >
-                  <td className="py-2 px-4 font-mono text-slate-800 dark:text-[#FAFAFA]">{k}</td>
+                  <td className="py-2 px-4 font-mono text-slate-800 dark:text-[#EDEDED]">{k}</td>
                   <td className="py-1.5 px-4">
                     <input
                       type="text"
                       value={valueToString(v)}
                       onChange={(e) => onChangeValue(k, e.target.value)}
-                      className="w-full border border-transparent hover:border-slate-200 dark:hover:border-[#2A2A2A] focus:border-blue-500 dark:focus:border-white/70 focus:ring-2 focus:ring-blue-500/15 dark:focus:ring-white/15 rounded-md px-2.5 py-1 text-xs text-slate-900 dark:text-[#FAFAFA] bg-transparent focus:bg-white dark:focus:bg-[#1C1C1C] outline-none transition-all"
+                      className="w-full border border-transparent hover:border-slate-200 dark:hover:border-[#2A2A2A] focus:border-blue-500 dark:focus:border-[#525252] focus:ring-2 focus:ring-blue-500/15 dark:focus:ring-white/10 rounded-md px-2.5 py-1 text-xs text-slate-900 dark:text-[#EDEDED] bg-transparent focus:bg-white dark:focus:bg-[#111111] outline-none transition-all"
                     />
                   </td>
                 </tr>
@@ -153,7 +153,7 @@ export function TestDataPanel({
                 <tr>
                   <td
                     colSpan={2}
-                    className="py-10 text-center text-slate-400 dark:text-[#737373]"
+                    className="py-10 text-center text-slate-400 dark:text-[#666666]"
                   >
                     No active test variables match your filter.
                   </td>

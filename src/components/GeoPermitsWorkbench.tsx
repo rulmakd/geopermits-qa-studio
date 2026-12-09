@@ -409,7 +409,7 @@ export function GeoPermitsWorkbench() {
 
   return (
     <div
-      className="h-screen w-screen overflow-hidden flex flex-col bg-[#f8fafc] dark:bg-[#0A0A0A] text-slate-900 dark:text-[#FAFAFA] transition-colors duration-200"
+      className="h-screen w-screen overflow-hidden flex flex-col bg-[#f8fafc] dark:bg-black text-slate-900 dark:text-[#EDEDED] transition-colors duration-200"
       onDragOver={(e) => {
         e.preventDefault();
         setIsDragging(true);
@@ -425,15 +425,15 @@ export function GeoPermitsWorkbench() {
     >
       {/* Drag overlay */}
       {isDragging && (
-        <div className="fixed inset-0 z-50 bg-blue-600/10 dark:bg-white/10 backdrop-blur-[2px] border-2 border-dashed border-blue-500 dark:border-white/60 flex items-center justify-center pointer-events-none">
-          <div className="bg-white dark:bg-[#161616] rounded-2xl shadow-xl border border-blue-100 dark:border-[#2A2A2A] px-8 py-6 text-center space-y-2">
-            <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-white/10 text-blue-600 dark:text-white flex items-center justify-center mx-auto">
+        <div className="fixed inset-0 z-50 bg-blue-600/10 dark:bg-[#1A1A1A] backdrop-blur-[2px] border-2 border-dashed border-blue-500 dark:border-[#525252] flex items-center justify-center pointer-events-none">
+          <div className="bg-white dark:bg-[#0A0A0A] rounded-2xl shadow-xl border border-blue-100 dark:border-[#242424] px-8 py-6 text-center space-y-2">
+            <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-[#1A1A1A] text-blue-600 dark:text-white flex items-center justify-center mx-auto">
               <Upload className="w-5 h-5" />
             </div>
-            <div className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA]">
+            <div className="text-sm font-semibold text-slate-900 dark:text-[#EDEDED]">
               Drop GeoPermits Workflow JSON File(s)
             </div>
-            <div className="text-xs text-slate-500 dark:text-[#A3A3A3]">
+            <div className="text-xs text-slate-500 dark:text-[#888888]">
               Release to parse and load into your QA workspace
             </div>
           </div>
@@ -456,13 +456,13 @@ export function GeoPermitsWorkbench() {
       />
 
       {/* Compact Top Command Bar (44px) */}
-      <header className="h-11 shrink-0 bg-white dark:bg-[#161616] border-b border-slate-200/90 dark:border-[#2A2A2A] px-2.5 md:px-3 flex items-center justify-between gap-2 z-30 transition-colors duration-200">
+      <header className="h-11 shrink-0 bg-white dark:bg-black border-b border-slate-200/90 dark:border-[#1F1F1F] px-2.5 md:px-3 flex items-center justify-between gap-2 z-30 transition-colors duration-200">
         {/* Left: Sidebar Toggle + Brand + Active Workflow Selector */}
         <div className="flex items-center gap-1.5 min-w-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="md:hidden p-1.5 rounded-md text-slate-600 dark:text-[#A3A3A3] hover:bg-slate-100 dark:hover:bg-[#1C1C1C] transition-colors cursor-pointer"
+            className="md:hidden p-1.5 rounded-md text-slate-600 dark:text-[#888888] hover:bg-slate-100 dark:hover:bg-[#161616] transition-colors cursor-pointer"
             aria-label="Toggle navigation"
           >
             <Menu className="w-4 h-4" />
@@ -473,7 +473,7 @@ export function GeoPermitsWorkbench() {
             onClick={toggleSidebar}
             title={sidebarCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
             aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="hidden md:inline-flex p-1.5 rounded-md text-slate-500 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-[#FAFAFA] hover:bg-slate-100 dark:hover:bg-[#1C1C1C] transition-colors cursor-pointer"
+            className="hidden md:inline-flex p-1.5 rounded-md text-slate-500 dark:text-[#888888] hover:text-slate-900 dark:hover:text-[#EDEDED] hover:bg-slate-100 dark:hover:bg-[#161616] transition-colors cursor-pointer"
           >
             {sidebarCollapsed ? (
               <PanelLeftOpen className="w-4 h-4" />
@@ -491,10 +491,10 @@ export function GeoPermitsWorkbench() {
           >
             <GeoPermitsLogo className="w-6 h-6 transition-transform duration-150 group-hover:scale-[1.03]" />
             <div className="hidden sm:flex items-center gap-1.5">
-              <span className="text-[13px] font-semibold tracking-tight text-slate-900 dark:text-[#FAFAFA]">
+              <span className="text-[13px] font-semibold tracking-tight text-slate-900 dark:text-[#EDEDED]">
                 GeoPermits
               </span>
-              <span className="px-1.5 py-0.2 rounded bg-blue-50 dark:bg-white/10 text-blue-700 dark:text-white border border-blue-200/70 dark:border-white/20 text-[10px] font-semibold tracking-wide">
+              <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-[#141414] text-blue-700 dark:text-[#A1A1AA] border border-blue-200/70 dark:border-[#242424] text-[10px] font-medium tracking-wide">
                 QA
               </span>
             </div>
@@ -504,8 +504,8 @@ export function GeoPermitsWorkbench() {
 
           {loadedWorkflows.length > 0 ? (
             <div className="flex items-center gap-1.5 min-w-0">
-              <div className="hidden xl:flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#1C1C1C] text-slate-600 dark:text-[#A3A3A3] border border-transparent dark:border-[#2A2A2A] text-[11px] font-medium shrink-0">
-                <Building2 className="w-3 h-3 text-slate-500 dark:text-[#A3A3A3]" />
+              <div className="hidden xl:flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#111111] text-slate-600 dark:text-[#888888] border border-transparent dark:border-[#242424] text-[11px] font-medium shrink-0">
+                <Building2 className="w-3 h-3 text-slate-500 dark:text-[#888888]" />
                 <span className="truncate max-w-[130px]">
                   {activeWorkflow?.definition.Department || "Building Dept"}
                 </span>
@@ -527,7 +527,7 @@ export function GeoPermitsWorkbench() {
               </select>
             </div>
           ) : (
-            <div className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#1C1C1C] border border-transparent dark:border-[#2A2A2A] text-slate-500 dark:text-[#A3A3A3] text-[11px] font-medium">
+            <div className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#111111] border border-transparent dark:border-[#242424] text-slate-500 dark:text-[#888888] text-[11px] font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-[#737373]" />
               No Workflow Loaded
             </div>
@@ -559,14 +559,14 @@ export function GeoPermitsWorkbench() {
             <span className="hidden sm:inline">Upload JSON</span>
           </Button>
 
-          <div className="hidden md:flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-[#2A2A2A]">
+          <div className="hidden md:flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-[#242424]">
             <div
               className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 dark:from-white dark:to-neutral-200 text-white dark:text-black text-[10px] font-semibold flex items-center justify-center shadow-2xs"
               title={`${applicantName} — QA Simulator`}
             >
               {applicantInitials || <User className="w-3.5 h-3.5" />}
             </div>
-            <span className="hidden xl:inline text-xs font-medium text-slate-700 dark:text-[#FAFAFA] truncate max-w-[110px]">
+            <span className="hidden xl:inline text-xs font-medium text-slate-700 dark:text-[#EDEDED] truncate max-w-[110px]">
               {applicantName}
             </span>
           </div>
@@ -575,7 +575,7 @@ export function GeoPermitsWorkbench() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-4 right-4 z-50 bg-slate-900/95 dark:bg-[#1F1F1F]/95 backdrop-blur-sm text-white dark:text-[#FAFAFA] text-xs font-medium px-3.5 py-2 rounded-lg shadow-lg border border-slate-800 dark:border-[#2A2A2A] flex items-center gap-2 animate-field-in">
+        <div className="fixed bottom-4 right-4 z-50 bg-slate-900/95 dark:bg-[#161616]/95 backdrop-blur-sm text-white dark:text-[#EDEDED] text-xs font-medium px-3.5 py-2 rounded-lg shadow-lg border border-slate-800 dark:border-[#242424] flex items-center gap-2 animate-field-in">
           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
           <span>{toast}</span>
         </div>
@@ -610,7 +610,7 @@ export function GeoPermitsWorkbench() {
       {sidebarCollapsed && floatingTooltip && (
         <div
           style={{ top: floatingTooltip.top, left: floatingTooltip.left }}
-          className="fixed -translate-y-1/2 z-50 pointer-events-none px-2.5 py-1 rounded-md bg-slate-900 dark:bg-[#1F1F1F] text-white dark:text-[#FAFAFA] border border-slate-800 dark:border-[#2A2A2A] text-[11px] font-medium shadow-lg whitespace-nowrap animate-field-in"
+          className="fixed -translate-y-1/2 z-50 pointer-events-none px-2.5 py-1 rounded-md bg-slate-900 dark:bg-[#161616] text-white dark:text-[#EDEDED] border border-slate-800 dark:border-[#242424] text-[11px] font-medium shadow-lg whitespace-nowrap animate-field-in"
         >
           {floatingTooltip.label}
         </div>
@@ -621,7 +621,7 @@ export function GeoPermitsWorkbench() {
         <aside
           className={`${
             mobileMenuOpen ? "fixed inset-y-11 left-0 z-40 flex shadow-xl" : "hidden"
-          } md:flex flex-col shrink-0 bg-white dark:bg-[#111111] border-r border-slate-200/90 dark:border-[#2A2A2A] transition-[width,background-color] duration-200 ease-out ${
+          } md:flex flex-col shrink-0 bg-white dark:bg-black border-r border-slate-200/90 dark:border-[#1F1F1F] transition-[width,background-color] duration-200 ease-out ${
             sidebarCollapsed ? "md:w-[52px]" : "w-60 md:w-[224px]"
           }`}
         >
@@ -629,7 +629,7 @@ export function GeoPermitsWorkbench() {
             {/* Primary Workspace Focus: Live JSON Editor */}
             <div className="space-y-0.5">
               {!sidebarCollapsed && (
-                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#737373]">
+                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#666666]">
                   Developer IDE
                 </div>
               )}
@@ -648,7 +648,7 @@ export function GeoPermitsWorkbench() {
             {/* Group 1: Permit & Application Forms */}
             <div className="space-y-0.5">
               {!sidebarCollapsed && (
-                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#737373]">
+                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#666666]">
                   Workflow &amp; Forms
                 </div>
               )}
@@ -690,7 +690,7 @@ export function GeoPermitsWorkbench() {
             {/* Group 2: QA Inspection & Output */}
             <div className="space-y-0.5">
               {!sidebarCollapsed && (
-                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#737373]">
+                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#666666]">
                   QA &amp; Inspection
                 </div>
               )}
@@ -749,10 +749,10 @@ export function GeoPermitsWorkbench() {
 
             {/* Uploaded JSON Files Explorer */}
             {loadedWorkflows.length > 0 && (
-              <div className="pt-3 border-t border-slate-200/80 dark:border-[#2A2A2A] space-y-1">
+              <div className="pt-3 border-t border-slate-200/80 dark:border-[#242424] space-y-1">
                 {!sidebarCollapsed ? (
                   <div className="px-2 flex items-center justify-between">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#737373] flex items-center gap-1">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#666666] flex items-center gap-1">
                       <Layers className="w-3 h-3" /> Files ({loadedWorkflows.length})
                     </span>
                     <button
@@ -773,7 +773,7 @@ export function GeoPermitsWorkbench() {
                     onMouseEnter={(e) => showCollapsedTooltip(e.currentTarget, "Department Directory")}
                     onMouseLeave={hideCollapsedTooltip}
                     aria-label="Department Directory"
-                    className="w-full flex items-center justify-center py-1.5 rounded-md text-slate-500 dark:text-[#A3A3A3] hover:bg-slate-100 dark:hover:bg-[#1C1C1C] hover:text-blue-600 dark:hover:text-white cursor-pointer transition-colors"
+                    className="w-full flex items-center justify-center py-1.5 rounded-md text-slate-500 dark:text-[#888888] hover:bg-slate-100 dark:hover:bg-[#161616] hover:text-blue-600 dark:hover:text-white cursor-pointer transition-colors"
                   >
                     <Layers className="w-4 h-4" />
                   </button>
@@ -801,20 +801,20 @@ export function GeoPermitsWorkbench() {
                           sidebarCollapsed ? "justify-center px-1.5 py-2" : "justify-between px-2 py-1.5"
                         } gap-1.5 rounded-md text-xs cursor-pointer transition-all ${
                           isSel
-                            ? "bg-blue-50/90 dark:bg-white/10 text-blue-700 dark:text-white font-medium ring-1 ring-blue-200/70 dark:ring-white/25"
-                            : "text-slate-600 dark:text-[#A3A3A3] hover:bg-slate-100/70 dark:hover:bg-[#1C1C1C] hover:text-slate-900 dark:hover:text-[#FAFAFA]"
+                            ? "bg-blue-50/90 dark:bg-[#1A1A1A] text-blue-700 dark:text-white font-medium ring-1 ring-blue-200/70 dark:ring-[#2E2E2E]"
+                            : "text-slate-600 dark:text-[#888888] hover:bg-slate-100/70 dark:hover:bg-[#161616] hover:text-slate-900 dark:hover:text-[#EDEDED]"
                         }`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <FileJson2
                             className={`w-3.5 h-3.5 shrink-0 ${
-                              isSel ? "text-blue-600 dark:text-white" : "text-slate-400 dark:text-[#737373]"
+                              isSel ? "text-blue-600 dark:text-white" : "text-slate-400 dark:text-[#666666]"
                             }`}
                           />
                           {!sidebarCollapsed && (
                             <div className="min-w-0">
                               <div className="truncate leading-tight text-[11px]">{wf.fileName}</div>
-                              <div className="text-[10px] text-slate-400 dark:text-[#737373] truncate">
+                              <div className="text-[10px] text-slate-400 dark:text-[#666666] truncate">
                                 {wf.definition.Activities.length} steps
                               </div>
                             </div>
@@ -830,7 +830,7 @@ export function GeoPermitsWorkbench() {
                                 setActiveWorkflowId(null);
                               }
                             }}
-                            className="opacity-0 group-hover:opacity-100 p-1 rounded text-slate-400 dark:text-[#737373] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-all cursor-pointer shrink-0"
+                            className="opacity-0 group-hover:opacity-100 p-1 rounded text-slate-400 dark:text-[#666666] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-all cursor-pointer shrink-0"
                             title="Remove uploaded JSON"
                           >
                             <Trash2 className="w-3 h-3" />
@@ -845,9 +845,9 @@ export function GeoPermitsWorkbench() {
           </div>
 
           {/* Desktop Sidebar Collapse Toggle Footer */}
-          <div className="hidden md:flex items-center justify-between px-2.5 py-2 border-t border-slate-200/80 dark:border-[#2A2A2A] shrink-0 bg-slate-50/40 dark:bg-[#0A0A0A]/40">
+          <div className="hidden md:flex items-center justify-between px-2.5 py-2 border-t border-slate-200/80 dark:border-[#1F1F1F] shrink-0 bg-slate-50/40 dark:bg-black">
             {!sidebarCollapsed && (
-              <span className="text-[10px] text-slate-400 dark:text-[#737373] font-medium">
+              <span className="text-[10px] text-slate-400 dark:text-[#666666] font-medium">
                 Ctrl+B to toggle
               </span>
             )}
@@ -857,7 +857,7 @@ export function GeoPermitsWorkbench() {
               onMouseEnter={(e) => showCollapsedTooltip(e.currentTarget, "Expand sidebar (Ctrl+B)")}
               onMouseLeave={hideCollapsedTooltip}
               title={sidebarCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
-              className={`p-1 rounded-md text-slate-500 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-[#FAFAFA] hover:bg-slate-200/70 dark:hover:bg-[#1C1C1C] transition-colors cursor-pointer ${
+              className={`p-1 rounded-md text-slate-500 dark:text-[#888888] hover:text-slate-900 dark:hover:text-[#EDEDED] hover:bg-slate-200/70 dark:hover:bg-[#161616] transition-colors cursor-pointer ${
                 sidebarCollapsed ? "mx-auto" : ""
               }`}
             >
@@ -872,7 +872,7 @@ export function GeoPermitsWorkbench() {
 
         {/* Main Workspace Canvas */}
         <main
-          className={`flex-1 min-w-0 min-h-0 flex flex-col bg-[#f8fafc] dark:bg-[#0A0A0A] transition-colors duration-200 ${
+          className={`flex-1 min-w-0 min-h-0 flex flex-col bg-[#f8fafc] dark:bg-black transition-colors duration-200 ${
             isEdgeToEdgeIdeView ? "p-0 overflow-hidden" : "p-3 md:p-4 overflow-y-auto"
           }`}
         >
@@ -880,21 +880,21 @@ export function GeoPermitsWorkbench() {
             /* Empty / Initial Upload Landing Screen */
             <div className="max-w-3xl w-full mx-auto my-auto py-4 space-y-5">
               <Card className="p-6 md:p-8 text-center space-y-5">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-white/10 border border-blue-100 dark:border-white/20 flex items-center justify-center mx-auto shadow-2xs">
-                  <FileCode2 className="w-6 h-6 text-blue-600 dark:text-white" />
+                <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-[#111111] border border-blue-100 dark:border-[#242424] flex items-center justify-center mx-auto shadow-2xs dark:shadow-none">
+                  <FileCode2 className="w-5 h-5 text-blue-600 dark:text-[#A1A1AA]" />
                 </div>
 
                 <div className="space-y-1.5">
                   <Badge tone="blue" className="mx-auto">
                     <Sparkles className="w-3 h-3" /> 100% Client-Side QA Workbench
                   </Badge>
-                  <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-[#FAFAFA]">
+                  <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-[#EDEDED]">
                     GeoPermits QA Testing Tool
                   </h1>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#A3A3A3] max-w-xl mx-auto leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#888888] max-w-xl mx-auto leading-relaxed">
                     Upload migrated GeoPermits workflow JSON files to edit live in Monaco alongside
                     interactive form previews, validate conditional logic &amp; fees, preview{" "}
-                    <code className="text-xs font-mono bg-slate-100 dark:bg-[#1C1C1C] border border-transparent dark:border-[#2A2A2A] px-1.5 py-0.5 rounded text-slate-800 dark:text-[#FAFAFA]">
+                    <code className="text-xs font-mono bg-slate-100 dark:bg-[#111111] border border-transparent dark:border-[#242424] px-1.5 py-0.5 rounded text-slate-800 dark:text-[#EDEDED]">
                       MigrationHTMLTemplate
                     </code>{" "}
                     PDFs, and audit workflow configuration issues.
@@ -903,23 +903,23 @@ export function GeoPermitsWorkbench() {
 
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="group border-2 border-dashed border-slate-200 dark:border-[#2A2A2A] hover:border-blue-500 dark:hover:border-white/60 hover:bg-blue-50/40 dark:hover:bg-white/5 rounded-xl p-7 transition-all duration-150 cursor-pointer space-y-2.5"
+                  className="group border border-dashed border-slate-200 dark:border-[#2A2A2A] hover:border-blue-500 dark:hover:border-[#444444] bg-slate-50/40 dark:bg-black hover:bg-blue-50/40 dark:hover:bg-[#111111] rounded-xl p-7 transition-all duration-150 cursor-pointer space-y-2.5"
                 >
-                  <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-[#1C1C1C] group-hover:bg-blue-100 dark:group-hover:bg-white/15 text-slate-600 dark:text-[#A3A3A3] group-hover:text-blue-600 dark:group-hover:text-white flex items-center justify-center mx-auto transition-colors">
+                  <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-[#111111] border border-transparent dark:border-[#242424] group-hover:bg-blue-100 dark:group-hover:bg-[#1A1A1A] text-slate-600 dark:text-[#888888] group-hover:text-blue-600 dark:group-hover:text-[#EDEDED] flex items-center justify-center mx-auto transition-colors">
                     <Upload className="w-5 h-5" />
                   </div>
-                  <div className="text-sm font-semibold text-slate-800 dark:text-[#FAFAFA]">
+                  <div className="text-sm font-semibold text-slate-800 dark:text-[#EDEDED]">
                     Click to upload or drag &amp; drop GeoPermits{" "}
-                    <code className="font-mono text-xs bg-slate-100 dark:bg-[#1C1C1C] px-1.5 py-0.5 rounded">.json</code>{" "}
+                    <code className="font-mono text-xs bg-slate-100 dark:bg-[#141414] border border-transparent dark:border-[#242424] px-1.5 py-0.5 rounded">.json</code>{" "}
                     files
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-[#A3A3A3]">
+                  <div className="text-xs text-slate-500 dark:text-[#888888]">
                     Supports single or multi-file batches (e.g., Commercial, Electrical, Mechanical,
                     Plumbing, Tent)
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs text-slate-600 dark:text-[#A3A3A3]">
+                <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs text-slate-600 dark:text-[#888888]">
                   <span className="font-medium">Default view after upload:</span>
                   <SegmentedControl
                     size="xs"
@@ -934,38 +934,38 @@ export function GeoPermitsWorkbench() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left pt-1">
-                  <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-[#0A0A0A] border border-slate-200/80 dark:border-[#2A2A2A] space-y-1">
-                    <div className="w-6 h-6 rounded-md bg-blue-50 dark:bg-white/10 text-blue-600 dark:text-white flex items-center justify-center">
+                  <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-black border border-slate-200/80 dark:border-[#242424] space-y-1.5">
+                    <div className="w-7 h-7 rounded-md bg-blue-50 dark:bg-[#111111] border border-transparent dark:border-[#242424] text-blue-600 dark:text-[#A1A1AA] flex items-center justify-center">
                       <Braces className="w-3.5 h-3.5" />
                     </div>
-                    <div className="text-xs font-semibold text-slate-900 dark:text-[#FAFAFA]">
+                    <div className="text-xs font-semibold text-slate-900 dark:text-[#EDEDED]">
                       Live JSON IDE &amp; Preview
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] leading-relaxed">
+                    <p className="text-[11px] text-slate-500 dark:text-[#888888] leading-relaxed">
                       Edit large workflow JSON in Monaco with resizable live form preview, Quick
                       Fixes, and inline diagnostics.
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-[#0A0A0A] border border-slate-200/80 dark:border-[#2A2A2A] space-y-1">
-                    <div className="w-6 h-6 rounded-md bg-indigo-50 dark:bg-white/10 text-indigo-600 dark:text-white flex items-center justify-center">
+                  <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-black border border-slate-200/80 dark:border-[#242424] space-y-1.5">
+                    <div className="w-7 h-7 rounded-md bg-indigo-50 dark:bg-[#111111] border border-transparent dark:border-[#242424] text-indigo-600 dark:text-[#A1A1AA] flex items-center justify-center">
                       <FileText className="w-3.5 h-3.5" />
                     </div>
-                    <div className="text-xs font-semibold text-slate-900 dark:text-[#FAFAFA]">
+                    <div className="text-xs font-semibold text-slate-900 dark:text-[#EDEDED]">
                       PDF Layout &amp; Export
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] leading-relaxed">
+                    <p className="text-[11px] text-slate-500 dark:text-[#888888] leading-relaxed">
                       Live A4/Letter preview of every MigrationHTMLTemplate, logo checks, margins,
                       and PDF export.
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-[#0A0A0A] border border-slate-200/80 dark:border-[#2A2A2A] space-y-1">
-                    <div className="w-6 h-6 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-black border border-slate-200/80 dark:border-[#242424] space-y-1.5">
+                    <div className="w-7 h-7 rounded-md bg-emerald-50 dark:bg-[#111111] border border-transparent dark:border-[#242424] text-emerald-600 dark:text-[#A1A1AA] flex items-center justify-center">
                       <Activity className="w-3.5 h-3.5" />
                     </div>
-                    <div className="text-xs font-semibold text-slate-900 dark:text-[#FAFAFA]">
+                    <div className="text-xs font-semibold text-slate-900 dark:text-[#EDEDED]">
                       Automated QA Audit
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] leading-relaxed">
+                    <p className="text-[11px] text-slate-500 dark:text-[#888888] leading-relaxed">
                       Detects missing fields, broken routes, invalid conditions, formula bugs, and
                       unmapped PDF tokens.
                     </p>
@@ -977,7 +977,7 @@ export function GeoPermitsWorkbench() {
             /* Department Applications Directory View */
             <div className="max-w-6xl w-full mx-auto space-y-3">
               <Card className="p-5 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-[#2A2A2A]">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-[#242424]">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <Badge tone="blue">
@@ -986,10 +986,10 @@ export function GeoPermitsWorkbench() {
                       </Badge>
                       <Badge tone="neutral">{loadedWorkflows.length} Loaded</Badge>
                     </div>
-                    <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-[#FAFAFA]">
+                    <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-[#EDEDED]">
                       Department Applications Directory
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-[#A3A3A3]">
+                    <p className="text-xs text-slate-500 dark:text-[#888888]">
                       Select an uploaded workflow JSON to open in the Live JSON Editor, Full Form,
                       or Step-by-Step Simulator.
                     </p>
@@ -1011,8 +1011,8 @@ export function GeoPermitsWorkbench() {
                         key={wf.id}
                         className={`group rounded-xl border p-3.5 transition-all duration-150 space-y-3 ${
                           isCurrent
-                            ? "border-blue-300 dark:border-white/40 bg-blue-50/30 dark:bg-white/5 ring-1 ring-blue-200/70 dark:ring-white/25"
-                            : "border-slate-200 dark:border-[#2A2A2A] bg-white dark:bg-[#0A0A0A] hover:border-slate-300 dark:hover:border-[#404040] hover:shadow-xs"
+                            ? "border-blue-300 dark:border-[#3A3A3A] bg-blue-50/30 dark:bg-[#0A0A0A] ring-1 ring-blue-200/70 dark:ring-[#2E2E2E]"
+                            : "border-slate-200 dark:border-[#242424] bg-white dark:bg-black hover:border-slate-300 dark:hover:border-[#3A3A3A] hover:shadow-xs"
                         }`}
                       >
                         <div className="space-y-1">
@@ -1023,12 +1023,12 @@ export function GeoPermitsWorkbench() {
                               setShowDepartmentDirectory(false);
                               setActiveTab(postUploadView);
                             }}
-                            className="text-left text-sm font-semibold text-slate-900 dark:text-[#FAFAFA] hover:text-blue-600 dark:hover:text-white transition-colors cursor-pointer flex items-start justify-between gap-2 w-full"
+                            className="text-left text-sm font-semibold text-slate-900 dark:text-[#EDEDED] hover:text-blue-600 dark:hover:text-white transition-colors cursor-pointer flex items-start justify-between gap-2 w-full"
                           >
                             <span>{wf.definition.WorkflowDescription || wf.fileName}</span>
-                            <ChevronRight className="w-4 h-4 text-slate-400 dark:text-[#737373] group-hover:text-blue-600 dark:group-hover:text-white shrink-0 mt-0.5" />
+                            <ChevronRight className="w-4 h-4 text-slate-400 dark:text-[#666666] group-hover:text-blue-600 dark:group-hover:text-white shrink-0 mt-0.5" />
                           </button>
-                          <div className="text-[11px] font-mono text-slate-500 dark:text-[#A3A3A3] truncate">
+                          <div className="text-[11px] font-mono text-slate-500 dark:text-[#888888] truncate">
                             {wf.fileName} · {wf.definition.Activities.length} activities
                           </div>
                         </div>
@@ -1201,12 +1201,12 @@ export function GeoPermitsWorkbench() {
           ) : (
             /* My Applications Simulated History */
             <Card className="overflow-hidden">
-              <div className="px-4 py-3 border-b border-slate-200/80 dark:border-[#2A2A2A] flex flex-wrap items-center justify-between gap-3">
+              <div className="px-4 py-3 border-b border-slate-200/80 dark:border-[#242424] flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA]">
+                  <h2 className="text-sm font-semibold text-slate-900 dark:text-[#EDEDED]">
                     My Test Applications
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-[#A3A3A3] mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-[#888888] mt-0.5">
                     Saved &amp; submitted test runs from this browser session (client-side only).
                   </p>
                 </div>
@@ -1214,13 +1214,13 @@ export function GeoPermitsWorkbench() {
               </div>
               {sessions.length === 0 ? (
                 <div className="p-10 text-center space-y-2">
-                  <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#1C1C1C] text-slate-400 dark:text-[#737373] flex items-center justify-center mx-auto">
+                  <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#111111] text-slate-400 dark:text-[#666666] flex items-center justify-center mx-auto">
                     <FolderOpen className="w-5 h-5" />
                   </div>
-                  <div className="text-sm font-medium text-slate-800 dark:text-[#FAFAFA]">
+                  <div className="text-sm font-medium text-slate-800 dark:text-[#EDEDED]">
                     No saved test runs yet
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-[#A3A3A3] max-w-md mx-auto">
+                  <p className="text-xs text-slate-500 dark:text-[#888888] max-w-md mx-auto">
                     Use &quot;Save &amp; Exit&quot; or submit an application in the form simulator to
                     record a test run here.
                   </p>
@@ -1228,7 +1228,7 @@ export function GeoPermitsWorkbench() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left border-collapse">
-                    <thead className="bg-slate-50/80 dark:bg-[#0A0A0A]/70 text-slate-500 dark:text-[#A3A3A3] border-b border-slate-200/80 dark:border-[#2A2A2A] uppercase tracking-wider text-[10px] font-semibold">
+                    <thead className="bg-slate-50/80 dark:bg-black/70 text-slate-500 dark:text-[#888888] border-b border-slate-200/80 dark:border-[#242424] uppercase tracking-wider text-[10px] font-semibold">
                       <tr>
                         <th className="py-2.5 px-4">App #</th>
                         <th className="py-2.5 px-4">Workflow</th>
@@ -1238,16 +1238,16 @@ export function GeoPermitsWorkbench() {
                         <th className="py-2.5 px-4 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-[#2A2A2A]">
+                    <tbody className="divide-y divide-slate-100 dark:divide-[#1F1F1F]">
                       {sessions.map((s) => (
                         <tr
                           key={s.id}
-                          className="hover:bg-slate-50/80 dark:hover:bg-[#1C1C1C]/60 transition-colors"
+                          className="hover:bg-slate-50/80 dark:hover:bg-[#161616]/60 transition-colors"
                         >
-                          <td className="py-2.5 px-4 font-mono font-semibold text-slate-900 dark:text-[#FAFAFA]">
+                          <td className="py-2.5 px-4 font-mono font-semibold text-slate-900 dark:text-[#EDEDED]">
                             {s.applicationNumber}
                           </td>
-                          <td className="py-2.5 px-4 text-slate-800 dark:text-[#FAFAFA] font-medium">
+                          <td className="py-2.5 px-4 text-slate-800 dark:text-[#EDEDED] font-medium">
                             {s.workflowName}
                           </td>
                           <td className="py-2.5 px-4">
@@ -1255,10 +1255,10 @@ export function GeoPermitsWorkbench() {
                               {s.status}
                             </Badge>
                           </td>
-                          <td className="py-2.5 px-4 text-slate-600 dark:text-[#A3A3A3]">
+                          <td className="py-2.5 px-4 text-slate-600 dark:text-[#888888]">
                             {s.currentActivity}
                           </td>
-                          <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-800 dark:text-[#FAFAFA]">
+                          <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-800 dark:text-[#EDEDED]">
                             ${s.estimatedFee.toFixed(2)}
                           </td>
                           <td className="py-2.5 px-4 text-right">
@@ -1327,14 +1327,14 @@ function NavItem({
         collapsed ? "justify-center px-1.5 py-2" : "justify-between px-2.5 py-1.5"
       } rounded-md text-xs font-medium transition-all duration-150 cursor-pointer relative ${
         active
-          ? "bg-blue-50 dark:bg-white/10 text-blue-700 dark:text-white font-semibold ring-1 ring-blue-200/80 dark:ring-white/25"
-          : "text-slate-600 dark:text-[#A3A3A3] hover:bg-slate-100/80 dark:hover:bg-[#1C1C1C] hover:text-slate-900 dark:hover:text-[#FAFAFA]"
+          ? "bg-blue-50 dark:bg-[#161616] text-blue-700 dark:text-[#EDEDED] font-semibold ring-1 ring-blue-200/80 dark:ring-[#242424]"
+          : "text-slate-600 dark:text-[#888888] hover:bg-slate-100/80 dark:hover:bg-[#111111] hover:text-slate-900 dark:hover:text-[#EDEDED]"
       }`}
     >
       <span className="flex items-center gap-2 min-w-0">
         <span
           className={`shrink-0 ${
-            active ? "text-blue-600 dark:text-white" : "text-slate-400 dark:text-[#737373]"
+            active ? "text-blue-600 dark:text-white" : "text-slate-400 dark:text-[#666666]"
           }`}
         >
           {icon}
@@ -1349,8 +1349,8 @@ function NavItem({
               : badgeTone === "warning"
               ? "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300"
               : active
-              ? "bg-blue-100 dark:bg-white/15 text-blue-700 dark:text-neutral-200"
-              : "bg-slate-100 dark:bg-[#1C1C1C] text-slate-600 dark:text-[#A3A3A3]"
+              ? "bg-blue-100 dark:bg-[#222222] text-blue-700 dark:text-neutral-200"
+              : "bg-slate-100 dark:bg-[#111111] text-slate-600 dark:text-[#888888]"
           }`}
         >
           {badge}

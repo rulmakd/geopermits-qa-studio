@@ -123,21 +123,21 @@ export function ResizableSplitPane({
         title="Drag to resize · Double-click to reset"
         className={`hidden lg:flex w-1.5 shrink-0 cursor-col-resize items-center justify-center group transition-colors select-none relative z-10 ${
           isDragging
-            ? "bg-blue-500/80 dark:bg-white"
-            : "bg-slate-200/80 dark:bg-[#2A2A2A] hover:bg-blue-400/70 dark:hover:bg-neutral-500"
+            ? "bg-blue-500/80 dark:bg-[#EDEDED]"
+            : "bg-slate-200/80 dark:bg-[#1A1A1A] hover:bg-blue-400/70 dark:hover:bg-[#3A3A3A]"
         }`}
       >
         <div
           className={`w-0.5 h-8 rounded-full transition-colors ${
             isDragging
               ? "bg-white dark:bg-black"
-              : "bg-slate-400/70 dark:bg-neutral-500 group-hover:bg-white"
+              : "bg-slate-400/70 dark:bg-[#525252] group-hover:bg-white"
           }`}
         />
       </div>
 
       {/* Mobile/Tablet Horizontal Divider */}
-      <div className="lg:hidden h-1.5 bg-slate-200/80 dark:bg-[#2A2A2A] shrink-0" />
+      <div className="lg:hidden h-1.5 bg-slate-200/80 dark:bg-[#1F1F1F] shrink-0" />
 
       {/* Right Pane */}
       <div className="flex-1 min-w-0 min-h-0 flex flex-col">

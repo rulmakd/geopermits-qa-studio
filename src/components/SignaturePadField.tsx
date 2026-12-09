@@ -95,7 +95,7 @@ export function SignaturePadField({
   return (
     <div className="space-y-2 animate-field-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-medium text-slate-700 dark:text-[#FAFAFA]">
+        <span className="text-xs font-medium text-slate-700 dark:text-[#EDEDED]">
           {label} {required && <span className="text-rose-500 dark:text-rose-400">*</span>}
         </span>
         <SegmentedControl
@@ -125,10 +125,10 @@ export function SignaturePadField({
 
       {mode === "type" ? (
         <div
-          className={`rounded-lg border bg-white dark:bg-[#1C1C1C] px-3.5 py-2.5 transition-all ${
+          className={`rounded-lg border bg-white dark:bg-[#111111] px-3.5 py-2.5 transition-all ${
             error
               ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-500/15"
-              : "border-slate-200 dark:border-[#2A2A2A] hover:border-slate-300 dark:hover:border-[#404040] focus-within:border-blue-500 dark:focus-within:border-white/70 focus-within:ring-2 focus-within:ring-blue-500/15 dark:focus-within:ring-white/15"
+              : "border-slate-200 dark:border-[#242424] hover:border-slate-300 dark:hover:border-[#3A3A3A] focus-within:border-blue-500 dark:focus-within:border-[#525252] focus-within:ring-2 focus-within:ring-blue-500/15 dark:focus-within:ring-white/10"
           }`}
         >
           <input
@@ -139,11 +139,11 @@ export function SignaturePadField({
               const name = e.target.value;
               onChange(name, name.trim() ? createPlaceholderSignatureDataUrl(name) : "");
             }}
-            className="w-full text-sm text-slate-900 dark:text-[#FAFAFA] placeholder:text-slate-400 dark:placeholder:text-[#737373] outline-none bg-transparent"
+            className="w-full text-sm text-slate-900 dark:text-[#EDEDED] placeholder:text-slate-400 dark:placeholder:text-[#666666] outline-none bg-transparent"
           />
           {value && (
-            <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-[#2A2A2A] flex flex-wrap items-center justify-between gap-2">
-              <span className="font-serif italic text-lg text-slate-800 dark:text-[#FAFAFA]">
+            <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-[#242424] flex flex-wrap items-center justify-between gap-2">
+              <span className="font-serif italic text-lg text-slate-800 dark:text-[#EDEDED]">
                 {value}
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/70 dark:border-emerald-500/30 px-2 py-0.5 rounded-full">
@@ -155,7 +155,7 @@ export function SignaturePadField({
       ) : (
         <div className="space-y-2">
           {/* Keep drawing pad surface light so dark ink signatures remain visible on white PDFs */}
-          <div className="relative border border-slate-200 dark:border-[#2A2A2A] rounded-lg bg-white overflow-hidden shadow-2xs">
+          <div className="relative border border-slate-200 dark:border-[#242424] rounded-lg bg-white overflow-hidden shadow-2xs">
             <canvas
               ref={canvasRef}
               width={480}

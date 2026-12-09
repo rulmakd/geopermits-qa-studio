@@ -173,7 +173,7 @@ export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelP
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA]">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-[#EDEDED]">
                 {overallStatus === "fail"
                   ? "QA Audit Failed — Action Required"
                   : overallStatus === "warn"
@@ -196,9 +196,9 @@ export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelP
                   : "PASS"}
               </Badge>
             </div>
-            <p className="text-xs text-slate-600 dark:text-[#A3A3A3] mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-[#888888] mt-0.5">
               Audited{" "}
-              <strong className="text-slate-800 dark:text-[#FAFAFA]">
+              <strong className="text-slate-800 dark:text-[#EDEDED]">
                 {report.workflowName}
               </strong>{" "}
               ({report.fileName}) · {report.summary.errors} error(s), {report.summary.warnings}{" "}
@@ -223,7 +223,7 @@ export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelP
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <Card className="p-3.5">
-          <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-[#A3A3A3]">
+          <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-[#888888]">
             <span>Errors</span>
             {report.summary.errors === 0 ? (
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
@@ -235,14 +235,14 @@ export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelP
             className={`text-2xl font-bold tabular-nums mt-1 ${
               report.summary.errors > 0
                 ? "text-rose-600 dark:text-rose-400"
-                : "text-slate-900 dark:text-[#FAFAFA]"
+                : "text-slate-900 dark:text-[#EDEDED]"
             }`}
           >
             {report.summary.errors}
           </div>
         </Card>
         <Card className="p-3.5">
-          <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-[#A3A3A3]">
+          <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-[#888888]">
             <span>Warnings</span>
             {report.summary.warnings === 0 ? (
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
@@ -254,33 +254,33 @@ export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelP
             className={`text-2xl font-bold tabular-nums mt-1 ${
               report.summary.warnings > 0
                 ? "text-amber-600 dark:text-amber-400"
-                : "text-slate-900 dark:text-[#FAFAFA]"
+                : "text-slate-900 dark:text-[#EDEDED]"
             }`}
           >
             {report.summary.warnings}
           </div>
         </Card>
         <Card className="p-3.5">
-          <div className="text-[11px] font-medium text-slate-500 dark:text-[#A3A3A3]">
+          <div className="text-[11px] font-medium text-slate-500 dark:text-[#888888]">
             Reachable Steps
           </div>
-          <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-[#FAFAFA] mt-1">
+          <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-[#EDEDED] mt-1">
             {report.summary.reachableCount}
-            <span className="text-sm font-medium text-slate-400 dark:text-[#737373]">
+            <span className="text-sm font-medium text-slate-400 dark:text-[#666666]">
               /{report.summary.activitiesCount}
             </span>
           </div>
         </Card>
         <Card className="p-3.5">
-          <div className="text-[11px] font-medium text-slate-500 dark:text-[#A3A3A3]">
+          <div className="text-[11px] font-medium text-slate-500 dark:text-[#888888]">
             Total Fields
           </div>
-          <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-[#FAFAFA] mt-1">
+          <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-[#EDEDED] mt-1">
             {report.summary.fieldsCount}
           </div>
         </Card>
         <Card className="p-3.5">
-          <div className="text-[11px] font-medium text-slate-500 dark:text-[#A3A3A3]">
+          <div className="text-[11px] font-medium text-slate-500 dark:text-[#888888]">
             PDF Templates
           </div>
           <div className="text-2xl font-bold tabular-nums text-blue-600 dark:text-white mt-1">
@@ -293,7 +293,7 @@ export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelP
       <Card className="p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 dark:text-[#737373] absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-400 dark:text-[#666666] absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
@@ -328,7 +328,7 @@ export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelP
           </select>
         </div>
 
-        <span className="text-xs text-slate-500 dark:text-[#A3A3A3] tabular-nums">
+        <span className="text-xs text-slate-500 dark:text-[#888888] tabular-nums">
           Showing {filteredIssues.length} of {report.issues.length} diagnostic(s)
         </span>
       </Card>
@@ -339,10 +339,10 @@ export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelP
           <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
             <FileCheck2 className="w-5 h-5" />
           </div>
-          <div className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA]">
+          <div className="text-sm font-semibold text-slate-900 dark:text-[#EDEDED]">
             No Matching Diagnostics
           </div>
-          <p className="text-xs text-slate-500 dark:text-[#A3A3A3] max-w-md mx-auto">
+          <p className="text-xs text-slate-500 dark:text-[#888888] max-w-md mx-auto">
             {report.issues.length === 0
               ? "This workflow JSON passed all validation checks cleanly."
               : "Adjust your filters or search query to view other diagnostics."}
@@ -352,17 +352,17 @@ export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelP
         <div className="space-y-4">
           {groupedByCategory.map(([category, issues]) => (
             <Card key={category} className="overflow-hidden">
-              <div className="px-4 py-2.5 bg-slate-50/80 dark:bg-[#1C1C1C]/60 border-b border-slate-200/80 dark:border-[#2A2A2A] flex items-center justify-between">
-                <h3 className="text-xs font-semibold text-slate-800 dark:text-[#FAFAFA]">
+              <div className="px-4 py-2.5 bg-slate-50/80 dark:bg-[#111111]/60 border-b border-slate-200/80 dark:border-[#242424] flex items-center justify-between">
+                <h3 className="text-xs font-semibold text-slate-800 dark:text-[#EDEDED]">
                   {CATEGORY_LABELS[category] || category}
                 </h3>
                 <Badge tone="neutral">{issues.length}</Badge>
               </div>
-              <div className="divide-y divide-slate-100 dark:divide-[#2A2A2A]">
+              <div className="divide-y divide-slate-100 dark:divide-[#1F1F1F]">
                 {issues.map((issue: DiagnosticIssue) => (
                   <div
                     key={issue.id}
-                    className="p-4 hover:bg-slate-50/70 dark:hover:bg-[#1C1C1C]/50 transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+                    className="p-4 hover:bg-slate-50/70 dark:hover:bg-[#161616]/50 transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-3"
                   >
                     <div className="flex items-start gap-3 min-w-0">
                       {issue.severity === "error" ? (
@@ -375,7 +375,7 @@ export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelP
 
                       <div className="space-y-1.5 min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-xs font-semibold text-slate-900 dark:text-[#FAFAFA]">
+                          <span className="text-xs font-semibold text-slate-900 dark:text-[#EDEDED]">
                             {issue.title}
                           </span>
                           <Badge
@@ -393,16 +393,16 @@ export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelP
                             <Badge tone="blue">{issue.activityName}</Badge>
                           )}
                           {issue.fieldName && (
-                            <span className="px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-white/10 text-indigo-700 dark:text-neutral-200 font-mono text-[10px]">
+                            <span className="px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-[#1A1A1A] text-indigo-700 dark:text-neutral-200 font-mono text-[10px]">
                               {issue.fieldName}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-600 dark:text-[#A3A3A3] leading-relaxed">
+                        <p className="text-xs text-slate-600 dark:text-[#888888] leading-relaxed">
                           {issue.message}
                         </p>
                         {issue.details && (
-                          <div className="text-[11px] font-mono text-slate-600 dark:text-[#A3A3A3] bg-slate-100/80 dark:bg-[#0A0A0A] border border-slate-200/70 dark:border-[#2A2A2A] px-2.5 py-1.5 rounded-lg break-all">
+                          <div className="text-[11px] font-mono text-slate-600 dark:text-[#888888] bg-slate-100/80 dark:bg-black border border-slate-200/70 dark:border-[#242424] px-2.5 py-1.5 rounded-lg break-all">
                             {issue.details}
                           </div>
                         )}

@@ -105,7 +105,7 @@ export function WorkflowSimulator({
 
   if (!currentActivity) {
     return (
-      <Card className="p-8 text-center text-xs text-slate-500 dark:text-[#A3A3A3]">
+      <Card className="p-8 text-center text-xs text-slate-500 dark:text-[#888888]">
         No activities found in this workflow JSON.
       </Card>
     );
@@ -215,9 +215,9 @@ export function WorkflowSimulator({
   };
 
   return (
-    <div className="h-full min-h-0 flex flex-col bg-white dark:bg-[#0A0A0A] overflow-hidden">
+    <div className="h-full min-h-0 flex flex-col bg-white dark:bg-black overflow-hidden">
       {/* Compact Simulator Header Toolbar */}
-      <div className="shrink-0 px-3 py-2 border-b border-slate-200/80 dark:border-[#2A2A2A] bg-slate-50/70 dark:bg-[#161616] flex flex-wrap items-center justify-between gap-2">
+      <div className="shrink-0 px-3 py-2 border-b border-slate-200/80 dark:border-[#242424] bg-slate-50/70 dark:bg-[#0A0A0A] flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           <button
             type="button"
@@ -225,8 +225,8 @@ export function WorkflowSimulator({
             title={stepsOpen ? "Collapse workflow steps" : "Expand workflow steps"}
             className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer transition-colors ${
               stepsOpen
-                ? "bg-blue-50 dark:bg-white/10 border-blue-200 dark:border-white/20 text-blue-700 dark:text-white"
-                : "bg-white dark:bg-[#1C1C1C] border-slate-200 dark:border-[#2A2A2A] text-slate-600 dark:text-[#A3A3A3] hover:bg-slate-50 dark:hover:bg-[#262626] hover:text-slate-900 dark:hover:text-[#FAFAFA]"
+                ? "bg-blue-50 dark:bg-[#1A1A1A] border-blue-200 dark:border-[#2E2E2E] text-blue-700 dark:text-white"
+                : "bg-white dark:bg-[#111111] border-slate-200 dark:border-[#242424] text-slate-600 dark:text-[#888888] hover:bg-slate-50 dark:hover:bg-[#1A1A1A] hover:text-slate-900 dark:hover:text-[#EDEDED]"
             }`}
           >
             {stepsOpen ? (
@@ -239,7 +239,7 @@ export function WorkflowSimulator({
             </span>
           </button>
 
-          <h2 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#FAFAFA] truncate max-w-[180px] sm:max-w-xs">
+          <h2 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#EDEDED] truncate max-w-[180px] sm:max-w-xs">
             {workflow.WorkflowDescription || "Permit Application"}
           </h2>
           <Badge tone="blue" className="font-mono">
@@ -267,10 +267,10 @@ export function WorkflowSimulator({
             <Sparkles className="w-3 h-3" /> Auto-Fill All
           </Button>
 
-          <div className="inline-flex items-center gap-2 bg-white dark:bg-[#1C1C1C] border border-slate-200 dark:border-[#2A2A2A] rounded-md px-2 py-1 text-[11px] h-7">
-            <span className="text-slate-500 dark:text-[#A3A3A3]">
+          <div className="inline-flex items-center gap-2 bg-white dark:bg-[#111111] border border-slate-200 dark:border-[#242424] rounded-md px-2 py-1 text-[11px] h-7">
+            <span className="text-slate-500 dark:text-[#888888]">
               Est.{" "}
-              <strong className="text-slate-900 dark:text-[#FAFAFA] font-semibold tabular-nums">
+              <strong className="text-slate-900 dark:text-[#EDEDED] font-semibold tabular-nums">
                 ${estimatedFee.toFixed(2)}
               </strong>
             </span>
@@ -287,7 +287,7 @@ export function WorkflowSimulator({
             type="button"
             onClick={onDiscard}
             title="Discard and reset"
-            className="p-1 rounded-md text-slate-400 dark:text-[#8A8A8A] hover:text-slate-700 dark:hover:text-[#FAFAFA] hover:bg-slate-200/60 dark:hover:bg-[#1C1C1C] transition-colors cursor-pointer"
+            className="p-1 rounded-md text-slate-400 dark:text-[#666666] hover:text-slate-700 dark:hover:text-[#EDEDED] hover:bg-slate-200/60 dark:hover:bg-[#161616] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -296,18 +296,18 @@ export function WorkflowSimulator({
 
       {/* Collapsible Fee Summary Banner */}
       {showFeeDetails && (
-        <div className="shrink-0 bg-blue-50/50 dark:bg-white/5 border-b border-blue-100 dark:border-white/20 px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2 animate-field-in">
-          <div className="flex flex-wrap items-center gap-4 text-slate-700 dark:text-[#A3A3A3]">
-            <span className="font-semibold text-slate-900 dark:text-[#FAFAFA]">Fee Summary</span>
+        <div className="shrink-0 bg-blue-50/50 dark:bg-[#0A0A0A] border-b border-blue-100 dark:border-[#2E2E2E] px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2 animate-field-in">
+          <div className="flex flex-wrap items-center gap-4 text-slate-700 dark:text-[#888888]">
+            <span className="font-semibold text-slate-900 dark:text-[#EDEDED]">Fee Summary</span>
             <span>
               Subtotal:{" "}
-              <strong className="tabular-nums text-slate-900 dark:text-[#FAFAFA]">
+              <strong className="tabular-nums text-slate-900 dark:text-[#EDEDED]">
                 ${Number(values["FeeSubtotal"] || 0).toFixed(2)}
               </strong>
             </span>
             <span>
               Estimated Total:{" "}
-              <strong className="tabular-nums text-slate-900 dark:text-[#FAFAFA]">
+              <strong className="tabular-nums text-slate-900 dark:text-[#EDEDED]">
                 ${estimatedFee.toFixed(2)}
               </strong>
             </span>
@@ -321,7 +321,7 @@ export function WorkflowSimulator({
           <button
             type="button"
             onClick={() => setShowFeeDetails(false)}
-            className="text-slate-500 dark:text-[#A3A3A3] hover:text-slate-800 dark:hover:text-[#FAFAFA] cursor-pointer text-[11px] font-medium"
+            className="text-slate-500 dark:text-[#888888] hover:text-slate-800 dark:hover:text-[#EDEDED] cursor-pointer text-[11px] font-medium"
           >
             Close
           </button>
@@ -331,9 +331,9 @@ export function WorkflowSimulator({
       {/* Two-Column Body: Collapsible Activity Stepper Left + Form Preview Right */}
       <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
         {stepsOpen && (
-          <aside className="w-full md:w-56 lg:w-64 shrink-0 border-b md:border-b-0 md:border-r border-slate-200/80 dark:border-[#2A2A2A] bg-slate-50/50 dark:bg-[#111111] p-2.5 flex flex-col gap-2 max-h-[220px] md:max-h-none overflow-y-auto">
+          <aside className="w-full md:w-56 lg:w-64 shrink-0 border-b md:border-b-0 md:border-r border-slate-200/80 dark:border-[#242424] bg-slate-50/50 dark:bg-black p-2.5 flex flex-col gap-2 max-h-[220px] md:max-h-none overflow-y-auto">
             <div className="flex items-center justify-between gap-2 px-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#737373]">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#666666]">
                 Workflow Steps ({stepperActivities.length})
               </span>
               <div className="flex items-center gap-1">
@@ -344,7 +344,7 @@ export function WorkflowSimulator({
                   type="button"
                   onClick={() => setStepsOpen(false)}
                   title="Collapse steps"
-                  className="p-1 rounded text-slate-400 dark:text-[#8A8A8A] hover:text-slate-700 dark:hover:text-[#FAFAFA] hover:bg-slate-200/60 dark:hover:bg-[#1C1C1C] cursor-pointer"
+                  className="p-1 rounded text-slate-400 dark:text-[#666666] hover:text-slate-700 dark:hover:text-[#EDEDED] hover:bg-slate-200/60 dark:hover:bg-[#161616] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -380,10 +380,10 @@ export function WorkflowSimulator({
                         hasStepError
                           ? "bg-rose-600 text-white ring-2 ring-rose-100 dark:ring-rose-500/30"
                           : isActive
-                          ? "bg-blue-600 dark:bg-white text-white dark:text-black ring-2 ring-blue-100 dark:ring-white/25"
+                          ? "bg-blue-600 dark:bg-white text-white dark:text-black ring-2 ring-blue-100 dark:ring-[#2E2E2E]"
                           : isCompleted
                           ? "bg-emerald-600 text-white"
-                          : "bg-white dark:bg-[#161616] border border-slate-300 dark:border-[#2A2A2A] text-slate-500 dark:text-[#A3A3A3] hover:border-blue-400 dark:hover:border-white/60 hover:text-blue-600 dark:hover:text-white"
+                          : "bg-white dark:bg-[#0A0A0A] border border-slate-300 dark:border-[#242424] text-slate-500 dark:text-[#888888] hover:border-blue-400 dark:hover:border-white/60 hover:text-blue-600 dark:hover:text-white"
                       }`}
                       title={`Jump to ${act.ActivityName}`}
                     >
@@ -406,15 +406,15 @@ export function WorkflowSimulator({
                         hasStepError
                           ? "text-rose-700 dark:text-rose-300 font-semibold bg-rose-50/70 dark:bg-rose-500/15"
                           : isActive
-                          ? "text-blue-700 dark:text-white font-semibold bg-blue-50/80 dark:bg-white/10"
+                          ? "text-blue-700 dark:text-white font-semibold bg-blue-50/80 dark:bg-[#1A1A1A]"
                           : isCompleted
-                          ? "text-emerald-700 dark:text-emerald-400 font-medium hover:bg-slate-100 dark:hover:bg-[#1C1C1C]"
-                          : "text-slate-600 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-[#FAFAFA] hover:bg-slate-100/70 dark:hover:bg-[#1C1C1C]"
+                          ? "text-emerald-700 dark:text-emerald-400 font-medium hover:bg-slate-100 dark:hover:bg-[#161616]"
+                          : "text-slate-600 dark:text-[#888888] hover:text-slate-900 dark:hover:text-[#EDEDED] hover:bg-slate-100/70 dark:hover:bg-[#161616]"
                       }`}
                     >
                       <div className="truncate">{act.ActivityName}</div>
                       {act.RoleName && (
-                        <span className="inline-block mt-0.5 text-[10px] px-1 py-0 rounded bg-slate-200/70 dark:bg-[#1C1C1C] text-slate-600 dark:text-[#A3A3A3] font-normal">
+                        <span className="inline-block mt-0.5 text-[10px] px-1 py-0 rounded bg-slate-200/70 dark:bg-[#111111] text-slate-600 dark:text-[#888888] font-normal">
                           {act.RoleName}
                         </span>
                       )}
@@ -427,20 +427,20 @@ export function WorkflowSimulator({
         )}
 
         {/* Right Activity Form Preview — Single Clean Scroll Area */}
-        <section className="flex-1 min-w-0 min-h-0 p-4 md:p-5 bg-white dark:bg-[#0A0A0A] overflow-y-auto">
+        <section className="flex-1 min-w-0 min-h-0 p-4 md:p-5 bg-white dark:bg-black overflow-y-auto">
           <div className="max-w-3xl mx-auto space-y-4">
             {/* Activity Header */}
-            <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-100 dark:border-[#2A2A2A]">
+            <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-100 dark:border-[#242424]">
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5">
                   <Badge tone="blue">{currentActivity.Type || "form"}</Badge>
                   {currentActivity.RoleName && <Badge tone="amber">{currentActivity.RoleName}</Badge>}
                 </div>
-                <h2 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-[#FAFAFA]">
+                <h2 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-[#EDEDED]">
                   {currentActivity.ActivityName}
                 </h2>
                 {currentActivity.Description && actType !== "end" && (
-                  <p className="text-xs text-slate-600 dark:text-[#A3A3A3] leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-[#888888] leading-relaxed">
                     {currentActivity.Description}
                   </p>
                 )}
@@ -467,16 +467,16 @@ export function WorkflowSimulator({
 
             {/* QA Route Inspector Banner */}
             {showQaMeta && nextPreview && (
-              <div className="bg-slate-50/90 dark:bg-[#161616] border border-slate-200/80 dark:border-[#2A2A2A] rounded-lg px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 animate-field-in">
-                <div className="flex flex-wrap items-center gap-2 text-slate-600 dark:text-[#A3A3A3]">
+              <div className="bg-slate-50/90 dark:bg-[#0A0A0A] border border-slate-200/80 dark:border-[#242424] rounded-lg px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 animate-field-in">
+                <div className="flex flex-wrap items-center gap-2 text-slate-600 dark:text-[#888888]">
                   <GitBranch className="w-3.5 h-3.5 text-blue-600 dark:text-white shrink-0" />
                   <span>
                     Next step:{" "}
-                    <strong className="text-slate-900 dark:text-[#FAFAFA]">
+                    <strong className="text-slate-900 dark:text-[#EDEDED]">
                       {nextPreview.nextActivity?.ActivityName || "End / Submit"}
                     </strong>
                   </span>
-                  <span className="text-slate-400 dark:text-[#737373]">({nextPreview.reason})</span>
+                  <span className="text-slate-400 dark:text-[#666666]">({nextPreview.reason})</span>
                 </div>
               </div>
             )}
@@ -547,12 +547,12 @@ export function WorkflowSimulator({
             ) : (
               <div className="space-y-3.5">
                 {currentActivity.HelpText && (
-                  <p className="text-xs text-slate-600 dark:text-[#A3A3A3] bg-slate-50 dark:bg-[#161616] border border-slate-200/70 dark:border-[#2A2A2A] rounded-lg px-3 py-2">
+                  <p className="text-xs text-slate-600 dark:text-[#888888] bg-slate-50 dark:bg-[#0A0A0A] border border-slate-200/70 dark:border-[#242424] rounded-lg px-3 py-2">
                     {currentActivity.HelpText}
                   </p>
                 )}
                 {visibleFields.length === 0 ? (
-                  <div className="border border-dashed border-slate-200 dark:border-[#2A2A2A] rounded-lg p-5 text-center text-xs text-slate-500 dark:text-[#A3A3A3]">
+                  <div className="border border-dashed border-slate-200 dark:border-[#242424] rounded-lg p-5 text-center text-xs text-slate-500 dark:text-[#888888]">
                     No visible form fields in this activity (all fields are hidden by conditions or
                     none are defined).
                   </div>
@@ -574,8 +574,8 @@ export function WorkflowSimulator({
 
             {/* Configured Routes Preview */}
             {(currentActivity.Routes?.length || 0) > 1 && (
-              <div className="border border-slate-200/90 dark:border-[#2A2A2A] rounded-lg p-3 bg-slate-50/70 dark:bg-[#161616] space-y-2">
-                <div className="text-xs font-semibold text-slate-700 dark:text-[#FAFAFA] flex items-center gap-1.5">
+              <div className="border border-slate-200/90 dark:border-[#242424] rounded-lg p-3 bg-slate-50/70 dark:bg-[#0A0A0A] space-y-2">
+                <div className="text-xs font-semibold text-slate-700 dark:text-[#EDEDED] flex items-center gap-1.5">
                   <GitBranch className="w-3.5 h-3.5 text-blue-600 dark:text-white" />
                   Configured Routes From This Step
                 </div>
@@ -590,15 +590,15 @@ export function WorkflowSimulator({
                         className={`text-xs px-2.5 py-1.5 rounded-md flex items-center justify-between gap-2 border ${
                           isMatched
                             ? "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-900 dark:text-emerald-300"
-                            : "bg-white dark:bg-[#0A0A0A] border-slate-200 dark:border-[#2A2A2A] text-slate-600 dark:text-[#A3A3A3]"
+                            : "bg-white dark:bg-black border-slate-200 dark:border-[#242424] text-slate-600 dark:text-[#888888]"
                         }`}
                       >
                         <span>
-                          <strong className="text-slate-900 dark:text-[#FAFAFA]">{r.Name}</strong>{" "}
-                          <ChevronRight className="inline w-3 h-3 text-slate-400 dark:text-[#737373]" />{" "}
+                          <strong className="text-slate-900 dark:text-[#EDEDED]">{r.Name}</strong>{" "}
+                          <ChevronRight className="inline w-3 h-3 text-slate-400 dark:text-[#666666]" />{" "}
                           <span className="font-medium">{r.ToActivity}</span>
                           {r.IsOtherwise && (
-                            <span className="ml-1 text-[11px] text-slate-400 dark:text-[#737373]">
+                            <span className="ml-1 text-[11px] text-slate-400 dark:text-[#666666]">
                               (Otherwise)
                             </span>
                           )}
@@ -621,7 +621,7 @@ export function WorkflowSimulator({
       </div>
 
       {/* Pinned Bottom Action Bar */}
-      <footer className="shrink-0 px-3.5 py-2 border-t border-slate-200/80 dark:border-[#2A2A2A] bg-slate-50/70 dark:bg-[#161616] flex flex-wrap items-center justify-between gap-2">
+      <footer className="shrink-0 px-3.5 py-2 border-t border-slate-200/80 dark:border-[#242424] bg-slate-50/70 dark:bg-[#0A0A0A] flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <Button variant="outline" size="xs" onClick={handleBack}>
             <ChevronLeft className="w-3.5 h-3.5" /> Back
@@ -634,7 +634,7 @@ export function WorkflowSimulator({
         <div className="flex items-center gap-1.5">
           <Button variant="outline" size="xs" onClick={onSaveExit}>
             <Save className="w-3.5 h-3.5" /> Save &amp; Exit
-            <ChevronDown className="w-3 h-3 text-slate-400 dark:text-[#8A8A8A]" />
+            <ChevronDown className="w-3 h-3 text-slate-400 dark:text-[#666666]" />
           </Button>
           <Button variant="primary" size="xs" onClick={handleNext}>
             {nextPreview?.nextActivity ? (
@@ -651,10 +651,10 @@ export function WorkflowSimulator({
       {/* View Summary Modal */}
       {showSummaryModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/65 backdrop-blur-[2px] flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#161616] rounded-2xl shadow-2xl border border-slate-200 dark:border-[#2A2A2A] max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-field-in">
-            <div className="px-5 py-3.5 border-b border-slate-200 dark:border-[#2A2A2A] flex items-center justify-between">
+          <div className="bg-white dark:bg-[#0A0A0A] rounded-2xl shadow-2xl border border-slate-200 dark:border-[#242424] max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-field-in">
+            <div className="px-5 py-3.5 border-b border-slate-200 dark:border-[#242424] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA]">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-[#EDEDED]">
                   Application Summary
                 </h3>
                 <Badge tone="blue" className="font-mono">
@@ -664,7 +664,7 @@ export function WorkflowSimulator({
               <button
                 type="button"
                 onClick={() => setShowSummaryModal(false)}
-                className="p-1 rounded-lg text-slate-400 dark:text-[#8A8A8A] hover:text-slate-700 dark:hover:text-[#FAFAFA] hover:bg-slate-100 dark:hover:bg-[#1C1C1C] cursor-pointer"
+                className="p-1 rounded-lg text-slate-400 dark:text-[#666666] hover:text-slate-700 dark:hover:text-[#EDEDED] hover:bg-slate-100 dark:hover:bg-[#161616] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -679,7 +679,7 @@ export function WorkflowSimulator({
                 .map((act) => (
                   <div
                     key={act.ActivityName}
-                    className="border border-slate-200 dark:border-[#2A2A2A] bg-white dark:bg-[#0A0A0A] rounded-xl p-3.5"
+                    className="border border-slate-200 dark:border-[#242424] bg-white dark:bg-black rounded-xl p-3.5"
                   >
                     <div className="text-xs font-semibold text-blue-700 dark:text-white mb-2">
                       {act.ActivityName}
@@ -690,12 +690,12 @@ export function WorkflowSimulator({
                         .map((f) => (
                           <div
                             key={f.Name}
-                            className="bg-slate-50 dark:bg-[#161616] border border-transparent dark:border-[#2A2A2A] px-2.5 py-1.5 rounded-lg"
+                            className="bg-slate-50 dark:bg-[#0A0A0A] border border-transparent dark:border-[#242424] px-2.5 py-1.5 rounded-lg"
                           >
-                            <span className="text-slate-500 dark:text-[#A3A3A3]">
+                            <span className="text-slate-500 dark:text-[#888888]">
                               {f.Label || f.Name}:
                             </span>{" "}
-                            <strong className="text-slate-900 dark:text-[#FAFAFA]">
+                            <strong className="text-slate-900 dark:text-[#EDEDED]">
                               {valueToString(values[f.Name])}
                             </strong>
                           </div>
@@ -704,7 +704,7 @@ export function WorkflowSimulator({
                   </div>
                 ))}
               {Object.keys(values).length === 0 && (
-                <p className="text-xs text-slate-500 dark:text-[#A3A3A3] text-center py-8">
+                <p className="text-xs text-slate-500 dark:text-[#888888] text-center py-8">
                   No fields filled yet. Fill fields or click Auto-Fill All to inspect summary values.
                 </p>
               )}

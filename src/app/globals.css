@@ -21,21 +21,21 @@
   }
 
   .dark {
-    --surface-canvas: #0a0a0a;
-    --surface-sidebar: #111111;
-    --surface-card: #161616;
-    --surface-elevated: #1c1c1c;
-    --surface-subtle: #1c1c1c;
-    --surface-input: #1c1c1c;
-    --border-subtle: #2a2a2a;
-    --border-strong: #404040;
-    --accent-primary: #ffffff;
-    --accent-primary-hover: #e5e5e5;
-    --text-primary: #fafafa;
-    --text-secondary: #a3a3a3;
-    --text-muted: #737373;
-    --pdf-desk-bg: #0a0a0a;
-    --pdf-desk-dot: #262626;
+    --surface-canvas: #000000;
+    --surface-sidebar: #000000;
+    --surface-card: #0a0a0a;
+    --surface-elevated: #111111;
+    --surface-subtle: #111111;
+    --surface-input: #0a0a0a;
+    --border-subtle: #242424;
+    --border-strong: #3a3a3a;
+    --accent-primary: #ededed;
+    --accent-primary-hover: #ffffff;
+    --text-primary: #ededed;
+    --text-secondary: #888888;
+    --text-muted: #666666;
+    --pdf-desk-bg: #050505;
+    --pdf-desk-dot: #1f1f1f;
   }
 
   html {
@@ -95,9 +95,9 @@
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #333333;
+  background: #262626;
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #525252;
+  background: #404040;
 }

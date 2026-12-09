@@ -305,15 +305,15 @@ export function PdfCenter({
   if (templates.length === 0) {
     return (
       <Card className="p-12 text-center space-y-2.5">
-        <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1C1C1C] text-slate-400 dark:text-[#737373] flex items-center justify-center mx-auto">
+        <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#111111] text-slate-400 dark:text-[#666666] flex items-center justify-center mx-auto">
           <FileText className="w-5 h-5" />
         </div>
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA]">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-[#EDEDED]">
           No PDF Templates Found
         </h3>
-        <p className="text-xs text-slate-500 dark:text-[#A3A3A3] max-w-md mx-auto">
+        <p className="text-xs text-slate-500 dark:text-[#888888] max-w-md mx-auto">
           This uploaded workflow JSON does not contain any activities with{" "}
-          <code className="font-mono bg-slate-100 dark:bg-[#1C1C1C] px-1 py-0.5 rounded">
+          <code className="font-mono bg-slate-100 dark:bg-[#111111] px-1 py-0.5 rounded">
             MigrationHTMLTemplate
           </code>
           .
@@ -328,7 +328,7 @@ export function PdfCenter({
       <div className="lg:col-span-3 space-y-3.5">
         <Card className="p-3.5 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A3A3A3]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-[#888888]">
               Generated PDFs ({templates.length})
             </h3>
             <button
@@ -354,12 +354,12 @@ export function PdfCenter({
                   onClick={() => setSelectedName(tpl.ActivityName)}
                   className={`w-full text-left p-2.5 rounded-xl border transition-all duration-150 cursor-pointer flex items-start gap-2.5 ${
                     isSel
-                      ? "bg-blue-50/70 dark:bg-white/10 border-blue-400 dark:border-white/70 ring-1 ring-blue-200/80 dark:ring-white/25 shadow-2xs"
-                      : "bg-white dark:bg-[#0A0A0A] border-slate-200 dark:border-[#2A2A2A] hover:border-slate-300 dark:hover:border-[#404040] hover:bg-slate-50/70 dark:hover:bg-[#1C1C1C]/60"
+                      ? "bg-blue-50/70 dark:bg-[#1A1A1A] border-blue-400 dark:border-[#525252] ring-1 ring-blue-200/80 dark:ring-[#2E2E2E] shadow-2xs"
+                      : "bg-white dark:bg-black border-slate-200 dark:border-[#242424] hover:border-slate-300 dark:hover:border-[#3A3A3A] hover:bg-slate-50/70 dark:hover:bg-[#161616]/60"
                   }`}
                 >
                   {/* Live A4 Miniature Thumbnail — always keep paper background white */}
-                  <div className="w-[46px] h-[64px] shrink-0 rounded border border-slate-200 dark:border-[#2A2A2A] bg-white overflow-hidden relative shadow-2xs pointer-events-none">
+                  <div className="w-[46px] h-[64px] shrink-0 rounded border border-slate-200 dark:border-[#242424] bg-white overflow-hidden relative shadow-2xs pointer-events-none">
                     <iframe
                       title={`thumb-${tpl.ActivityName}`}
                       srcDoc={tplCheck.renderedHtml}
@@ -377,7 +377,7 @@ export function PdfCenter({
 
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-start justify-between gap-1.5">
-                      <span className="text-xs font-semibold text-slate-900 dark:text-[#FAFAFA] leading-snug line-clamp-2">
+                      <span className="text-xs font-semibold text-slate-900 dark:text-[#EDEDED] leading-snug line-clamp-2">
                         {tpl.ActivityName}
                       </span>
                       {tplCheck.missingTokens.length > 0 ? (
@@ -390,7 +390,7 @@ export function PdfCenter({
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500 dark:text-[#A3A3A3]">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500 dark:text-[#888888]">
                       <span>{tpl.VisibleToApplicant ? "Applicant" : "Internal"}</span>
                       <span>·</span>
                       <span className="tabular-nums">{sizeKb} KB</span>
@@ -412,7 +412,7 @@ export function PdfCenter({
         {/* Template Validation & Asset Audit Card */}
         <Card className="p-3.5 space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A3A3A3] flex items-center gap-1.5">
+            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-[#888888] flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-blue-600 dark:text-white" />
               Layout &amp; Asset Checks
             </h4>
@@ -423,7 +423,7 @@ export function PdfCenter({
 
           <div className="space-y-2 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-slate-600 dark:text-[#A3A3A3]">@page CSS rule</span>
+              <span className="text-slate-600 dark:text-[#888888]">@page CSS rule</span>
               {/@page\b/i.test(rawHtml) ? (
                 <span className="text-emerald-700 dark:text-emerald-400 font-medium">Present</span>
               ) : (
@@ -431,36 +431,36 @@ export function PdfCenter({
               )}
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-600 dark:text-[#A3A3A3]">Header / Dept block</span>
+              <span className="text-slate-600 dark:text-[#888888]">Header / Dept block</span>
               {/header|dept-title|title-section/i.test(rawHtml) ? (
                 <span className="text-emerald-700 dark:text-emerald-400 font-medium">Detected</span>
               ) : (
-                <span className="text-slate-500 dark:text-[#737373]">Plain / None</span>
+                <span className="text-slate-500 dark:text-[#666666]">Plain / None</span>
               )}
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-600 dark:text-[#A3A3A3]">Footer / Notes block</span>
+              <span className="text-slate-600 dark:text-[#888888]">Footer / Notes block</span>
               {/footer|warning-section|bottom-grid/i.test(rawHtml) ? (
                 <span className="text-emerald-700 dark:text-emerald-400 font-medium">Detected</span>
               ) : (
-                <span className="text-slate-500 dark:text-[#737373]">None detected</span>
+                <span className="text-slate-500 dark:text-[#666666]">None detected</span>
               )}
             </div>
           </div>
 
           {imageAudits.length > 0 ? (
-            <div className="pt-2.5 border-t border-slate-100 dark:border-[#2A2A2A] space-y-2">
-              <div className="text-[11px] font-medium text-slate-600 dark:text-[#A3A3A3] flex items-center gap-1.5">
-                <ImageIcon className="w-3.5 h-3.5 text-slate-400 dark:text-[#737373]" />
+            <div className="pt-2.5 border-t border-slate-100 dark:border-[#242424] space-y-2">
+              <div className="text-[11px] font-medium text-slate-600 dark:text-[#888888] flex items-center gap-1.5">
+                <ImageIcon className="w-3.5 h-3.5 text-slate-400 dark:text-[#666666]" />
                 Embedded Images ({imageAudits.length})
               </div>
               {imageAudits.map((img, i) => (
                 <div
                   key={i}
-                  className="bg-slate-50 dark:bg-[#0A0A0A] border border-slate-200/80 dark:border-[#2A2A2A] rounded-lg p-2 text-[11px] space-y-1"
+                  className="bg-slate-50 dark:bg-black border border-slate-200/80 dark:border-[#242424] rounded-lg p-2 text-[11px] space-y-1"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-slate-700 dark:text-[#FAFAFA]">
+                    <span className="font-medium text-slate-700 dark:text-[#EDEDED]">
                       Image #{i + 1}
                     </span>
                     {img.status === "ok" ? (
@@ -472,16 +472,16 @@ export function PdfCenter({
                         Failed to Load
                       </span>
                     ) : (
-                      <span className="text-slate-400 dark:text-[#737373]">Checking...</span>
+                      <span className="text-slate-400 dark:text-[#666666]">Checking...</span>
                     )}
                   </div>
                   {img.sasExpiry && (
-                    <div className="text-[10px] text-slate-500 dark:text-[#A3A3A3]">
+                    <div className="text-[10px] text-slate-500 dark:text-[#888888]">
                       SAS Expiry: {img.sasExpiry}
                     </div>
                   )}
                   <div
-                    className="text-[10px] font-mono text-slate-400 dark:text-[#737373] truncate"
+                    className="text-[10px] font-mono text-slate-400 dark:text-[#666666] truncate"
                     title={img.src}
                   >
                     {img.src}
@@ -554,11 +554,11 @@ export function PdfCenter({
                   <option value="landscape">Landscape</option>
                 </select>
 
-                <div className="inline-flex items-center border border-slate-200 dark:border-[#2A2A2A] rounded-lg bg-white dark:bg-[#1C1C1C] overflow-hidden">
+                <div className="inline-flex items-center border border-slate-200 dark:border-[#242424] rounded-lg bg-white dark:bg-[#111111] overflow-hidden">
                   <button
                     type="button"
                     onClick={() => setZoom((z) => Math.max(50, z - 10))}
-                    className="p-1.5 text-slate-500 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-[#FAFAFA] hover:bg-slate-50 dark:hover:bg-[#262626] cursor-pointer"
+                    className="p-1.5 text-slate-500 dark:text-[#888888] hover:text-slate-900 dark:hover:text-[#EDEDED] hover:bg-slate-50 dark:hover:bg-[#1A1A1A] cursor-pointer"
                     title="Zoom out"
                   >
                     <ZoomOut className="w-3.5 h-3.5" />
@@ -566,18 +566,18 @@ export function PdfCenter({
                   <select
                     value={zoom}
                     onChange={(e) => setZoom(Number(e.target.value))}
-                    className="px-1.5 py-1 text-xs bg-transparent text-slate-700 dark:text-[#FAFAFA] dark:[color-scheme:dark] font-medium tabular-nums outline-none cursor-pointer"
+                    className="px-1.5 py-1 text-xs bg-transparent text-slate-700 dark:text-[#EDEDED] dark:[color-scheme:dark] font-medium tabular-nums outline-none cursor-pointer"
                   >
-                    <option value={65} className="dark:bg-[#161616]">65%</option>
-                    <option value={75} className="dark:bg-[#161616]">75%</option>
-                    <option value={85} className="dark:bg-[#161616]">85%</option>
-                    <option value={100} className="dark:bg-[#161616]">100%</option>
-                    <option value={115} className="dark:bg-[#161616]">115%</option>
+                    <option value={65} className="dark:bg-[#0A0A0A]">65%</option>
+                    <option value={75} className="dark:bg-[#0A0A0A]">75%</option>
+                    <option value={85} className="dark:bg-[#0A0A0A]">85%</option>
+                    <option value={100} className="dark:bg-[#0A0A0A]">100%</option>
+                    <option value={115} className="dark:bg-[#0A0A0A]">115%</option>
                   </select>
                   <button
                     type="button"
                     onClick={() => setZoom((z) => Math.min(130, z + 10))}
-                    className="p-1.5 text-slate-500 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-[#FAFAFA] hover:bg-slate-50 dark:hover:bg-[#262626] cursor-pointer"
+                    className="p-1.5 text-slate-500 dark:text-[#888888] hover:text-slate-900 dark:hover:text-[#EDEDED] hover:bg-slate-50 dark:hover:bg-[#1A1A1A] cursor-pointer"
                     title="Zoom in"
                   >
                     <ZoomIn className="w-3.5 h-3.5" />
@@ -589,8 +589,8 @@ export function PdfCenter({
                   onClick={() => setShowGuides((v) => !v)}
                   className={`px-2.5 py-1 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-all ${
                     showGuides
-                      ? "bg-blue-50 dark:bg-white/10 border-blue-300 dark:border-white/35 text-blue-700 dark:text-white"
-                      : "bg-white dark:bg-[#1C1C1C] border-slate-200 dark:border-[#2A2A2A] text-slate-600 dark:text-[#A3A3A3] hover:bg-slate-50 dark:hover:bg-[#262626]"
+                      ? "bg-blue-50 dark:bg-[#1A1A1A] border-blue-300 dark:border-[#3A3A3A] text-blue-700 dark:text-white"
+                      : "bg-white dark:bg-[#111111] border-slate-200 dark:border-[#242424] text-slate-600 dark:text-[#888888] hover:bg-slate-50 dark:hover:bg-[#1A1A1A]"
                   }`}
                 >
                   <Ruler className="w-3.5 h-3.5" /> Guides
@@ -638,8 +638,8 @@ export function PdfCenter({
 
         {/* A4 / Letter Document Preview — Dark Desk Surrounding White Document Sheet */}
         {viewMode === "preview" && (
-          <div className="bg-paper-desk border border-slate-200/90 dark:border-[#2A2A2A] rounded-xl p-6 md:p-8 overflow-auto min-h-[660px] flex flex-col items-center gap-3">
-            <div className="flex items-center gap-2 text-[11px] font-medium text-slate-500 dark:text-[#FAFAFA] bg-white/90 dark:bg-[#161616]/95 backdrop-blur-xs border border-slate-200/80 dark:border-[#2A2A2A] px-3 py-1 rounded-full shadow-2xs">
+          <div className="bg-paper-desk border border-slate-200/90 dark:border-[#242424] rounded-xl p-6 md:p-8 overflow-auto min-h-[660px] flex flex-col items-center gap-3">
+            <div className="flex items-center gap-2 text-[11px] font-medium text-slate-500 dark:text-[#EDEDED] bg-white/90 dark:bg-[#0A0A0A]/95 backdrop-blur-xs border border-slate-200/80 dark:border-[#242424] px-3 py-1 rounded-full shadow-2xs">
               <span>{docName}</span>
               <span>·</span>
               <span>
@@ -679,8 +679,8 @@ export function PdfCenter({
         {/* Token Validation Table */}
         {viewMode === "tokens" && (
           <Card className="overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-200/80 dark:border-[#2A2A2A] bg-slate-50/70 dark:bg-[#1C1C1C]/60 flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-semibold text-slate-800 dark:text-[#FAFAFA]">
+            <div className="px-4 py-3 border-b border-slate-200/80 dark:border-[#242424] bg-slate-50/70 dark:bg-[#111111]/60 flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-semibold text-slate-800 dark:text-[#EDEDED]">
                 Template Variable Mapping ({Object.keys(resolvedTokens).length} tokens)
               </div>
               <Button variant="subtle-blue" size="xs" onClick={onAutoFillTestValues}>
@@ -689,22 +689,22 @@ export function PdfCenter({
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left border-collapse">
-                <thead className="bg-slate-50 dark:bg-[#0A0A0A]/70 text-slate-500 dark:text-[#A3A3A3] border-b border-slate-200/80 dark:border-[#2A2A2A] text-[10px] uppercase tracking-wider font-semibold">
+                <thead className="bg-slate-50 dark:bg-black/70 text-slate-500 dark:text-[#888888] border-b border-slate-200/80 dark:border-[#242424] text-[10px] uppercase tracking-wider font-semibold">
                   <tr>
                     <th className="py-2.5 px-4">Token</th>
                     <th className="py-2.5 px-4">Status</th>
                     <th className="py-2.5 px-4">Current Value</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#2A2A2A]">
+                <tbody className="divide-y divide-slate-100 dark:divide-[#1F1F1F]">
                   {Object.entries(resolvedTokens).map(([tok, val]) => {
                     const isMissing = missingTokens.includes(tok);
                     return (
                       <tr
                         key={tok}
-                        className="hover:bg-slate-50/70 dark:hover:bg-[#1C1C1C]/60 transition-colors"
+                        className="hover:bg-slate-50/70 dark:hover:bg-[#161616]/60 transition-colors"
                       >
-                        <td className="py-2.5 px-4 font-mono text-slate-800 dark:text-[#FAFAFA]">
+                        <td className="py-2.5 px-4 font-mono text-slate-800 dark:text-[#EDEDED]">
                           {`\${${tok}}`}
                         </td>
                         <td className="py-2.5 px-4">
@@ -716,7 +716,7 @@ export function PdfCenter({
                             <Badge tone="neutral">Mapped (Empty)</Badge>
                           )}
                         </td>
-                        <td className="py-2.5 px-4 text-slate-700 dark:text-[#A3A3A3] max-w-md truncate">
+                        <td className="py-2.5 px-4 text-slate-700 dark:text-[#888888] max-w-md truncate">
                           {val || "—"}
                         </td>
                       </tr>
@@ -731,8 +731,8 @@ export function PdfCenter({
         {/* Source Editor */}
         {viewMode === "source" && activeTemplate && (
           <Card className="overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-slate-200/80 dark:border-[#2A2A2A] bg-slate-50/70 dark:bg-[#1C1C1C]/60 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-800 dark:text-[#FAFAFA] flex items-center gap-1.5">
+            <div className="px-4 py-2.5 border-b border-slate-200/80 dark:border-[#242424] bg-slate-50/70 dark:bg-[#111111]/60 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-800 dark:text-[#EDEDED] flex items-center gap-1.5">
                 <Maximize2 className="w-3.5 h-3.5 text-blue-600 dark:text-white" />
                 Live MigrationHTMLTemplate Editor
               </span>
@@ -762,7 +762,7 @@ export function PdfCenter({
               }
               rows={24}
               spellCheck={false}
-              className="w-full p-4 font-mono text-xs text-slate-800 dark:text-[#FAFAFA] bg-slate-50/50 dark:bg-[#0A0A0A] outline-none resize-y"
+              className="w-full p-4 font-mono text-xs text-slate-800 dark:text-[#EDEDED] bg-slate-50/50 dark:bg-black outline-none resize-y"
             />
           </Card>
         )}
