@@ -25,7 +25,7 @@ import {
   UploadedFileMock,
 } from "@/lib/geopermits/types";
 import { SignaturePadField } from "./SignaturePadField";
-import { Badge, Button } from "./ui/Primitives";
+import { Badge, Button, INPUT_FIELD_CLASS } from "./ui/Primitives";
 
 interface FormFieldRendererProps {
   field: FormField;
@@ -65,13 +65,13 @@ export function FormFieldRenderer({
   if (type === "formattedtext") {
     const html = field.HTMLContent || field.Content || field.Label || "";
     return (
-      <div className="py-1 text-sm text-slate-700 leading-relaxed animate-field-in">
+      <div className="py-1 text-sm text-slate-700 dark:text-[#FAFAFA] leading-relaxed animate-field-in">
         <div
-          className="prose prose-sm max-w-none [&_a]:text-blue-600 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5"
+          className="prose prose-sm dark:prose-invert max-w-none [&_a]:text-blue-600 dark:[&_a]:text-white [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5"
           dangerouslySetInnerHTML={{ __html: html }}
         />
         {showQaBadges && (
-          <div className="mt-1 text-[10px] font-mono text-slate-400">
+          <div className="mt-1 text-[10px] font-mono text-slate-400 dark:text-[#737373]">
             [{field.Type}] {field.Name}
           </div>
         )}
@@ -85,16 +85,16 @@ export function FormFieldRenderer({
     return (
       <div className="space-y-3 animate-field-in">
         <div className="flex items-center justify-between gap-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-[#A3A3A3]">
             {label}
           </h4>
           {showQaBadges && (
-            <span className="text-[10px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+            <span className="text-[10px] font-mono text-slate-500 dark:text-[#A3A3A3] bg-slate-100 dark:bg-[#1C1C1C] px-2 py-0.5 rounded-md">
               Table: {field.Name}
             </span>
           )}
         </div>
-        <div className="overflow-x-auto border border-slate-200/90 rounded-xl bg-white shadow-2xs">
+        <div className="overflow-x-auto border border-slate-200/90 dark:border-[#2A2A2A] rounded-xl bg-white dark:bg-[#161616] shadow-2xs">
           <table className="w-full text-xs border-collapse">
             <tbody>
               {rows.map((row, rIdx) => {
@@ -106,8 +106,8 @@ export function FormFieldRenderer({
                     key={rIdx}
                     className={
                       isHeader
-                        ? "bg-slate-50/90 text-slate-600 font-semibold border-b border-slate-200/80"
-                        : "border-b border-slate-100 last:border-b-0 hover:bg-slate-50/60 transition-colors"
+                        ? "bg-slate-50/90 dark:bg-[#1C1C1C]/80 text-slate-600 dark:text-[#A3A3A3] font-semibold border-b border-slate-200/80 dark:border-[#2A2A2A]"
+                        : "border-b border-slate-100 dark:border-[#2A2A2A] last:border-b-0 hover:bg-slate-50/60 dark:hover:bg-[#1C1C1C]/50 transition-colors"
                     }
                   >
                     {row.Cells.map((cell, cIdx) => (
@@ -116,8 +116,8 @@ export function FormFieldRenderer({
                           <span
                             className={
                               isHeader
-                                ? "text-[10px] uppercase tracking-wider text-slate-500"
-                                : "text-slate-700 text-xs"
+                                ? "text-[10px] uppercase tracking-wider text-slate-500 dark:text-[#A3A3A3]"
+                                : "text-slate-700 dark:text-[#FAFAFA] text-xs"
                             }
                           >
                             {cell.StaticText}
@@ -162,10 +162,12 @@ export function FormFieldRenderer({
     const mirrored = field.DisplayFieldCode ? valueToString(values[field.DisplayFieldCode]) : strValue;
     return (
       <div className="space-y-1 animate-field-in">
-        <label className="block text-xs font-medium text-slate-600">{label}</label>
-        <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-800 min-h-[36px] flex items-center">
+        <label className="block text-xs font-medium text-slate-600 dark:text-[#A3A3A3]">
+          {label}
+        </label>
+        <div className="rounded-lg border border-slate-200 dark:border-[#2A2A2A] bg-slate-50/70 dark:bg-[#0A0A0A] px-3 py-2 text-sm text-slate-800 dark:text-[#FAFAFA] min-h-[36px] flex items-center">
           {mirrored || (
-            <span className="text-slate-400 text-xs italic">
+            <span className="text-slate-400 dark:text-[#737373] text-xs italic">
               Auto-populated ({field.DisplayFieldCode || field.Name})
             </span>
           )}
@@ -182,11 +184,11 @@ export function FormFieldRenderer({
       <div className="space-y-1 animate-field-in">
         {!compact && (
           <div className="flex items-center justify-between gap-2">
-            <label className="text-xs font-medium text-slate-700 flex items-center gap-1.5">
+            <label className="text-xs font-medium text-slate-700 dark:text-[#FAFAFA] flex items-center gap-1.5">
               <span>
-                {label} {required && <span className="text-rose-500">*</span>}
+                {label} {required && <span className="text-rose-500 dark:text-rose-400">*</span>}
               </span>
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-medium">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 dark:bg-white/10 text-blue-700 dark:text-white text-[10px] font-medium">
                 <Calculator className="w-2.5 h-2.5" />
                 {editable ? "Editable Calc" : "Calculated"}
               </span>
@@ -196,32 +198,32 @@ export function FormFieldRenderer({
         <div
           className={`rounded-lg border px-3 ${compact ? "py-1.5" : "py-2"} transition-all ${
             editable
-              ? "bg-white border-slate-200 hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15"
-              : "bg-slate-50/80 border-slate-200/80"
-          } ${error ? "border-rose-400 ring-2 ring-rose-500/15" : ""}`}
+              ? "bg-white dark:bg-[#1C1C1C] border-slate-200 dark:border-[#2A2A2A] hover:border-slate-300 dark:hover:border-[#404040] focus-within:border-blue-500 dark:focus-within:border-white/70 focus-within:ring-2 focus-within:ring-blue-500/15 dark:focus-within:ring-white/15"
+              : "bg-slate-50/80 dark:bg-[#0A0A0A] border-slate-200/80 dark:border-[#2A2A2A]"
+          } ${error ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-500/15" : ""}`}
         >
           <div className="flex items-center gap-1.5">
-            {isFee && <span className="text-xs text-slate-500 font-medium">$</span>}
+            {isFee && <span className="text-xs text-slate-500 dark:text-[#A3A3A3] font-medium">$</span>}
             {editable ? (
               <input
                 type="text"
                 value={strValue}
                 onChange={(e) => onChange(field.Name, e.target.value, true)}
-                className="w-full text-sm text-slate-900 bg-transparent outline-none tabular-nums"
+                className="w-full text-sm text-slate-900 dark:text-[#FAFAFA] bg-transparent outline-none tabular-nums"
               />
             ) : (
-              <span className="text-sm font-semibold text-slate-800 tabular-nums">
+              <span className="text-sm font-semibold text-slate-800 dark:text-[#FAFAFA] tabular-nums">
                 {strValue || "0"}
               </span>
             )}
           </div>
         </div>
         {showQaBadges && field.FormulaOutputs && (
-          <div className="text-[10px] font-mono text-slate-400 truncate">
+          <div className="text-[10px] font-mono text-slate-400 dark:text-[#737373] truncate">
             Formula: {field.FormulaOutputs[0]?.Value || "TODAY()"}
           </div>
         )}
-        {error && <p className="text-xs text-rose-600">{error}</p>}
+        {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
       </div>
     );
   }
@@ -232,8 +234,8 @@ export function FormFieldRenderer({
     return (
       <div className="space-y-2 py-0.5 animate-field-in">
         <div className="flex items-center gap-2">
-          <label className="block text-xs font-medium text-slate-700">
-            {label} {required && <span className="text-rose-500">*</span>}
+          <label className="block text-xs font-medium text-slate-700 dark:text-[#FAFAFA]">
+            {label} {required && <span className="text-rose-500 dark:text-rose-400">*</span>}
           </label>
           {isConditional && showQaBadges && <Badge tone="indigo">Conditional</Badge>}
         </div>
@@ -246,8 +248,8 @@ export function FormFieldRenderer({
                 key={optVal}
                 className={`flex items-center gap-2.5 px-3 py-2 rounded-lg border cursor-pointer transition-all ${
                   checked
-                    ? "bg-blue-50/70 border-blue-500/70 text-slate-900 ring-1 ring-blue-500/20"
-                    : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70 text-slate-700"
+                    ? "bg-blue-50/70 dark:bg-white/10 border-blue-500/70 dark:border-white/70 text-slate-900 dark:text-[#FAFAFA] ring-1 ring-blue-500/20 dark:ring-white/25"
+                    : "bg-white dark:bg-[#1C1C1C] border-slate-200 dark:border-[#2A2A2A] hover:border-slate-300 dark:hover:border-[#404040] hover:bg-slate-50/70 dark:hover:bg-[#262626] text-slate-700 dark:text-[#FAFAFA]"
                 }`}
               >
                 <input
@@ -256,15 +258,17 @@ export function FormFieldRenderer({
                   value={optVal}
                   checked={checked}
                   onChange={() => onChange(field.Name, optVal)}
-                  className="w-4 h-4 text-blue-600 border-slate-300 focus:ring-blue-500 accent-blue-600 cursor-pointer"
+                  className="w-4 h-4 text-blue-600 border-slate-300 dark:border-[#404040] focus:ring-blue-500 accent-blue-600 dark:accent-white cursor-pointer"
                 />
                 <span className="text-xs font-medium leading-snug">{opt.Label}</span>
               </label>
             );
           })}
         </div>
-        {field.HelpText && <p className="text-[11px] text-slate-500">{field.HelpText}</p>}
-        {error && <p className="text-xs text-rose-600">{error}</p>}
+        {field.HelpText && (
+          <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3]">{field.HelpText}</p>
+        )}
+        {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
       </div>
     );
   }
@@ -292,8 +296,8 @@ export function FormFieldRenderer({
     return (
       <div className="space-y-2 py-0.5 animate-field-in">
         {!compact && label.trim() !== "" && (
-          <label className="block text-xs font-medium text-slate-700">
-            {label} {required && <span className="text-rose-500">*</span>}
+          <label className="block text-xs font-medium text-slate-700 dark:text-[#FAFAFA]">
+            {label} {required && <span className="text-rose-500 dark:text-rose-400">*</span>}
           </label>
         )}
         <div className="flex flex-col gap-1.5">
@@ -305,22 +309,22 @@ export function FormFieldRenderer({
                 key={optVal}
                 className={`inline-flex items-start gap-2.5 px-3 py-2 rounded-lg border cursor-pointer transition-all ${
                   checked
-                    ? "bg-blue-50/60 border-blue-300 text-slate-900"
-                    : "bg-white border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/70 text-slate-700"
+                    ? "bg-blue-50/60 dark:bg-white/10 border-blue-300 dark:border-white/70 text-slate-900 dark:text-[#FAFAFA]"
+                    : "bg-white dark:bg-[#1C1C1C] border-slate-200/80 dark:border-[#2A2A2A] hover:border-slate-300 dark:hover:border-[#404040] hover:bg-slate-50/70 dark:hover:bg-[#262626] text-slate-700 dark:text-[#FAFAFA]"
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleOption(optVal)}
-                  className="mt-0.5 w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500 accent-blue-600 cursor-pointer"
+                  className="mt-0.5 w-4 h-4 rounded text-blue-600 border-slate-300 dark:border-[#404040] focus:ring-blue-500 accent-blue-600 dark:accent-white cursor-pointer"
                 />
                 <span className="text-xs font-medium leading-relaxed">{opt.Label}</span>
               </label>
             );
           })}
         </div>
-        {error && <p className="text-xs text-rose-600">{error}</p>}
+        {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
       </div>
     );
   }
@@ -331,15 +335,15 @@ export function FormFieldRenderer({
     return (
       <div className="space-y-1.5 animate-field-in">
         {!compact && (
-          <label className="block text-xs font-medium text-slate-700">
-            {label} {required && <span className="text-rose-500">*</span>}
+          <label className="block text-xs font-medium text-slate-700 dark:text-[#FAFAFA]">
+            {label} {required && <span className="text-rose-500 dark:text-rose-400">*</span>}
           </label>
         )}
         <div
-          className={`relative rounded-lg border bg-white transition-all ${
+          className={`relative rounded-lg border bg-white dark:bg-[#1C1C1C] transition-all ${
             error
-              ? "border-rose-400 ring-2 ring-rose-500/15"
-              : "border-slate-200 hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15"
+              ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-500/15"
+              : "border-slate-200 dark:border-[#2A2A2A] hover:border-slate-300 dark:hover:border-[#404040] focus-within:border-blue-500 dark:focus-within:border-white/70 focus-within:ring-2 focus-within:ring-blue-500/15 dark:focus-within:ring-white/15"
           }`}
         >
           <select
@@ -347,19 +351,27 @@ export function FormFieldRenderer({
             onChange={(e) =>
               onChange(field.Name, e.target.value, Boolean(field.ExternalDataSourceFieldName))
             }
-            className="w-full appearance-none text-sm text-slate-900 bg-transparent px-3 py-2 pr-8 outline-none cursor-pointer"
+            className="w-full appearance-none text-sm text-slate-900 dark:text-[#FAFAFA] dark:[color-scheme:dark] bg-transparent px-3 py-2 pr-8 outline-none cursor-pointer"
           >
-            <option value="">-- Select --</option>
+            <option value="" className="dark:bg-[#161616]">
+              -- Select --
+            </option>
             {options.map((opt) => (
-              <option key={opt.Value ?? opt.Label} value={opt.Value ?? opt.Label}>
+              <option
+                key={opt.Value ?? opt.Label}
+                value={opt.Value ?? opt.Label}
+                className="dark:bg-[#161616]"
+              >
                 {opt.Label}
               </option>
             ))}
           </select>
-          <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+          <ChevronDown className="w-4 h-4 text-slate-400 dark:text-[#8A8A8A] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
         </div>
-        {field.HelpText && !compact && <p className="text-[11px] text-slate-500">{field.HelpText}</p>}
-        {error && <p className="text-xs text-rose-600">{error}</p>}
+        {field.HelpText && !compact && (
+          <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3]">{field.HelpText}</p>
+        )}
+        {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
       </div>
     );
   }
@@ -423,14 +435,14 @@ export function FormFieldRenderer({
     };
 
     return (
-      <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/70 space-y-3 animate-field-in">
+      <div className="border border-slate-200 dark:border-[#2A2A2A] rounded-xl p-4 bg-slate-50/70 dark:bg-[#161616] space-y-3 animate-field-in">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-semibold text-slate-800">
-              {label} {required && <span className="text-rose-500">*</span>}
+            <div className="text-xs font-semibold text-slate-800 dark:text-[#FAFAFA]">
+              {label} {required && <span className="text-rose-500 dark:text-rose-400">*</span>}
             </div>
             {field.ContractorTypes && field.ContractorTypes.length > 0 && (
-              <div className="text-[11px] text-slate-500 mt-0.5">
+              <div className="text-[11px] text-slate-500 dark:text-[#A3A3A3] mt-0.5">
                 Required license type: {field.ContractorTypes.join(", ")}
               </div>
             )}
@@ -453,73 +465,75 @@ export function FormFieldRenderer({
         </div>
 
         {selectedBusiness ? (
-          <div className="bg-white border border-emerald-200 rounded-lg p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div className="bg-white dark:bg-[#0A0A0A] border border-emerald-200 dark:border-emerald-500/35 rounded-lg p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <div>
-              <span className="text-slate-500">Business:</span>{" "}
-              <strong className="text-slate-900">{selectedBusiness}</strong>
+              <span className="text-slate-500 dark:text-[#A3A3A3]">Business:</span>{" "}
+              <strong className="text-slate-900 dark:text-[#FAFAFA]">{selectedBusiness}</strong>
             </div>
             <div>
-              <span className="text-slate-500">Contact:</span>{" "}
-              <strong className="text-slate-900">
+              <span className="text-slate-500 dark:text-[#A3A3A3]">Contact:</span>{" "}
+              <strong className="text-slate-900 dark:text-[#FAFAFA]">
                 {valueToString(values[`${prefix}_CONTACT_NAME`])}
               </strong>
             </div>
             <div>
-              <span className="text-slate-500">License #:</span>{" "}
-              <strong className="font-mono text-slate-900">
+              <span className="text-slate-500 dark:text-[#A3A3A3]">License #:</span>{" "}
+              <strong className="font-mono text-slate-900 dark:text-[#FAFAFA]">
                 {valueToString(values[`${prefix}_PROF_LIC_NUM`]) || "—"}
               </strong>
             </div>
             <div>
-              <span className="text-slate-500">Phone:</span>{" "}
-              <strong className="text-slate-900">
+              <span className="text-slate-500 dark:text-[#A3A3A3]">Phone:</span>{" "}
+              <strong className="text-slate-900 dark:text-[#FAFAFA]">
                 {valueToString(values[`${prefix}_PHONE`]) || "—"}
               </strong>
             </div>
           </div>
         ) : (
-          <div className="text-xs text-slate-500 italic">
+          <div className="text-xs text-slate-500 dark:text-[#A3A3A3] italic">
             No contractor selected.{" "}
             {field.AllowNotListedOption ? "Leave empty to test manual-input route." : ""}
           </div>
         )}
 
         {contractorModalOpen && (
-          <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2 shadow-sm animate-field-in">
+          <div className="bg-white dark:bg-[#0A0A0A] border border-slate-200 dark:border-[#2A2A2A] rounded-xl p-3 space-y-2 shadow-sm animate-field-in">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
+              <Search className="w-3.5 h-3.5 text-slate-400 dark:text-[#737373] absolute left-2.5 top-2" />
               <input
                 type="text"
                 value={contractorQuery}
                 onChange={(e) => setContractorQuery(e.target.value)}
                 placeholder="Filter mock contractors by business, contact, or license #..."
-                className="w-full border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
+                className={`w-full rounded-lg pl-8 pr-3 py-1.5 text-xs ${INPUT_FIELD_CLASS}`}
               />
             </div>
-            <div className="divide-y divide-slate-100 max-h-48 overflow-y-auto">
+            <div className="divide-y divide-slate-100 dark:divide-[#2A2A2A] max-h-48 overflow-y-auto">
               {filteredContractors.map((c) => (
                 <button
                   key={c.id}
                   type="button"
                   onClick={() => applyContractor(c)}
-                  className="w-full text-left py-2 px-2.5 hover:bg-blue-50/70 rounded-lg flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                  className="w-full text-left py-2 px-2.5 hover:bg-blue-50/70 dark:hover:bg-[#1C1C1C] rounded-lg flex items-center justify-between gap-2 cursor-pointer transition-colors"
                 >
                   <div>
-                    <div className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
-                      <Building2 className="w-3.5 h-3.5 text-blue-600" />
+                    <div className="text-xs font-semibold text-slate-900 dark:text-[#FAFAFA] flex items-center gap-1.5">
+                      <Building2 className="w-3.5 h-3.5 text-blue-600 dark:text-white" />
                       {c.BUSINESS_NAME}
                     </div>
-                    <div className="text-[11px] text-slate-500">
+                    <div className="text-[11px] text-slate-500 dark:text-[#A3A3A3]">
                       {c.CONTACT_NAME} · Lic: {c.PROF_LIC_NUM} · {c.TYPES.join(", ")}
                     </div>
                   </div>
-                  <span className="text-[11px] text-blue-600 font-semibold">Select</span>
+                  <span className="text-[11px] text-blue-600 dark:text-white font-semibold">
+                    Select
+                  </span>
                 </button>
               ))}
             </div>
           </div>
         )}
-        {error && <p className="text-xs text-rose-600">{error}</p>}
+        {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
       </div>
     );
   }
@@ -552,20 +566,24 @@ export function FormFieldRenderer({
     return (
       <div className="space-y-1.5 animate-field-in">
         <div
-          className={`border border-dashed rounded-xl p-3.5 bg-white transition-all ${
-            error ? "border-rose-400 bg-rose-50/20" : "border-slate-300 hover:border-blue-400"
+          className={`border border-dashed rounded-xl p-3.5 bg-white dark:bg-[#1C1C1C] transition-all ${
+            error
+              ? "border-rose-400 dark:border-rose-500 bg-rose-50/20 dark:bg-rose-500/10"
+              : "border-slate-300 dark:border-[#2A2A2A] hover:border-blue-400 dark:hover:border-white/60"
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-xs font-semibold text-slate-800">
-                {label} {required && <span className="text-rose-500">*</span>}
+              <div className="text-xs font-semibold text-slate-800 dark:text-[#FAFAFA]">
+                {label} {required && <span className="text-rose-500 dark:text-rose-400">*</span>}
               </div>
               {field.FileTypes && (
-                <div className="text-[11px] text-slate-500 mt-0.5">Allowed: {field.FileTypes}</div>
+                <div className="text-[11px] text-slate-500 dark:text-[#A3A3A3] mt-0.5">
+                  Allowed: {field.FileTypes}
+                </div>
               )}
             </div>
-            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-medium cursor-pointer transition-colors">
+            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#161616] hover:bg-slate-200/80 dark:hover:bg-[#262626] border border-transparent dark:border-[#2A2A2A] text-slate-700 dark:text-[#FAFAFA] text-xs font-medium cursor-pointer transition-colors">
               <FileUp className="w-3.5 h-3.5" />
               {fileVal ? "Replace File" : "Choose File"}
               <input
@@ -588,7 +606,7 @@ export function FormFieldRenderer({
             </label>
           </div>
           {fileVal && (
-            <div className="mt-2.5 flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 text-xs text-emerald-800">
+            <div className="mt-2.5 flex items-center justify-between bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 rounded-lg px-3 py-1.5 text-xs text-emerald-800 dark:text-emerald-300">
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <Check className="w-3.5 h-3.5" />
                 {fileVal.name} ({Math.max(1, Math.round(fileVal.size / 1024))} KB)
@@ -596,14 +614,14 @@ export function FormFieldRenderer({
               <button
                 type="button"
                 onClick={() => onChange(field.Name, null)}
-                className="text-slate-500 hover:text-rose-600 font-medium cursor-pointer"
+                className="text-slate-500 dark:text-[#A3A3A3] hover:text-rose-600 dark:hover:text-rose-400 font-medium cursor-pointer"
               >
                 Remove
               </button>
             </div>
           )}
         </div>
-        {error && <p className="text-xs text-rose-600">{error}</p>}
+        {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
       </div>
     );
   }
@@ -613,15 +631,15 @@ export function FormFieldRenderer({
     return (
       <div className="space-y-1.5 animate-field-in">
         {!compact && (
-          <label className="block text-xs font-medium text-slate-700">
-            {label} {required && <span className="text-rose-500">*</span>}
+          <label className="block text-xs font-medium text-slate-700 dark:text-[#FAFAFA]">
+            {label} {required && <span className="text-rose-500 dark:text-rose-400">*</span>}
           </label>
         )}
         <div
-          className={`rounded-lg border bg-white px-3 py-2 transition-all ${
+          className={`rounded-lg border bg-white dark:bg-[#1C1C1C] px-3 py-2 transition-all ${
             error
-              ? "border-rose-400 ring-2 ring-rose-500/15"
-              : "border-slate-200 hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15"
+              ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-500/15"
+              : "border-slate-200 dark:border-[#2A2A2A] hover:border-slate-300 dark:hover:border-[#404040] focus-within:border-blue-500 dark:focus-within:border-white/70 focus-within:ring-2 focus-within:ring-blue-500/15 dark:focus-within:ring-white/15"
           }`}
         >
           <textarea
@@ -632,15 +650,15 @@ export function FormFieldRenderer({
             onChange={(e) =>
               onChange(field.Name, e.target.value, Boolean(field.ExternalDataSourceFieldName))
             }
-            className="w-full text-sm text-slate-900 placeholder:text-slate-400 bg-transparent outline-none resize-y"
+            className="w-full text-sm text-slate-900 dark:text-[#FAFAFA] placeholder:text-slate-400 dark:placeholder:text-[#737373] bg-transparent outline-none resize-y"
           />
         </div>
         {field.HelpText && (
-          <p className="text-[11px] text-slate-500 flex items-center gap-1">
+          <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] flex items-center gap-1">
             <Info className="w-3 h-3 shrink-0" /> {field.HelpText}
           </p>
         )}
-        {error && <p className="text-xs text-rose-600">{error}</p>}
+        {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
       </div>
     );
   }
@@ -661,25 +679,27 @@ export function FormFieldRenderer({
     <div className="space-y-1.5 animate-field-in">
       {!compact && (
         <div className="flex items-center justify-between gap-2">
-          <label className="text-xs font-medium text-slate-700 truncate">
-            {label} {required && <span className="text-rose-500">*</span>}
+          <label className="text-xs font-medium text-slate-700 dark:text-[#FAFAFA] truncate">
+            {label} {required && <span className="text-rose-500 dark:text-rose-400">*</span>}
           </label>
           {isConditional && showQaBadges && (
-            <span className="text-[10px] font-medium text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">
+            <span className="text-[10px] font-medium text-indigo-600 dark:text-neutral-200 bg-indigo-50 dark:bg-white/10 px-1.5 py-0.5 rounded">
               Conditional
             </span>
           )}
         </div>
       )}
       <div
-        className={`rounded-lg border bg-white px-3 ${compact ? "py-1.5" : "py-2"} transition-all ${
+        className={`rounded-lg border bg-white dark:bg-[#1C1C1C] px-3 ${compact ? "py-1.5" : "py-2"} transition-all ${
           error
-            ? "border-rose-400 ring-2 ring-rose-500/15"
-            : "border-slate-200 hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15"
+            ? "border-rose-400 dark:border-rose-500 ring-2 ring-rose-500/15"
+            : "border-slate-200 dark:border-[#2A2A2A] hover:border-slate-300 dark:hover:border-[#404040] focus-within:border-blue-500 dark:focus-within:border-white/70 focus-within:ring-2 focus-within:ring-blue-500/15 dark:focus-within:ring-white/15"
         }`}
       >
         <div className="flex items-center gap-1.5">
-          {type === "currency" && <span className="text-xs text-slate-500 font-medium">$</span>}
+          {type === "currency" && (
+            <span className="text-xs text-slate-500 dark:text-[#A3A3A3] font-medium">$</span>
+          )}
           <input
             type={htmlInputType}
             value={strValue}
@@ -690,19 +710,19 @@ export function FormFieldRenderer({
             onChange={(e) =>
               onChange(field.Name, e.target.value, Boolean(field.ExternalDataSourceFieldName))
             }
-            className="w-full text-sm text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
+            className="w-full text-sm text-slate-900 dark:text-[#FAFAFA] dark:[color-scheme:dark] placeholder:text-slate-400 dark:placeholder:text-[#737373] bg-transparent outline-none"
           />
         </div>
       </div>
       {field.HelpText && !compact && (
-        <p className="text-[11px] text-slate-500">{field.HelpText}</p>
+        <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3]">{field.HelpText}</p>
       )}
       {showQaBadges && (
-        <div className="text-[10px] font-mono text-slate-400">
+        <div className="text-[10px] font-mono text-slate-400 dark:text-[#737373]">
           {field.Name} ({field.Type})
         </div>
       )}
-      {error && <p className="text-xs text-rose-600">{error}</p>}
+      {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
     </div>
   );
 }

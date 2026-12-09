@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import { ArrowRight, GitBranch, Play, Search } from "lucide-react";
 import { flattenActivityFields } from "@/lib/geopermits/evaluator";
 import { WorkflowDefinition } from "@/lib/geopermits/types";
-import { Badge, Button, Card } from "./ui/Primitives";
+import { Badge, Button, Card, INPUT_FIELD_CLASS, SELECT_FIELD_CLASS } from "./ui/Primitives";
 
 interface WorkflowMapPanelProps {
   workflow: WorkflowDefinition;
@@ -48,20 +48,20 @@ export function WorkflowMapPanel({
       <Card className="p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-400 dark:text-[#737373] absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter activities or roles..."
-              className="pl-8 pr-3 py-1.5 border border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 rounded-lg text-xs w-60 outline-none bg-white transition-all"
+              className={`pl-8 pr-3 py-1.5 rounded-lg text-xs w-60 ${INPUT_FIELD_CLASS}`}
             />
           </div>
 
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white text-slate-700 outline-none cursor-pointer"
+            className={`rounded-lg px-2.5 py-1.5 text-xs ${SELECT_FIELD_CLASS}`}
           >
             <option value="all">All Types ({activities.length})</option>
             {uniqueTypes.map((t) => (
@@ -72,7 +72,7 @@ export function WorkflowMapPanel({
           </select>
         </div>
 
-        <div className="text-xs text-slate-500 tabular-nums">
+        <div className="text-xs text-slate-500 dark:text-[#A3A3A3] tabular-nums">
           Showing {filtered.length} of {activities.length} activities
         </div>
       </Card>
@@ -85,19 +85,23 @@ export function WorkflowMapPanel({
             <Card
               key={`${act.ActivityName}-${idx}`}
               className={`p-4 space-y-3 transition-all hover:shadow-sm ${
-                isCurrent ? "border-blue-500 ring-1 ring-blue-200" : "hover:border-slate-300"
+                isCurrent
+                  ? "border-blue-500 dark:border-white/70 ring-1 ring-blue-200 dark:ring-white/25"
+                  : "hover:border-slate-300 dark:hover:border-[#404040]"
               }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-mono text-slate-400">#{idx + 1}</span>
-                    <div className="text-sm font-semibold text-slate-900 truncate">
+                    <span className="text-[11px] font-mono text-slate-400 dark:text-[#737373]">
+                      #{idx + 1}
+                    </span>
+                    <div className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA] truncate">
                       {act.ActivityName}
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-[10px]">
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#0A0A0A] border border-transparent dark:border-[#2A2A2A] text-slate-700 dark:text-[#A3A3A3] font-mono text-[10px]">
                       {act.Type || "form"}
                     </span>
                     <Badge tone="blue">
@@ -118,16 +122,23 @@ export function WorkflowMapPanel({
               </div>
 
               {(act.Routes?.length || 0) > 0 ? (
-                <div className="pt-2.5 border-t border-slate-100 space-y-1.5">
+                <div className="pt-2.5 border-t border-slate-100 dark:border-[#2A2A2A] space-y-1.5">
                   {act.Routes!.map((r, rIdx) => (
-                    <div key={rIdx} className="text-xs text-slate-600 flex items-start gap-2">
-                      <GitBranch className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                    <div
+                      key={rIdx}
+                      className="text-xs text-slate-600 dark:text-[#A3A3A3] flex items-start gap-2"
+                    >
+                      <GitBranch className="w-3.5 h-3.5 text-slate-400 dark:text-[#737373] shrink-0 mt-0.5" />
                       <div className="min-w-0">
-                        <span className="font-medium text-slate-800">{r.Name}</span>{" "}
-                        <ArrowRight className="inline w-3 h-3 text-slate-400" />{" "}
-                        <span className="text-blue-600 font-medium">{r.ToActivity}</span>
+                        <span className="font-medium text-slate-800 dark:text-[#FAFAFA]">
+                          {r.Name}
+                        </span>{" "}
+                        <ArrowRight className="inline w-3 h-3 text-slate-400 dark:text-[#737373]" />{" "}
+                        <span className="text-blue-600 dark:text-white font-medium">
+                          {r.ToActivity}
+                        </span>
                         {r.Conditions && r.Conditions.length > 0 && (
-                          <div className="text-[10px] font-mono text-slate-500 mt-0.5">
+                          <div className="text-[10px] font-mono text-slate-500 dark:text-[#8A8A8A] mt-0.5">
                             {r.Conditions.map(
                               (c) => `${c.Field} ${c.Operator} ${c.Value ?? ""}`
                             ).join(` ${r.LogicalOperator || "AND"} `)}
@@ -138,7 +149,7 @@ export function WorkflowMapPanel({
                   ))}
                 </div>
               ) : (
-                <div className="pt-2.5 border-t border-slate-100 text-[11px] text-slate-400">
+                <div className="pt-2.5 border-t border-slate-100 dark:border-[#2A2A2A] text-[11px] text-slate-400 dark:text-[#737373]">
                   {(act.Type || "").toLowerCase() === "end" || act.AutoSubmit
                     ? "Terminal activity (stops flow)"
                     : "Empty Routes → advances sequentially to next activity"}

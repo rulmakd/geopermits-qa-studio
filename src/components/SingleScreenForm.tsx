@@ -40,7 +40,7 @@ import {
   SignoffActivityView,
 } from "./ActivityRenderers";
 import { FormFieldRenderer } from "./FormFieldRenderer";
-import { Badge, Button, Card, SegmentedControl } from "./ui/Primitives";
+import { Badge, Button, Card, INPUT_FIELD_CLASS, SegmentedControl } from "./ui/Primitives";
 
 interface SingleScreenFormProps {
   workflow: WorkflowDefinition;
@@ -248,8 +248,8 @@ export function SingleScreenForm({
             title={activityNavOpen ? "Hide activity navigation" : "Show activity navigation"}
             className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer transition-colors ${
               activityNavOpen
-                ? "bg-blue-50 border-blue-200 text-blue-700"
-                : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                ? "bg-blue-50 dark:bg-white/10 border-blue-200 dark:border-white/20 text-blue-700 dark:text-white"
+                : "bg-white dark:bg-[#1C1C1C] border-slate-200 dark:border-[#2A2A2A] text-slate-600 dark:text-[#A3A3A3] hover:bg-slate-50 dark:hover:bg-[#262626] hover:text-slate-900 dark:hover:text-[#FAFAFA]"
             }`}
           >
             {activityNavOpen ? (
@@ -260,7 +260,7 @@ export function SingleScreenForm({
             <span>Activities ({displayedActivities.length})</span>
           </button>
 
-          <h1 className="text-xs sm:text-sm font-semibold text-slate-900 truncate max-w-[220px] sm:max-w-xs">
+          <h1 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#FAFAFA] truncate max-w-[220px] sm:max-w-xs">
             {workflow.WorkflowDescription || "Permit Application"}
           </h1>
           <Badge tone="blue" className="font-mono">
@@ -274,9 +274,9 @@ export function SingleScreenForm({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <div className="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-md px-2 py-1 text-[11px] h-7">
-            <span className="text-slate-500">Est.</span>
-            <strong className="text-slate-900 font-semibold tabular-nums">
+          <div className="inline-flex items-center gap-1.5 bg-slate-50 dark:bg-[#1C1C1C] border border-slate-200 dark:border-[#2A2A2A] rounded-md px-2 py-1 text-[11px] h-7">
+            <span className="text-slate-500 dark:text-[#A3A3A3]">Est.</span>
+            <strong className="text-slate-900 dark:text-[#FAFAFA] font-semibold tabular-nums">
               ${estimatedFee.toFixed(2)}
             </strong>
           </div>
@@ -294,7 +294,7 @@ export function SingleScreenForm({
           </Button>
 
           <Button variant="outline" size="xs" onClick={handleValidateAll}>
-            <CheckCircle2 className="w-3 h-3 text-blue-600" /> Validate
+            <CheckCircle2 className="w-3 h-3 text-blue-600 dark:text-white" /> Validate
           </Button>
 
           <Button variant="primary" size="xs" onClick={() => onOpenPdfCenter()}>
@@ -304,16 +304,16 @@ export function SingleScreenForm({
       </div>
 
       {/* Bottom Row: Search Fields, Scope, Active Route Path Filter, Expand/Collapse */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-[#2A2A2A]">
         <div className="flex flex-wrap items-center gap-1.5">
           <div className="relative">
-            <Search className="w-3 h-3 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-3 h-3 text-slate-400 dark:text-[#737373] absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search fields or activities..."
-              className="pl-7 pr-2.5 py-1 border border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 rounded-md text-[11px] w-44 sm:w-52 h-7 outline-none bg-white transition-all"
+              className={`pl-7 pr-2.5 py-1 rounded-md text-[11px] w-44 sm:w-52 h-7 ${INPUT_FIELD_CLASS}`}
             />
           </div>
 
@@ -333,8 +333,8 @@ export function SingleScreenForm({
             onClick={() => setActivePathOnly((v) => !v)}
             className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-medium h-7 cursor-pointer transition-all ${
               activePathOnly
-                ? "bg-blue-50 border-blue-300 text-blue-700"
-                : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                ? "bg-blue-50 dark:bg-white/10 border-blue-300 dark:border-white/35 text-blue-700 dark:text-white"
+                : "bg-white dark:bg-[#1C1C1C] border-slate-200 dark:border-[#2A2A2A] text-slate-600 dark:text-[#A3A3A3] hover:bg-slate-50 dark:hover:bg-[#262626]"
             }`}
           >
             <Filter className="w-3 h-3" />
@@ -357,20 +357,20 @@ export function SingleScreenForm({
         <div
           className={`rounded-lg px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 animate-field-in ${
             validatedSummary.errorCount === 0
-              ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
-              : "bg-rose-50 border border-rose-200 text-rose-800"
+              ? "bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300"
+              : "bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-300"
           }`}
         >
           {validatedSummary.errorCount === 0 ? (
             <div className="flex items-center gap-2 font-medium">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               All visible required fields across {displayedActivities.length} sections passed
               validation.
             </div>
           ) : (
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5 font-semibold">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
                 Found {validatedSummary.errorCount} validation error(s) in{" "}
                 {validatedSummary.sectionErrors.length} section(s):
               </div>
@@ -380,7 +380,7 @@ export function SingleScreenForm({
                     key={se.activityName}
                     type="button"
                     onClick={() => scrollToSection(se.activityName)}
-                    className="px-2 py-0.5 rounded bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 text-[11px] font-medium cursor-pointer transition-colors"
+                    className="px-2 py-0.5 rounded bg-white dark:bg-[#161616] border border-rose-200 dark:border-rose-500/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-[11px] font-medium cursor-pointer transition-colors"
                   >
                     {se.activityName} ({se.count})
                   </button>
@@ -409,28 +409,28 @@ export function SingleScreenForm({
             onClick={() => scrollToSection(act.ActivityName)}
             className={`w-full text-left px-2 py-1.5 rounded-md text-xs flex items-center justify-between gap-1.5 cursor-pointer transition-all ${
               status === "error"
-                ? "bg-rose-50/90 text-rose-700 font-medium"
+                ? "bg-rose-50/90 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 font-medium"
                 : isFocused
-                ? "bg-blue-50 text-blue-700 font-semibold ring-1 ring-blue-200/70"
-                : "hover:bg-slate-100/70 text-slate-700"
+                ? "bg-blue-50 dark:bg-white/10 text-blue-700 dark:text-white font-semibold ring-1 ring-blue-200/70 dark:ring-white/25"
+                : "hover:bg-slate-100/70 dark:hover:bg-[#1C1C1C] text-slate-700 dark:text-[#A3A3A3] dark:hover:text-[#FAFAFA]"
             }`}
           >
             <span className="flex items-center gap-1.5 min-w-0">
               {status === "error" ? (
-                <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                <AlertCircle className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400 shrink-0" />
               ) : status === "completed" ? (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
               ) : status === "active" ? (
-                <CircleDot className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <CircleDot className="w-3.5 h-3.5 text-blue-600 dark:text-white shrink-0" />
               ) : (
-                <Circle className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+                <Circle className="w-3.5 h-3.5 text-slate-300 dark:text-[#404040] shrink-0" />
               )}
               <span className="truncate text-[11px]">
                 {idx + 1}. {act.ActivityName}
               </span>
             </span>
             {sectionErrCount > 0 && (
-              <span className="px-1.5 py-0 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold shrink-0">
+              <span className="px-1.5 py-0 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-[10px] font-bold shrink-0">
                 {sectionErrCount}
               </span>
             )}
@@ -454,12 +454,12 @@ export function SingleScreenForm({
 
         const cardBorderClass =
           status === "error"
-            ? "border-rose-300 ring-1 ring-rose-100"
+            ? "border-rose-300 dark:border-rose-500/50 ring-1 ring-rose-100 dark:ring-rose-500/20"
             : status === "completed"
-            ? "border-emerald-200/90"
+            ? "border-emerald-200/90 dark:border-emerald-500/35"
             : status === "active"
-            ? "border-slate-200/90 hover:border-slate-300"
-            : "border-slate-200/70 opacity-95";
+            ? "border-slate-200/90 dark:border-[#2A2A2A] hover:border-slate-300 dark:hover:border-[#404040]"
+            : "border-slate-200/70 dark:border-[#2A2A2A]/80 opacity-95";
 
         const badgeStepClass =
           status === "error"
@@ -467,27 +467,27 @@ export function SingleScreenForm({
             : status === "completed"
             ? "bg-emerald-600 text-white"
             : status === "active"
-            ? "bg-blue-600 text-white"
-            : "bg-slate-200 text-slate-600";
+            ? "bg-blue-600 dark:bg-white text-white dark:text-black"
+            : "bg-slate-200 dark:bg-[#1C1C1C] text-slate-600 dark:text-[#A3A3A3]";
 
         return (
           <section
             id={secId}
             key={`${act.ActivityName}-${idx}`}
             onFocus={() => setFocusedSection(act.ActivityName)}
-            className={`bg-white rounded-lg border shadow-2xs overflow-hidden scroll-mt-4 transition-all ${cardBorderClass}`}
+            className={`bg-white dark:bg-[#161616] rounded-lg border shadow-2xs overflow-hidden scroll-mt-4 transition-all ${cardBorderClass}`}
           >
             {/* Activity Card Header */}
             <button
               type="button"
               onClick={() => toggleCollapse(act.ActivityName)}
-              className="w-full px-3.5 py-2.5 bg-slate-50/70 hover:bg-slate-100/70 border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+              className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-[#1C1C1C]/60 hover:bg-slate-100/70 dark:hover:bg-[#1C1C1C] border-b border-slate-200/70 dark:border-[#2A2A2A] flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 {isCollapsed ? (
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 dark:text-[#8A8A8A] shrink-0" />
                 ) : (
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-[#8A8A8A] shrink-0" />
                 )}
                 <span
                   className={`w-5 h-5 rounded-full text-[10px] font-semibold flex items-center justify-center shrink-0 ${badgeStepClass}`}
@@ -499,11 +499,11 @@ export function SingleScreenForm({
                   )}
                 </span>
                 <div className="min-w-0">
-                  <h2 className="text-xs sm:text-[13px] font-semibold text-slate-900 truncate">
+                  <h2 className="text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-[#FAFAFA] truncate">
                     {act.ActivityName}
                   </h2>
                   {act.Description && (
-                    <p className="text-[11px] text-slate-500 truncate max-w-xl">
+                    <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] truncate max-w-xl">
                       {act.Description}
                     </p>
                   )}
@@ -518,7 +518,7 @@ export function SingleScreenForm({
                 {status === "active" && <Badge tone="blue">Active</Badge>}
                 {status === "pending" && <Badge tone="neutral">Pending</Badge>}
                 {act.RoleName && <Badge tone="amber">{act.RoleName}</Badge>}
-                <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px]">
+                <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#0A0A0A] text-slate-600 dark:text-[#A3A3A3] border border-transparent dark:border-[#2A2A2A] font-mono text-[10px]">
                   {act.Type || "form"}
                 </span>
               </div>
@@ -561,18 +561,21 @@ export function SingleScreenForm({
                 ) : t === "callworkflow" ? (
                   <CallWorkflowView activity={act} />
                 ) : t === "end" || t === "complete" || t === "optional-complete" ? (
-                  <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">
-                    Terminal activity: <strong className="text-slate-900">{act.ActivityName}</strong>
+                  <div className="text-xs text-slate-600 dark:text-[#A3A3A3] bg-slate-50 dark:bg-[#0A0A0A] border border-slate-200 dark:border-[#2A2A2A] rounded-lg p-3">
+                    Terminal activity:{" "}
+                    <strong className="text-slate-900 dark:text-[#FAFAFA]">
+                      {act.ActivityName}
+                    </strong>
                     {act.Description ? ` — ${act.Description}` : ""}
                   </div>
                 ) : visibleFields.length === 0 ? (
-                  <div className="text-xs text-slate-400 italic py-1.5">
+                  <div className="text-xs text-slate-400 dark:text-[#8A8A8A] italic py-1.5">
                     No visible fields in this section (hidden by current conditions or empty).
                   </div>
                 ) : (
                   <div className="space-y-3.5">
                     {act.HelpText && (
-                      <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200/70 rounded-lg px-3 py-2">
+                      <p className="text-xs text-slate-600 dark:text-[#A3A3A3] bg-slate-50 dark:bg-[#0A0A0A] border border-slate-200/70 dark:border-[#2A2A2A] rounded-lg px-3 py-2">
                         {act.HelpText}
                       </p>
                     )}
@@ -595,14 +598,14 @@ export function SingleScreenForm({
       })}
 
       {displayedActivities.length === 0 && (
-        <div className="bg-white border border-slate-200 rounded-lg p-8 text-center text-xs text-slate-500">
+        <div className="bg-white dark:bg-[#161616] border border-slate-200 dark:border-[#2A2A2A] rounded-lg p-8 text-center text-xs text-slate-500 dark:text-[#A3A3A3]">
           No sections match your current filters. Switch scope to &quot;All&quot; or clear the
           search filter.
         </div>
       )}
 
       {/* Bottom Action Bar */}
-      <div className="bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-white dark:bg-[#161616] border border-slate-200 dark:border-[#2A2A2A] rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <Button
           variant="outline"
           size="xs"
@@ -633,23 +636,23 @@ export function SingleScreenForm({
   // Embedded IDE Preview Mode: single clean scroll pane, collapsible nav drawer, zero nested scrollbars
   if (embedded) {
     return (
-      <div className="h-full min-h-0 flex flex-col overflow-hidden bg-[#f8fafc]">
-        <div className="shrink-0 bg-white border-b border-slate-200 px-3 py-2">
+      <div className="h-full min-h-0 flex flex-col overflow-hidden bg-[#f8fafc] dark:bg-[#0A0A0A]">
+        <div className="shrink-0 bg-white dark:bg-[#161616] border-b border-slate-200 dark:border-[#2A2A2A] px-3 py-2">
           {toolbarContent}
         </div>
 
         <div className="flex-1 min-h-0 flex relative overflow-hidden">
           {activityNavOpen && (
-            <aside className="w-52 sm:w-56 shrink-0 border-r border-slate-200 bg-white flex flex-col min-h-0">
-              <div className="px-2.5 py-2 border-b border-slate-100 flex items-center justify-between shrink-0">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <aside className="w-52 sm:w-56 shrink-0 border-r border-slate-200 dark:border-[#2A2A2A] bg-white dark:bg-[#111111] flex flex-col min-h-0">
+              <div className="px-2.5 py-2 border-b border-slate-100 dark:border-[#2A2A2A] flex items-center justify-between shrink-0">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#737373]">
                   Activity Navigation
                 </span>
                 <button
                   type="button"
                   onClick={() => setActivityNavOpen(false)}
                   title="Collapse activity navigation"
-                  className="p-0.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="p-0.5 rounded text-slate-400 dark:text-[#8A8A8A] hover:text-slate-700 dark:hover:text-[#FAFAFA] hover:bg-slate-100 dark:hover:bg-[#1C1C1C] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -669,21 +672,23 @@ export function SingleScreenForm({
   // Standalone Full Form Tab Mode
   return (
     <div className="space-y-3">
-      <Card className="p-3 sticky top-0 z-20 bg-white/95 backdrop-blur-md">{toolbarContent}</Card>
+      <Card className="p-3 sticky top-0 z-20 bg-white/95 dark:bg-[#161616]/95 backdrop-blur-md">
+        {toolbarContent}
+      </Card>
 
       <div className="flex flex-col lg:flex-row gap-3 items-start">
         {activityNavOpen && (
           <aside className="w-full lg:w-60 shrink-0 lg:sticky lg:top-[106px]">
             <Card className="p-2.5 space-y-1.5">
-              <div className="px-1.5 pb-1.5 border-b border-slate-100 flex items-center justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="px-1.5 pb-1.5 border-b border-slate-100 dark:border-[#2A2A2A] flex items-center justify-between">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#737373]">
                   Activity Navigation ({displayedActivities.length})
                 </span>
                 <button
                   type="button"
                   onClick={() => setActivityNavOpen(false)}
                   title="Collapse activity navigation"
-                  className="p-0.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="p-0.5 rounded text-slate-400 dark:text-[#8A8A8A] hover:text-slate-700 dark:hover:text-[#FAFAFA] hover:bg-slate-100 dark:hover:bg-[#1C1C1C] cursor-pointer"
                 >
                   <PanelLeftClose className="w-3.5 h-3.5" />
                 </button>

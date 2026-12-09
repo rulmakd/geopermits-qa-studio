@@ -18,8 +18,9 @@ import {
   evaluateFormulaOutputs,
   renderMigrationHTML,
 } from "@/lib/geopermits/evaluator";
+import { defineGeoPermitsMonacoTheme } from "@/lib/geopermits/monacoTheme";
 import { FormValues, WorkflowActivity, WorkflowDefinition } from "@/lib/geopermits/types";
-import { Badge, Button } from "./ui/Primitives";
+import { Badge, Button, SELECT_FIELD_CLASS } from "./ui/Primitives";
 import { ResizableSplitPane } from "./ui/ResizableSplitPane";
 
 loader.config({ paths: { vs: "/vs" } });
@@ -27,7 +28,7 @@ loader.config({ paths: { vs: "/vs" } });
 interface LivePdfHtmlEditorProps {
   workflow: WorkflowDefinition;
   values: FormValues;
-  editorTheme: "vs" | "vs-dark";
+  editorTheme: "vs" | "vs-dark" | "geopermits-dark";
   onSyncTemplateToJson: (activityName: string, updatedHtml: string) => void;
 }
 
@@ -235,16 +236,16 @@ export function LivePdfHtmlEditor({
 
   if (templates.length === 0) {
     return (
-      <div className="h-full flex items-center justify-center p-6 bg-[#f8fafc]">
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-2.5 max-w-md shadow-2xs">
-          <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+      <div className="h-full flex items-center justify-center p-6 bg-[#f8fafc] dark:bg-[#0A0A0A]">
+        <div className="bg-white dark:bg-[#161616] border border-slate-200 dark:border-[#2A2A2A] rounded-xl p-10 text-center space-y-2.5 max-w-md shadow-2xs">
+          <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1C1C1C] text-slate-400 dark:text-[#737373] flex items-center justify-center mx-auto">
             <FileText className="w-5 h-5" />
           </div>
-          <div className="text-sm font-semibold text-slate-900">
+          <div className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA]">
             No MigrationHTMLTemplate Found
           </div>
-          <p className="text-xs text-slate-500">
-            This workflow JSON does not currently contain a <code className="font-mono bg-slate-100 px-1 py-0.5 rounded">printtemplate</code> activity or <code className="font-mono bg-slate-100 px-1 py-0.5 rounded">MigrationHTMLTemplate</code> property.
+          <p className="text-xs text-slate-500 dark:text-[#A3A3A3]">
+            This workflow JSON does not currently contain a <code className="font-mono bg-slate-100 dark:bg-[#1C1C1C] px-1 py-0.5 rounded">printtemplate</code> activity or <code className="font-mono bg-slate-100 dark:bg-[#1C1C1C] px-1 py-0.5 rounded">MigrationHTMLTemplate</code> property.
           </p>
         </div>
       </div>
@@ -252,18 +253,18 @@ export function LivePdfHtmlEditor({
   }
 
   return (
-    <div className="h-full min-h-0 flex flex-col bg-[#f8fafc] overflow-hidden">
+    <div className="h-full min-h-0 flex flex-col bg-[#f8fafc] dark:bg-[#0A0A0A] overflow-hidden">
       {/* PDF HTML Editor Toolbar */}
-      <div className="shrink-0 bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="shrink-0 bg-white dark:bg-[#161616] border-b border-slate-200 dark:border-[#2A2A2A] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-            <Code2 className="w-4 h-4 text-blue-600" />
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#FAFAFA]">
+            <Code2 className="w-4 h-4 text-blue-600 dark:text-white" />
             <span>Template:</span>
           </div>
           <select
             value={activeTemplate?.ActivityName || ""}
             onChange={(e) => setSelectedName(e.target.value)}
-            className="border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 py-1 text-xs font-medium bg-white text-slate-800 outline-none cursor-pointer max-w-[240px]"
+            className={`rounded-lg px-2.5 py-1 text-xs font-medium max-w-[240px] ${SELECT_FIELD_CLASS}`}
           >
             {templates.map((tpl) => (
               <option key={tpl.ActivityName} value={tpl.ActivityName}>
@@ -284,7 +285,7 @@ export function LivePdfHtmlEditor({
           <select
             value={pageSize}
             onChange={(e) => setPageSize(e.target.value as "A4" | "Letter")}
-            className="border border-slate-200 rounded-lg px-2 py-1 text-xs bg-white text-slate-700 outline-none cursor-pointer"
+            className={`rounded-lg px-2 py-1 text-xs ${SELECT_FIELD_CLASS}`}
           >
             <option value="A4">A4</option>
             <option value="Letter">Letter</option>
@@ -293,26 +294,26 @@ export function LivePdfHtmlEditor({
           <select
             value={orientation}
             onChange={(e) => setOrientation(e.target.value as "portrait" | "landscape")}
-            className="border border-slate-200 rounded-lg px-2 py-1 text-xs bg-white text-slate-700 outline-none cursor-pointer"
+            className={`rounded-lg px-2 py-1 text-xs ${SELECT_FIELD_CLASS}`}
           >
             <option value="portrait">Portrait</option>
             <option value="landscape">Landscape</option>
           </select>
 
-          <div className="inline-flex items-center border border-slate-200 rounded-lg bg-white overflow-hidden">
+          <div className="inline-flex items-center border border-slate-200 dark:border-[#2A2A2A] rounded-lg bg-white dark:bg-[#1C1C1C] overflow-hidden">
             <button
               type="button"
               onClick={() => setZoom((z) => Math.max(45, z - 10))}
-              className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-50 cursor-pointer"
+              className="p-1.5 text-slate-500 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-[#FAFAFA] hover:bg-slate-50 dark:hover:bg-[#262626] cursor-pointer"
               title="Zoom out"
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
-            <span className="px-2 text-xs font-medium text-slate-700 tabular-nums">{zoom}%</span>
+            <span className="px-2 text-xs font-medium text-slate-700 dark:text-[#FAFAFA] tabular-nums">{zoom}%</span>
             <button
               type="button"
               onClick={() => setZoom((z) => Math.min(125, z + 10))}
-              className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-50 cursor-pointer"
+              className="p-1.5 text-slate-500 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-[#FAFAFA] hover:bg-slate-50 dark:hover:bg-[#262626] cursor-pointer"
               title="Zoom in"
             >
               <ZoomIn className="w-3.5 h-3.5" />
@@ -322,10 +323,10 @@ export function LivePdfHtmlEditor({
           <button
             type="button"
             onClick={() => setShowGuides((v) => !v)}
-            className={`px-2.5 py-1 rounded-lg border text-xs font-medium inline-flex items-center gap-1 cursor-pointer ${
+            className={`px-2.5 py-1 rounded-lg border text-xs font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
               showGuides
-                ? "bg-blue-50 border-blue-300 text-blue-700"
-                : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                ? "bg-blue-50 dark:bg-white/10 border-blue-300 dark:border-white/35 text-blue-700 dark:text-white"
+                : "bg-white dark:bg-[#1C1C1C] border-slate-200 dark:border-[#2A2A2A] text-slate-600 dark:text-[#A3A3A3] hover:bg-slate-50 dark:hover:bg-[#262626]"
             }`}
           >
             <Ruler className="w-3.5 h-3.5" /> Guides
@@ -381,14 +382,14 @@ export function LivePdfHtmlEditor({
       </div>
 
       {exportNotice && (
-        <div className="shrink-0 bg-amber-50 border-b border-amber-200 px-3.5 py-1.5 text-xs text-amber-800">
+        <div className="shrink-0 bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-500/30 px-3.5 py-1.5 text-xs text-amber-800 dark:text-amber-300">
           {exportNotice}
         </div>
       )}
 
       {missingTokens.length > 0 && (
-        <div className="shrink-0 bg-amber-50/90 border-b border-amber-200 px-3.5 py-1.5 text-xs text-amber-900 flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+        <div className="shrink-0 bg-amber-50/90 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-500/30 px-3.5 py-1.5 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div>
             <strong>{missingTokens.length} unmapped token(s):</strong>{" "}
             <span className="font-mono text-[11px]">
@@ -406,12 +407,12 @@ export function LivePdfHtmlEditor({
           minRatio={25}
           maxRatio={75}
           left={
-            <div className="h-full min-h-0 bg-white flex flex-col overflow-hidden">
-              <div className="h-8 shrink-0 px-3 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-700 truncate">
+            <div className="h-full min-h-0 bg-white dark:bg-[#0A0A0A] flex flex-col overflow-hidden">
+              <div className="h-8 shrink-0 px-3 border-b border-slate-200 dark:border-[#2A2A2A] bg-slate-50/80 dark:bg-[#161616] flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-700 dark:text-[#FAFAFA] truncate">
                   MigrationHTMLTemplate (HTML / CSS)
                 </span>
-                <span className="text-[11px] text-slate-400 font-mono">html</span>
+                <span className="text-[11px] text-slate-400 dark:text-[#8A8A8A] font-mono">html</span>
               </div>
               <div className="flex-1 min-h-0">
                 <Editor
@@ -419,6 +420,7 @@ export function LivePdfHtmlEditor({
                   language="html"
                   theme={editorTheme}
                   value={activeHtml}
+                  beforeMount={defineGeoPermitsMonacoTheme}
                   onChange={(val) => {
                     if (!activeTemplate) return;
                     setDraftHtmlByTemplate((prev) => ({
@@ -444,7 +446,7 @@ export function LivePdfHtmlEditor({
           }
           right={
             <div className="h-full min-h-0 bg-paper-desk p-4 overflow-auto flex flex-col items-center gap-3">
-              <div className="text-[11px] font-medium text-slate-600 bg-white/95 border border-slate-200 px-3 py-1 rounded-full shadow-2xs shrink-0">
+              <div className="text-[11px] font-medium text-slate-600 dark:text-[#FAFAFA] bg-white/95 dark:bg-[#161616]/95 border border-slate-200 dark:border-[#2A2A2A] px-3 py-1 rounded-full shadow-2xs shrink-0">
                 {docName} · {pageSize} {orientation} · {zoom}%
               </div>
               <div

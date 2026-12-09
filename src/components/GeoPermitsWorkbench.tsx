@@ -49,7 +49,8 @@ import { LiveJsonEditor } from "./LiveJsonEditor";
 import { PdfCenter } from "./PdfCenter";
 import { SingleScreenForm } from "./SingleScreenForm";
 import { TestDataPanel } from "./TestDataPanel";
-import { Badge, Button, Card, SegmentedControl } from "./ui/Primitives";
+import { ThemeSwitcher } from "./ThemeProvider";
+import { Badge, Button, Card, SegmentedControl, SELECT_FIELD_CLASS } from "./ui/Primitives";
 import { WorkflowMapPanel } from "./WorkflowMapPanel";
 import { WorkflowSimulator } from "./WorkflowSimulator";
 
@@ -408,7 +409,7 @@ export function GeoPermitsWorkbench() {
 
   return (
     <div
-      className="h-screen w-screen overflow-hidden flex flex-col bg-[#f8fafc] text-slate-900"
+      className="h-screen w-screen overflow-hidden flex flex-col bg-[#f8fafc] dark:bg-[#0A0A0A] text-slate-900 dark:text-[#FAFAFA] transition-colors duration-200"
       onDragOver={(e) => {
         e.preventDefault();
         setIsDragging(true);
@@ -424,15 +425,15 @@ export function GeoPermitsWorkbench() {
     >
       {/* Drag overlay */}
       {isDragging && (
-        <div className="fixed inset-0 z-50 bg-blue-600/10 backdrop-blur-[2px] border-2 border-dashed border-blue-500 flex items-center justify-center pointer-events-none">
-          <div className="bg-white rounded-2xl shadow-xl border border-blue-100 px-8 py-6 text-center space-y-2">
-            <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+        <div className="fixed inset-0 z-50 bg-blue-600/10 dark:bg-white/10 backdrop-blur-[2px] border-2 border-dashed border-blue-500 dark:border-white/60 flex items-center justify-center pointer-events-none">
+          <div className="bg-white dark:bg-[#161616] rounded-2xl shadow-xl border border-blue-100 dark:border-[#2A2A2A] px-8 py-6 text-center space-y-2">
+            <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-white/10 text-blue-600 dark:text-white flex items-center justify-center mx-auto">
               <Upload className="w-5 h-5" />
             </div>
-            <div className="text-sm font-semibold text-slate-900">
+            <div className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA]">
               Drop GeoPermits Workflow JSON File(s)
             </div>
-            <div className="text-xs text-slate-500">
+            <div className="text-xs text-slate-500 dark:text-[#A3A3A3]">
               Release to parse and load into your QA workspace
             </div>
           </div>
@@ -454,14 +455,14 @@ export function GeoPermitsWorkbench() {
         }}
       />
 
-      {/* Sleek Compact Top Command Bar (44px) */}
-      <header className="h-11 shrink-0 bg-white border-b border-slate-200/90 px-2.5 md:px-3 flex items-center justify-between gap-2 z-30">
+      {/* Compact Top Command Bar (44px) */}
+      <header className="h-11 shrink-0 bg-white dark:bg-[#161616] border-b border-slate-200/90 dark:border-[#2A2A2A] px-2.5 md:px-3 flex items-center justify-between gap-2 z-30 transition-colors duration-200">
         {/* Left: Sidebar Toggle + Brand + Active Workflow Selector */}
         <div className="flex items-center gap-1.5 min-w-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="md:hidden p-1.5 rounded-md text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="md:hidden p-1.5 rounded-md text-slate-600 dark:text-[#A3A3A3] hover:bg-slate-100 dark:hover:bg-[#1C1C1C] transition-colors cursor-pointer"
             aria-label="Toggle navigation"
           >
             <Menu className="w-4 h-4" />
@@ -472,7 +473,7 @@ export function GeoPermitsWorkbench() {
             onClick={toggleSidebar}
             title={sidebarCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
             aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="hidden md:inline-flex p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="hidden md:inline-flex p-1.5 rounded-md text-slate-500 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-[#FAFAFA] hover:bg-slate-100 dark:hover:bg-[#1C1C1C] transition-colors cursor-pointer"
           >
             {sidebarCollapsed ? (
               <PanelLeftOpen className="w-4 h-4" />
@@ -490,21 +491,21 @@ export function GeoPermitsWorkbench() {
           >
             <GeoPermitsLogo className="w-6 h-6 transition-transform duration-150 group-hover:scale-[1.03]" />
             <div className="hidden sm:flex items-center gap-1.5">
-              <span className="text-[13px] font-semibold tracking-tight text-slate-900">
+              <span className="text-[13px] font-semibold tracking-tight text-slate-900 dark:text-[#FAFAFA]">
                 GeoPermits
               </span>
-              <span className="px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 border border-blue-200/70 text-[10px] font-semibold tracking-wide">
+              <span className="px-1.5 py-0.2 rounded bg-blue-50 dark:bg-white/10 text-blue-700 dark:text-white border border-blue-200/70 dark:border-white/20 text-[10px] font-semibold tracking-wide">
                 QA
               </span>
             </div>
           </button>
 
-          <span className="hidden md:inline-block h-4 w-px bg-slate-200 mx-1" />
+          <span className="hidden md:inline-block h-4 w-px bg-slate-200 dark:bg-[#2A2A2A] mx-1" />
 
           {loadedWorkflows.length > 0 ? (
             <div className="flex items-center gap-1.5 min-w-0">
-              <div className="hidden xl:flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium shrink-0">
-                <Building2 className="w-3 h-3 text-slate-500" />
+              <div className="hidden xl:flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#1C1C1C] text-slate-600 dark:text-[#A3A3A3] border border-transparent dark:border-[#2A2A2A] text-[11px] font-medium shrink-0">
+                <Building2 className="w-3 h-3 text-slate-500 dark:text-[#A3A3A3]" />
                 <span className="truncate max-w-[130px]">
                   {activeWorkflow?.definition.Department || "Building Dept"}
                 </span>
@@ -516,7 +517,7 @@ export function GeoPermitsWorkbench() {
                   setShowDepartmentDirectory(false);
                 }}
                 aria-label="Active jurisdiction or permit workflow"
-                className="text-xs font-medium text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 hover:border-slate-300 rounded-md px-2 py-1 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 cursor-pointer max-w-[170px] sm:max-w-[260px] md:max-w-xs truncate transition-all"
+                className={`text-xs font-medium rounded-md px-2 py-1 max-w-[150px] sm:max-w-[240px] md:max-w-xs truncate ${SELECT_FIELD_CLASS}`}
               >
                 {loadedWorkflows.map((wf) => (
                   <option key={wf.id} value={wf.id}>
@@ -526,14 +527,14 @@ export function GeoPermitsWorkbench() {
               </select>
             </div>
           ) : (
-            <div className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+            <div className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#1C1C1C] border border-transparent dark:border-[#2A2A2A] text-slate-500 dark:text-[#A3A3A3] text-[11px] font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-[#737373]" />
               No Workflow Loaded
             </div>
           )}
         </div>
 
-        {/* Right: Quick IDE Jump + Upload JSON + Compact Profile */}
+        {/* Right: Quick IDE Jump + Theme Switcher + Upload JSON + Compact Profile */}
         <div className="flex items-center gap-2 shrink-0">
           {activeWorkflow && (activeTab !== "editor" || showDepartmentDirectory) && (
             <Button
@@ -547,6 +548,8 @@ export function GeoPermitsWorkbench() {
             </Button>
           )}
 
+          <ThemeSwitcher />
+
           <Button
             variant="primary"
             size="xs"
@@ -556,14 +559,14 @@ export function GeoPermitsWorkbench() {
             <span className="hidden sm:inline">Upload JSON</span>
           </Button>
 
-          <div className="hidden md:flex items-center gap-2 pl-2 border-l border-slate-200">
+          <div className="hidden md:flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-[#2A2A2A]">
             <div
-              className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[10px] font-semibold flex items-center justify-center shadow-2xs"
+              className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 dark:from-white dark:to-neutral-200 text-white dark:text-black text-[10px] font-semibold flex items-center justify-center shadow-2xs"
               title={`${applicantName} — QA Simulator`}
             >
               {applicantInitials || <User className="w-3.5 h-3.5" />}
             </div>
-            <span className="hidden lg:inline text-xs font-medium text-slate-700 truncate max-w-[110px]">
+            <span className="hidden xl:inline text-xs font-medium text-slate-700 dark:text-[#FAFAFA] truncate max-w-[110px]">
               {applicantName}
             </span>
           </div>
@@ -572,7 +575,7 @@ export function GeoPermitsWorkbench() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-4 right-4 z-50 bg-slate-900/95 backdrop-blur-sm text-white text-xs font-medium px-3.5 py-2 rounded-lg shadow-lg border border-slate-800 flex items-center gap-2 animate-field-in">
+        <div className="fixed bottom-4 right-4 z-50 bg-slate-900/95 dark:bg-[#1F1F1F]/95 backdrop-blur-sm text-white dark:text-[#FAFAFA] text-xs font-medium px-3.5 py-2 rounded-lg shadow-lg border border-slate-800 dark:border-[#2A2A2A] flex items-center gap-2 animate-field-in">
           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
           <span>{toast}</span>
         </div>
@@ -580,15 +583,15 @@ export function GeoPermitsWorkbench() {
 
       {/* Upload Parse Error Banner */}
       {uploadError && (
-        <div className="shrink-0 bg-rose-50 border-b border-rose-200 px-4 py-2 flex items-center justify-between gap-3 text-xs text-rose-800">
+        <div className="shrink-0 bg-rose-50 dark:bg-rose-950/50 border-b border-rose-200 dark:border-rose-500/30 px-4 py-2 flex items-center justify-between gap-3 text-xs text-rose-800 dark:text-rose-300">
           <div className="flex items-center gap-2 min-w-0">
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
             <span className="truncate">{uploadError}</span>
           </div>
           <button
             type="button"
             onClick={() => setUploadError(null)}
-            className="text-rose-600 hover:text-rose-900 p-1 rounded hover:bg-rose-100 transition-colors cursor-pointer shrink-0"
+            className="text-rose-600 dark:text-rose-400 hover:text-rose-900 dark:hover:text-rose-200 p-1 rounded hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -598,7 +601,7 @@ export function GeoPermitsWorkbench() {
       {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 top-11 z-30 bg-slate-900/25 backdrop-blur-[1px] md:hidden"
+          className="fixed inset-0 top-11 z-30 bg-slate-900/25 dark:bg-black/60 backdrop-blur-[1px] md:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
@@ -607,7 +610,7 @@ export function GeoPermitsWorkbench() {
       {sidebarCollapsed && floatingTooltip && (
         <div
           style={{ top: floatingTooltip.top, left: floatingTooltip.left }}
-          className="fixed -translate-y-1/2 z-50 pointer-events-none px-2.5 py-1 rounded-md bg-slate-900 text-white text-[11px] font-medium shadow-lg whitespace-nowrap animate-field-in"
+          className="fixed -translate-y-1/2 z-50 pointer-events-none px-2.5 py-1 rounded-md bg-slate-900 dark:bg-[#1F1F1F] text-white dark:text-[#FAFAFA] border border-slate-800 dark:border-[#2A2A2A] text-[11px] font-medium shadow-lg whitespace-nowrap animate-field-in"
         >
           {floatingTooltip.label}
         </div>
@@ -618,7 +621,7 @@ export function GeoPermitsWorkbench() {
         <aside
           className={`${
             mobileMenuOpen ? "fixed inset-y-11 left-0 z-40 flex shadow-xl" : "hidden"
-          } md:flex flex-col shrink-0 bg-white border-r border-slate-200/90 transition-[width] duration-200 ease-out ${
+          } md:flex flex-col shrink-0 bg-white dark:bg-[#111111] border-r border-slate-200/90 dark:border-[#2A2A2A] transition-[width,background-color] duration-200 ease-out ${
             sidebarCollapsed ? "md:w-[52px]" : "w-60 md:w-[224px]"
           }`}
         >
@@ -626,7 +629,7 @@ export function GeoPermitsWorkbench() {
             {/* Primary Workspace Focus: Live JSON Editor */}
             <div className="space-y-0.5">
               {!sidebarCollapsed && (
-                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#737373]">
                   Developer IDE
                 </div>
               )}
@@ -645,7 +648,7 @@ export function GeoPermitsWorkbench() {
             {/* Group 1: Permit & Application Forms */}
             <div className="space-y-0.5">
               {!sidebarCollapsed && (
-                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#737373]">
                   Workflow &amp; Forms
                 </div>
               )}
@@ -687,7 +690,7 @@ export function GeoPermitsWorkbench() {
             {/* Group 2: QA Inspection & Output */}
             <div className="space-y-0.5">
               {!sidebarCollapsed && (
-                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#737373]">
                   QA &amp; Inspection
                 </div>
               )}
@@ -746,10 +749,10 @@ export function GeoPermitsWorkbench() {
 
             {/* Uploaded JSON Files Explorer */}
             {loadedWorkflows.length > 0 && (
-              <div className="pt-3 border-t border-slate-200/80 space-y-1">
+              <div className="pt-3 border-t border-slate-200/80 dark:border-[#2A2A2A] space-y-1">
                 {!sidebarCollapsed ? (
                   <div className="px-2 flex items-center justify-between">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#737373] flex items-center gap-1">
                       <Layers className="w-3 h-3" /> Files ({loadedWorkflows.length})
                     </span>
                     <button
@@ -758,7 +761,7 @@ export function GeoPermitsWorkbench() {
                         setShowDepartmentDirectory(true);
                         setMobileMenuOpen(false);
                       }}
-                      className="text-[11px] font-medium text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                      className="text-[11px] font-medium text-blue-600 dark:text-white hover:text-blue-700 dark:hover:text-neutral-200 hover:underline cursor-pointer"
                     >
                       Directory
                     </button>
@@ -770,7 +773,7 @@ export function GeoPermitsWorkbench() {
                     onMouseEnter={(e) => showCollapsedTooltip(e.currentTarget, "Department Directory")}
                     onMouseLeave={hideCollapsedTooltip}
                     aria-label="Department Directory"
-                    className="w-full flex items-center justify-center py-1.5 rounded-md text-slate-500 hover:bg-slate-100 hover:text-blue-600 cursor-pointer transition-colors"
+                    className="w-full flex items-center justify-center py-1.5 rounded-md text-slate-500 dark:text-[#A3A3A3] hover:bg-slate-100 dark:hover:bg-[#1C1C1C] hover:text-blue-600 dark:hover:text-white cursor-pointer transition-colors"
                   >
                     <Layers className="w-4 h-4" />
                   </button>
@@ -798,20 +801,20 @@ export function GeoPermitsWorkbench() {
                           sidebarCollapsed ? "justify-center px-1.5 py-2" : "justify-between px-2 py-1.5"
                         } gap-1.5 rounded-md text-xs cursor-pointer transition-all ${
                           isSel
-                            ? "bg-blue-50/90 text-blue-700 font-medium ring-1 ring-blue-200/70"
-                            : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900"
+                            ? "bg-blue-50/90 dark:bg-white/10 text-blue-700 dark:text-white font-medium ring-1 ring-blue-200/70 dark:ring-white/25"
+                            : "text-slate-600 dark:text-[#A3A3A3] hover:bg-slate-100/70 dark:hover:bg-[#1C1C1C] hover:text-slate-900 dark:hover:text-[#FAFAFA]"
                         }`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <FileJson2
                             className={`w-3.5 h-3.5 shrink-0 ${
-                              isSel ? "text-blue-600" : "text-slate-400"
+                              isSel ? "text-blue-600 dark:text-white" : "text-slate-400 dark:text-[#737373]"
                             }`}
                           />
                           {!sidebarCollapsed && (
                             <div className="min-w-0">
                               <div className="truncate leading-tight text-[11px]">{wf.fileName}</div>
-                              <div className="text-[10px] text-slate-400 truncate">
+                              <div className="text-[10px] text-slate-400 dark:text-[#737373] truncate">
                                 {wf.definition.Activities.length} steps
                               </div>
                             </div>
@@ -827,7 +830,7 @@ export function GeoPermitsWorkbench() {
                                 setActiveWorkflowId(null);
                               }
                             }}
-                            className="opacity-0 group-hover:opacity-100 p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all cursor-pointer shrink-0"
+                            className="opacity-0 group-hover:opacity-100 p-1 rounded text-slate-400 dark:text-[#737373] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-all cursor-pointer shrink-0"
                             title="Remove uploaded JSON"
                           >
                             <Trash2 className="w-3 h-3" />
@@ -842,9 +845,9 @@ export function GeoPermitsWorkbench() {
           </div>
 
           {/* Desktop Sidebar Collapse Toggle Footer */}
-          <div className="hidden md:flex items-center justify-between px-2.5 py-2 border-t border-slate-200/80 shrink-0 bg-slate-50/40">
+          <div className="hidden md:flex items-center justify-between px-2.5 py-2 border-t border-slate-200/80 dark:border-[#2A2A2A] shrink-0 bg-slate-50/40 dark:bg-[#0A0A0A]/40">
             {!sidebarCollapsed && (
-              <span className="text-[10px] text-slate-400 font-medium">
+              <span className="text-[10px] text-slate-400 dark:text-[#737373] font-medium">
                 Ctrl+B to toggle
               </span>
             )}
@@ -854,7 +857,7 @@ export function GeoPermitsWorkbench() {
               onMouseEnter={(e) => showCollapsedTooltip(e.currentTarget, "Expand sidebar (Ctrl+B)")}
               onMouseLeave={hideCollapsedTooltip}
               title={sidebarCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
-              className={`p-1 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer ${
+              className={`p-1 rounded-md text-slate-500 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-[#FAFAFA] hover:bg-slate-200/70 dark:hover:bg-[#1C1C1C] transition-colors cursor-pointer ${
                 sidebarCollapsed ? "mx-auto" : ""
               }`}
             >
@@ -869,7 +872,7 @@ export function GeoPermitsWorkbench() {
 
         {/* Main Workspace Canvas */}
         <main
-          className={`flex-1 min-w-0 min-h-0 flex flex-col ${
+          className={`flex-1 min-w-0 min-h-0 flex flex-col bg-[#f8fafc] dark:bg-[#0A0A0A] transition-colors duration-200 ${
             isEdgeToEdgeIdeView ? "p-0 overflow-hidden" : "p-3 md:p-4 overflow-y-auto"
           }`}
         >
@@ -877,21 +880,21 @@ export function GeoPermitsWorkbench() {
             /* Empty / Initial Upload Landing Screen */
             <div className="max-w-3xl w-full mx-auto my-auto py-4 space-y-5">
               <Card className="p-6 md:p-8 text-center space-y-5">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center mx-auto shadow-2xs">
-                  <FileCode2 className="w-6 h-6 text-blue-600" />
+                <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-white/10 border border-blue-100 dark:border-white/20 flex items-center justify-center mx-auto shadow-2xs">
+                  <FileCode2 className="w-6 h-6 text-blue-600 dark:text-white" />
                 </div>
 
                 <div className="space-y-1.5">
                   <Badge tone="blue" className="mx-auto">
                     <Sparkles className="w-3 h-3" /> 100% Client-Side QA Workbench
                   </Badge>
-                  <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+                  <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-[#FAFAFA]">
                     GeoPermits QA Testing Tool
                   </h1>
-                  <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#A3A3A3] max-w-xl mx-auto leading-relaxed">
                     Upload migrated GeoPermits workflow JSON files to edit live in Monaco alongside
                     interactive form previews, validate conditional logic &amp; fees, preview{" "}
-                    <code className="text-xs font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">
+                    <code className="text-xs font-mono bg-slate-100 dark:bg-[#1C1C1C] border border-transparent dark:border-[#2A2A2A] px-1.5 py-0.5 rounded text-slate-800 dark:text-[#FAFAFA]">
                       MigrationHTMLTemplate
                     </code>{" "}
                     PDFs, and audit workflow configuration issues.
@@ -900,23 +903,23 @@ export function GeoPermitsWorkbench() {
 
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="group border-2 border-dashed border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 rounded-xl p-7 transition-all duration-150 cursor-pointer space-y-2.5"
+                  className="group border-2 border-dashed border-slate-200 dark:border-[#2A2A2A] hover:border-blue-500 dark:hover:border-white/60 hover:bg-blue-50/40 dark:hover:bg-white/5 rounded-xl p-7 transition-all duration-150 cursor-pointer space-y-2.5"
                 >
-                  <div className="w-10 h-10 rounded-lg bg-slate-100 group-hover:bg-blue-100 text-slate-600 group-hover:text-blue-600 flex items-center justify-center mx-auto transition-colors">
+                  <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-[#1C1C1C] group-hover:bg-blue-100 dark:group-hover:bg-white/15 text-slate-600 dark:text-[#A3A3A3] group-hover:text-blue-600 dark:group-hover:text-white flex items-center justify-center mx-auto transition-colors">
                     <Upload className="w-5 h-5" />
                   </div>
-                  <div className="text-sm font-semibold text-slate-800">
+                  <div className="text-sm font-semibold text-slate-800 dark:text-[#FAFAFA]">
                     Click to upload or drag &amp; drop GeoPermits{" "}
-                    <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">.json</code>{" "}
+                    <code className="font-mono text-xs bg-slate-100 dark:bg-[#1C1C1C] px-1.5 py-0.5 rounded">.json</code>{" "}
                     files
                   </div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-slate-500 dark:text-[#A3A3A3]">
                     Supports single or multi-file batches (e.g., Commercial, Electrical, Mechanical,
                     Plumbing, Tent)
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs text-slate-600">
+                <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs text-slate-600 dark:text-[#A3A3A3]">
                   <span className="font-medium">Default view after upload:</span>
                   <SegmentedControl
                     size="xs"
@@ -931,38 +934,38 @@ export function GeoPermitsWorkbench() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left pt-1">
-                  <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-1">
-                    <div className="w-6 h-6 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-[#0A0A0A] border border-slate-200/80 dark:border-[#2A2A2A] space-y-1">
+                    <div className="w-6 h-6 rounded-md bg-blue-50 dark:bg-white/10 text-blue-600 dark:text-white flex items-center justify-center">
                       <Braces className="w-3.5 h-3.5" />
                     </div>
-                    <div className="text-xs font-semibold text-slate-900">
+                    <div className="text-xs font-semibold text-slate-900 dark:text-[#FAFAFA]">
                       Live JSON IDE &amp; Preview
                     </div>
-                    <p className="text-[11px] text-slate-500 leading-relaxed">
+                    <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] leading-relaxed">
                       Edit large workflow JSON in Monaco with resizable live form preview, Quick
                       Fixes, and inline diagnostics.
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-1">
-                    <div className="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-[#0A0A0A] border border-slate-200/80 dark:border-[#2A2A2A] space-y-1">
+                    <div className="w-6 h-6 rounded-md bg-indigo-50 dark:bg-white/10 text-indigo-600 dark:text-white flex items-center justify-center">
                       <FileText className="w-3.5 h-3.5" />
                     </div>
-                    <div className="text-xs font-semibold text-slate-900">
+                    <div className="text-xs font-semibold text-slate-900 dark:text-[#FAFAFA]">
                       PDF Layout &amp; Export
                     </div>
-                    <p className="text-[11px] text-slate-500 leading-relaxed">
+                    <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] leading-relaxed">
                       Live A4/Letter preview of every MigrationHTMLTemplate, logo checks, margins,
                       and PDF export.
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-1">
-                    <div className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-[#0A0A0A] border border-slate-200/80 dark:border-[#2A2A2A] space-y-1">
+                    <div className="w-6 h-6 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                       <Activity className="w-3.5 h-3.5" />
                     </div>
-                    <div className="text-xs font-semibold text-slate-900">
+                    <div className="text-xs font-semibold text-slate-900 dark:text-[#FAFAFA]">
                       Automated QA Audit
                     </div>
-                    <p className="text-[11px] text-slate-500 leading-relaxed">
+                    <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] leading-relaxed">
                       Detects missing fields, broken routes, invalid conditions, formula bugs, and
                       unmapped PDF tokens.
                     </p>
@@ -974,7 +977,7 @@ export function GeoPermitsWorkbench() {
             /* Department Applications Directory View */
             <div className="max-w-6xl w-full mx-auto space-y-3">
               <Card className="p-5 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-[#2A2A2A]">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <Badge tone="blue">
@@ -983,10 +986,10 @@ export function GeoPermitsWorkbench() {
                       </Badge>
                       <Badge tone="neutral">{loadedWorkflows.length} Loaded</Badge>
                     </div>
-                    <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+                    <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-[#FAFAFA]">
                       Department Applications Directory
                     </h2>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-[#A3A3A3]">
                       Select an uploaded workflow JSON to open in the Live JSON Editor, Full Form,
                       or Step-by-Step Simulator.
                     </p>
@@ -1008,8 +1011,8 @@ export function GeoPermitsWorkbench() {
                         key={wf.id}
                         className={`group rounded-xl border p-3.5 transition-all duration-150 space-y-3 ${
                           isCurrent
-                            ? "border-blue-300 bg-blue-50/30 ring-1 ring-blue-200/70"
-                            : "border-slate-200 bg-white hover:border-slate-300 hover:shadow-xs"
+                            ? "border-blue-300 dark:border-white/40 bg-blue-50/30 dark:bg-white/5 ring-1 ring-blue-200/70 dark:ring-white/25"
+                            : "border-slate-200 dark:border-[#2A2A2A] bg-white dark:bg-[#0A0A0A] hover:border-slate-300 dark:hover:border-[#404040] hover:shadow-xs"
                         }`}
                       >
                         <div className="space-y-1">
@@ -1020,12 +1023,12 @@ export function GeoPermitsWorkbench() {
                               setShowDepartmentDirectory(false);
                               setActiveTab(postUploadView);
                             }}
-                            className="text-left text-sm font-semibold text-slate-900 hover:text-blue-600 transition-colors cursor-pointer flex items-start justify-between gap-2 w-full"
+                            className="text-left text-sm font-semibold text-slate-900 dark:text-[#FAFAFA] hover:text-blue-600 dark:hover:text-white transition-colors cursor-pointer flex items-start justify-between gap-2 w-full"
                           >
                             <span>{wf.definition.WorkflowDescription || wf.fileName}</span>
-                            <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 shrink-0 mt-0.5" />
+                            <ChevronRight className="w-4 h-4 text-slate-400 dark:text-[#737373] group-hover:text-blue-600 dark:group-hover:text-white shrink-0 mt-0.5" />
                           </button>
-                          <div className="text-[11px] font-mono text-slate-500 truncate">
+                          <div className="text-[11px] font-mono text-slate-500 dark:text-[#A3A3A3] truncate">
                             {wf.fileName} · {wf.definition.Activities.length} activities
                           </div>
                         </div>
@@ -1198,12 +1201,12 @@ export function GeoPermitsWorkbench() {
           ) : (
             /* My Applications Simulated History */
             <Card className="overflow-hidden">
-              <div className="px-4 py-3 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+              <div className="px-4 py-3 border-b border-slate-200/80 dark:border-[#2A2A2A] flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900">
+                  <h2 className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA]">
                     My Test Applications
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-[#A3A3A3] mt-0.5">
                     Saved &amp; submitted test runs from this browser session (client-side only).
                   </p>
                 </div>
@@ -1211,11 +1214,13 @@ export function GeoPermitsWorkbench() {
               </div>
               {sessions.length === 0 ? (
                 <div className="p-10 text-center space-y-2">
-                  <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                  <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#1C1C1C] text-slate-400 dark:text-[#737373] flex items-center justify-center mx-auto">
                     <FolderOpen className="w-5 h-5" />
                   </div>
-                  <div className="text-sm font-medium text-slate-800">No saved test runs yet</div>
-                  <p className="text-xs text-slate-500 max-w-md mx-auto">
+                  <div className="text-sm font-medium text-slate-800 dark:text-[#FAFAFA]">
+                    No saved test runs yet
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-[#A3A3A3] max-w-md mx-auto">
                     Use &quot;Save &amp; Exit&quot; or submit an application in the form simulator to
                     record a test run here.
                   </p>
@@ -1223,7 +1228,7 @@ export function GeoPermitsWorkbench() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left border-collapse">
-                    <thead className="bg-slate-50/80 text-slate-500 border-b border-slate-200/80 uppercase tracking-wider text-[10px] font-semibold">
+                    <thead className="bg-slate-50/80 dark:bg-[#0A0A0A]/70 text-slate-500 dark:text-[#A3A3A3] border-b border-slate-200/80 dark:border-[#2A2A2A] uppercase tracking-wider text-[10px] font-semibold">
                       <tr>
                         <th className="py-2.5 px-4">App #</th>
                         <th className="py-2.5 px-4">Workflow</th>
@@ -1233,20 +1238,27 @@ export function GeoPermitsWorkbench() {
                         <th className="py-2.5 px-4 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100 dark:divide-[#2A2A2A]">
                       {sessions.map((s) => (
-                        <tr key={s.id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="py-2.5 px-4 font-mono font-semibold text-slate-900">
+                        <tr
+                          key={s.id}
+                          className="hover:bg-slate-50/80 dark:hover:bg-[#1C1C1C]/60 transition-colors"
+                        >
+                          <td className="py-2.5 px-4 font-mono font-semibold text-slate-900 dark:text-[#FAFAFA]">
                             {s.applicationNumber}
                           </td>
-                          <td className="py-2.5 px-4 text-slate-800 font-medium">{s.workflowName}</td>
+                          <td className="py-2.5 px-4 text-slate-800 dark:text-[#FAFAFA] font-medium">
+                            {s.workflowName}
+                          </td>
                           <td className="py-2.5 px-4">
                             <Badge tone={s.status === "Submitted" ? "emerald" : "blue"}>
                               {s.status}
                             </Badge>
                           </td>
-                          <td className="py-2.5 px-4 text-slate-600">{s.currentActivity}</td>
-                          <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-800">
+                          <td className="py-2.5 px-4 text-slate-600 dark:text-[#A3A3A3]">
+                            {s.currentActivity}
+                          </td>
+                          <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-800 dark:text-[#FAFAFA]">
                             ${s.estimatedFee.toFixed(2)}
                           </td>
                           <td className="py-2.5 px-4 text-right">
@@ -1315,24 +1327,30 @@ function NavItem({
         collapsed ? "justify-center px-1.5 py-2" : "justify-between px-2.5 py-1.5"
       } rounded-md text-xs font-medium transition-all duration-150 cursor-pointer relative ${
         active
-          ? "bg-blue-50 text-blue-700 font-semibold ring-1 ring-blue-200/80"
-          : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+          ? "bg-blue-50 dark:bg-white/10 text-blue-700 dark:text-white font-semibold ring-1 ring-blue-200/80 dark:ring-white/25"
+          : "text-slate-600 dark:text-[#A3A3A3] hover:bg-slate-100/80 dark:hover:bg-[#1C1C1C] hover:text-slate-900 dark:hover:text-[#FAFAFA]"
       }`}
     >
       <span className="flex items-center gap-2 min-w-0">
-        <span className={`shrink-0 ${active ? "text-blue-600" : "text-slate-400"}`}>{icon}</span>
+        <span
+          className={`shrink-0 ${
+            active ? "text-blue-600 dark:text-white" : "text-slate-400 dark:text-[#737373]"
+          }`}
+        >
+          {icon}
+        </span>
         {!collapsed && <span className="truncate">{label}</span>}
       </span>
       {badge && !collapsed && (
         <span
           className={`px-1.5 py-0.2 rounded-full text-[10px] font-semibold tabular-nums ${
             badgeTone === "danger"
-              ? "bg-rose-100 text-rose-700"
+              ? "bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400"
               : badgeTone === "warning"
-              ? "bg-amber-100 text-amber-800"
+              ? "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300"
               : active
-              ? "bg-blue-100 text-blue-700"
-              : "bg-slate-100 text-slate-600"
+              ? "bg-blue-100 dark:bg-white/15 text-blue-700 dark:text-neutral-200"
+              : "bg-slate-100 dark:bg-[#1C1C1C] text-slate-600 dark:text-[#A3A3A3]"
           }`}
         >
           {badge}
@@ -1345,7 +1363,7 @@ function NavItem({
               ? "bg-rose-500"
               : badgeTone === "warning"
               ? "bg-amber-500"
-              : "bg-blue-500"
+              : "bg-blue-500 dark:bg-white"
           }`}
         />
       )}

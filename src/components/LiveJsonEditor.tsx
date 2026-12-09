@@ -40,11 +40,13 @@ import {
   QuickFixProposal,
   validateGeoPermitsJsonText,
 } from "@/lib/geopermits/jsonEditorEngine";
+import { defineGeoPermitsMonacoTheme } from "@/lib/geopermits/monacoTheme";
 import { FormValue, FormValues, WorkflowDefinition } from "@/lib/geopermits/types";
 import { LivePdfHtmlEditor } from "./LivePdfHtmlEditor";
 import { QuickFixModal } from "./QuickFixModal";
 import { SingleScreenForm } from "./SingleScreenForm";
-import { Badge, Button, Card, SegmentedControl } from "./ui/Primitives";
+import { useTheme } from "./ThemeProvider";
+import { Badge, Button, Card, INPUT_FIELD_CLASS, SegmentedControl } from "./ui/Primitives";
 import { ResizableSplitPane } from "./ui/ResizableSplitPane";
 import { WorkflowSimulator } from "./WorkflowSimulator";
 
@@ -85,6 +87,7 @@ export function LiveJsonEditor({
   onOpenPdfCenter,
   onSaveSession,
 }: LiveJsonEditorProps) {
+  const { resolvedTheme } = useTheme();
   const storageKey = `geopermits-qa-json-draft:${workflowId}`;
 
   const [jsonText, setJsonText] = useState<string>(() => {
@@ -99,12 +102,22 @@ export function LiveJsonEditor({
   const [activeTab, setActiveTab] = useState<EditorMainTab>("json");
   const [splitMode, setSplitMode] = useState<SplitMode>("split");
   const [formPreviewMode, setFormPreviewMode] = useState<FormPreviewMode>("full");
-  const [editorTheme, setEditorTheme] = useState<"vs" | "vs-dark">("vs");
+  const [editorThemeOverride, setEditorThemeOverride] = useState<"vs" | "vs-dark" | null>(null);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [wordWrap, setWordWrap] = useState<boolean>(false);
   const [showMinimap, setShowMinimap] = useState<boolean>(true);
   const [problemsOpen, setProblemsOpen] = useState<boolean>(false);
   const [cursorPos, setCursorPos] = useState<{ line: number; col: number }>({ line: 1, col: 1 });
+
+  // Reset per-editor override whenever global theme changes so Monaco stays in sync
+  useEffect(() => {
+    setEditorThemeOverride(null);
+  }, [resolvedTheme]);
+
+  const effectiveEditorBaseTheme: "vs" | "vs-dark" =
+    editorThemeOverride ?? (resolvedTheme === "dark" ? "vs-dark" : "vs");
+  const monacoThemeName =
+    effectiveEditorBaseTheme === "vs-dark" ? "geopermits-dark" : "vs";
 
   // Undo / Redo stack for programmatic edits & quick fixes
   const [undoStack, setUndoStack] = useState<string[]>([]);
@@ -179,7 +192,7 @@ export function LiveJsonEditor({
     return () => window.removeEventListener("mousedown", handleOutside);
   }, [quickFixMenuOpen]);
 
-  // Re-layout Monaco when layout dimensions change (fullscreen, splitMode, problems drawer)
+  // Re-layout Monaco when layout dimensions change
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       editorRef.current?.layout();
@@ -355,6 +368,9 @@ export function LiveJsonEditor({
     editorRef.current = editor;
     monacoRef.current = monaco;
 
+    defineGeoPermitsMonacoTheme(monaco);
+    monaco.editor.setTheme(monacoThemeName);
+
     monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
       validate: true,
       allowComments: false,
@@ -365,6 +381,14 @@ export function LiveJsonEditor({
       setCursorPos({ line: e.position.lineNumber, col: e.position.column });
     });
   };
+
+  // Ensure Monaco theme stays synchronized when monacoThemeName updates
+  useEffect(() => {
+    const monaco = monacoRef.current;
+    if (!monaco) return;
+    defineGeoPermitsMonacoTheme(monaco);
+    monaco.editor.setTheme(monacoThemeName);
+  }, [monacoThemeName]);
 
   const quickFixes = useMemo(() => generateQuickFixes(debouncedText), [debouncedText]);
 
@@ -418,13 +442,13 @@ export function LiveJsonEditor({
   const renderFormPreview = () => {
     if (!lastValidWorkflow) {
       return (
-        <div className="h-full flex items-center justify-center p-6 bg-[#f8fafc]">
+        <div className="h-full flex items-center justify-center p-6 bg-[#f8fafc] dark:bg-[#0A0A0A]">
           <Card className="p-8 text-center space-y-2 max-w-md">
             <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
-            <div className="text-sm font-semibold text-slate-900">
+            <div className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA]">
               Waiting for Valid GeoPermits Workflow JSON
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-[#A3A3A3]">
               Fix the JSON syntax error in the editor to render the live form preview.
             </p>
           </Card>
@@ -433,12 +457,12 @@ export function LiveJsonEditor({
     }
 
     return (
-      <div className="h-full min-h-0 flex flex-col bg-[#f8fafc] overflow-hidden">
+      <div className="h-full min-h-0 flex flex-col bg-[#f8fafc] dark:bg-[#0A0A0A] overflow-hidden">
         {/* Compact Form Preview Header Strip */}
-        <div className="h-8 shrink-0 bg-white border-b border-slate-200 px-3 flex items-center justify-between gap-2">
+        <div className="h-8 shrink-0 bg-white dark:bg-[#161616] border-b border-slate-200 dark:border-[#2A2A2A] px-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-            <span className="text-[11px] font-semibold text-slate-800 truncate">
+            <span className="text-[11px] font-semibold text-slate-800 dark:text-[#FAFAFA] truncate">
               Live Form Preview
             </span>
             {!validation.validSyntax && validation.syntaxError && (
@@ -506,17 +530,17 @@ export function LiveJsonEditor({
   };
 
   const renderMonacoEditorPane = () => (
-    <div className="h-full min-h-0 flex flex-col bg-white overflow-hidden">
+    <div className="h-full min-h-0 flex flex-col bg-white dark:bg-[#0A0A0A] overflow-hidden">
       {/* Slim VS Code Editor Tab & Controls Bar */}
-      <div className="h-8 shrink-0 px-3 border-b border-slate-200 bg-slate-50/90 flex items-center justify-between gap-2 text-xs">
+      <div className="h-8 shrink-0 px-3 border-b border-slate-200 dark:border-[#2A2A2A] bg-slate-50/90 dark:bg-[#161616] flex items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-mono text-[11px] font-semibold text-slate-800 truncate">
+          <span className="font-mono text-[11px] font-semibold text-slate-800 dark:text-[#FAFAFA] truncate">
             {fileName}
           </span>
           {hasUnsavedChanges && (
             <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" title="Unsaved changes" />
           )}
-          <span className="hidden sm:inline text-[10px] font-mono text-slate-400">
+          <span className="hidden sm:inline text-[10px] font-mono text-slate-400 dark:text-[#8A8A8A]">
             {fileStats.lineCount.toLocaleString()} lines · {fileStats.sizeKb} KB
           </span>
         </div>
@@ -528,8 +552,8 @@ export function LiveJsonEditor({
             title={wordWrap ? "Disable Word Wrap" : "Enable Word Wrap"}
             className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium cursor-pointer transition-colors ${
               wordWrap
-                ? "bg-blue-50 text-blue-700 border border-blue-200"
-                : "text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
+                ? "bg-blue-50 dark:bg-white/15 text-blue-700 dark:text-white border border-blue-200 dark:border-white/20"
+                : "text-slate-500 dark:text-[#A3A3A3] hover:bg-slate-200/70 dark:hover:bg-[#1C1C1C] hover:text-slate-800 dark:hover:text-[#FAFAFA]"
             }`}
           >
             <WrapText className="w-3 h-3" />
@@ -542,8 +566,8 @@ export function LiveJsonEditor({
             title={showMinimap ? "Hide Minimap" : "Show Minimap"}
             className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium cursor-pointer transition-colors ${
               showMinimap
-                ? "bg-blue-50 text-blue-700 border border-blue-200"
-                : "text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
+                ? "bg-blue-50 dark:bg-white/15 text-blue-700 dark:text-white border border-blue-200 dark:border-white/20"
+                : "text-slate-500 dark:text-[#A3A3A3] hover:bg-slate-200/70 dark:hover:bg-[#1C1C1C] hover:text-slate-800 dark:hover:text-[#FAFAFA]"
             }`}
           >
             <MapIcon className="w-3 h-3" />
@@ -559,16 +583,16 @@ export function LiveJsonEditor({
           onClick={() =>
             jumpToLine(validation.syntaxError!.line, validation.syntaxError!.column)
           }
-          className="w-full shrink-0 text-left px-3 py-1.5 bg-rose-50 border-b border-rose-200 text-xs text-rose-800 flex items-center justify-between gap-2 hover:bg-rose-100/70 cursor-pointer transition-colors"
+          className="w-full shrink-0 text-left px-3 py-1.5 bg-rose-50 dark:bg-rose-950/60 border-b border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-300 flex items-center justify-between gap-2 hover:bg-rose-100/70 dark:hover:bg-rose-900/50 cursor-pointer transition-colors"
         >
           <span className="flex items-center gap-1.5 truncate">
-            <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+            <AlertCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
             <strong className="font-mono text-[11px]">
               Ln {validation.syntaxError.line}:{validation.syntaxError.column}
             </strong>
             <span className="truncate text-[11px]">{validation.syntaxError.message}</span>
           </span>
-          <span className="text-[11px] font-semibold text-rose-700 shrink-0">
+          <span className="text-[11px] font-semibold text-rose-700 dark:text-rose-400 shrink-0">
             Jump →
           </span>
         </button>
@@ -579,8 +603,9 @@ export function LiveJsonEditor({
         <Editor
           height="100%"
           language="json"
-          theme={editorTheme}
+          theme={monacoThemeName}
           value={jsonText}
+          beforeMount={defineGeoPermitsMonacoTheme}
           onMount={handleEditorMount}
           onChange={handleEditorChange}
           options={{
@@ -607,8 +632,8 @@ export function LiveJsonEditor({
 
       {/* Collapsible Problems Drawer */}
       {problemsOpen && validation.issues.length > 0 && (
-        <div className="shrink-0 border-t border-slate-200 bg-slate-50 flex flex-col max-h-40">
-          <div className="px-3 py-1.5 border-b border-slate-200/80 flex items-center justify-between text-[11px] font-semibold text-slate-600">
+        <div className="shrink-0 border-t border-slate-200 dark:border-[#2A2A2A] bg-slate-50 dark:bg-[#161616] flex flex-col max-h-40">
+          <div className="px-3 py-1.5 border-b border-slate-200/80 dark:border-[#2A2A2A] flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-[#A3A3A3]">
             <span>
               Problems ({validation.summary.errors} errors, {validation.summary.warnings} warnings)
             </span>
@@ -616,14 +641,14 @@ export function LiveJsonEditor({
               <button
                 type="button"
                 onClick={() => setActiveTab("validation")}
-                className="text-blue-600 hover:underline cursor-pointer font-medium"
+                className="text-blue-600 dark:text-white hover:underline cursor-pointer font-medium"
               >
                 Open Full Validation Tab →
               </button>
               <button
                 type="button"
                 onClick={() => setProblemsOpen(false)}
-                className="p-0.5 rounded text-slate-400 hover:text-slate-700 cursor-pointer"
+                className="p-0.5 rounded text-slate-400 dark:text-[#8A8A8A] hover:text-slate-700 dark:hover:text-[#FAFAFA] cursor-pointer"
                 title="Collapse Problems"
               >
                 <X className="w-3.5 h-3.5" />
@@ -636,22 +661,24 @@ export function LiveJsonEditor({
                 key={issue.id}
                 type="button"
                 onClick={() => jumpToLine(issue.line, issue.column)}
-                className="w-full text-left px-2 py-1 rounded hover:bg-white text-[11px] flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                className="w-full text-left px-2 py-1 rounded hover:bg-white dark:hover:bg-[#1C1C1C] text-[11px] flex items-center justify-between gap-2 cursor-pointer transition-colors"
               >
                 <span className="flex items-center gap-1.5 min-w-0">
                   {issue.severity === "error" ? (
-                    <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                    <AlertCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
                   ) : issue.severity === "warning" ? (
-                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                   ) : (
-                    <Info className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <Info className="w-3.5 h-3.5 text-blue-600 dark:text-white shrink-0" />
                   )}
-                  <span className="font-medium text-slate-800 truncate">{issue.title}</span>
-                  <span className="text-slate-500 truncate hidden sm:inline">
+                  <span className="font-medium text-slate-800 dark:text-[#FAFAFA] truncate">
+                    {issue.title}
+                  </span>
+                  <span className="text-slate-500 dark:text-[#A3A3A3] truncate hidden sm:inline">
                     — {issue.message}
                   </span>
                 </span>
-                <span className="font-mono text-[10px] text-blue-600 shrink-0">
+                <span className="font-mono text-[10px] text-blue-600 dark:text-white shrink-0">
                   Ln {issue.line}:{issue.column}
                 </span>
               </button>
@@ -661,7 +688,7 @@ export function LiveJsonEditor({
       )}
 
       {/* VS Code-Style Bottom Status Bar */}
-      <div className="h-6 shrink-0 px-3 border-t border-slate-200 bg-slate-50/90 flex items-center justify-between text-[11px] text-slate-500 font-mono select-none">
+      <div className="h-6 shrink-0 px-3 border-t border-slate-200 dark:border-[#2A2A2A] bg-slate-50/90 dark:bg-[#161616] flex items-center justify-between text-[11px] text-slate-500 dark:text-[#8A8A8A] font-mono select-none">
         <button
           type="button"
           onClick={() => {
@@ -671,7 +698,7 @@ export function LiveJsonEditor({
           }}
           className={`inline-flex items-center gap-2 transition-colors ${
             validation.issues.length > 0
-              ? "hover:text-slate-900 cursor-pointer"
+              ? "hover:text-slate-900 dark:hover:text-[#FAFAFA] cursor-pointer"
               : "cursor-default"
           }`}
           title={validation.issues.length > 0 ? "Toggle Problems panel" : "No problems"}
@@ -679,7 +706,9 @@ export function LiveJsonEditor({
           <span className="inline-flex items-center gap-1">
             <AlertCircle
               className={`w-3 h-3 ${
-                validation.summary.errors > 0 ? "text-rose-600" : "text-slate-400"
+                validation.summary.errors > 0
+                  ? "text-rose-600 dark:text-rose-400"
+                  : "text-slate-400 dark:text-[#737373]"
               }`}
             />
             {validation.summary.errors}
@@ -687,13 +716,15 @@ export function LiveJsonEditor({
           <span className="inline-flex items-center gap-1">
             <AlertTriangle
               className={`w-3 h-3 ${
-                validation.summary.warnings > 0 ? "text-amber-600" : "text-slate-400"
+                validation.summary.warnings > 0
+                  ? "text-amber-600 dark:text-amber-400"
+                  : "text-slate-400 dark:text-[#737373]"
               }`}
             />
             {validation.summary.warnings}
           </span>
           {validation.issues.length > 0 && (
-            <span className="text-slate-400 inline-flex items-center">
+            <span className="text-slate-400 dark:text-[#737373] inline-flex items-center">
               {problemsOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
             </span>
           )}
@@ -714,20 +745,20 @@ export function LiveJsonEditor({
     <div
       className={
         isFullscreen
-          ? "fixed inset-0 z-50 h-screen w-screen flex flex-col bg-white overflow-hidden"
-          : "h-full w-full min-h-0 flex flex-col bg-white overflow-hidden"
+          ? "fixed inset-0 z-50 h-screen w-screen flex flex-col bg-white dark:bg-[#0A0A0A] overflow-hidden"
+          : "h-full w-full min-h-0 flex flex-col bg-white dark:bg-[#0A0A0A] overflow-hidden"
       }
     >
       {/* Compact VS Code / Linear IDE Top Toolbar */}
-      <div className="shrink-0 bg-white border-b border-slate-200/90">
+      <div className="shrink-0 bg-white dark:bg-[#161616] border-b border-slate-200/90 dark:border-[#2A2A2A] transition-colors duration-200">
         {/* Primary Action Strip */}
         <div className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
           {/* File Identity & Live Status */}
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-            <div className="w-6 h-6 rounded-md bg-blue-50 border border-blue-200/80 text-blue-600 flex items-center justify-center shrink-0">
+            <div className="w-6 h-6 rounded-md bg-blue-50 dark:bg-white/10 border border-blue-200/80 dark:border-white/20 text-blue-600 dark:text-white flex items-center justify-center shrink-0">
               <Braces className="w-3.5 h-3.5" />
             </div>
-            <span className="text-xs font-semibold text-slate-900 font-mono truncate max-w-[180px] sm:max-w-[240px]">
+            <span className="text-xs font-semibold text-slate-900 dark:text-[#FAFAFA] font-mono truncate max-w-[180px] sm:max-w-[240px]">
               {fileName}
             </span>
             {hasUnsavedChanges ? (
@@ -793,28 +824,28 @@ export function LiveJsonEditor({
                 <Wand2 className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Quick Fix</span>
                 {quickFixes.length > 0 && (
-                  <span className="px-1.5 py-0 rounded-full bg-blue-600 text-white text-[10px] font-bold">
+                  <span className="px-1.5 py-0 rounded-full bg-blue-600 dark:bg-white text-white dark:text-black text-[10px] font-bold">
                     {quickFixes.length}
                   </span>
                 )}
               </Button>
 
               {quickFixMenuOpen && (
-                <div className="absolute right-0 mt-1.5 w-80 bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 space-y-1 animate-field-in">
-                  <div className="px-2.5 py-1.5 border-b border-slate-100 flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <div className="absolute right-0 mt-1.5 w-80 bg-white dark:bg-[#161616] border border-slate-200 dark:border-[#2A2A2A] rounded-xl shadow-xl z-40 p-2 space-y-1 animate-field-in">
+                  <div className="px-2.5 py-1.5 border-b border-slate-100 dark:border-[#2A2A2A] flex items-center justify-between">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-[#A3A3A3]">
                       Safe Quick Fix Proposals
                     </span>
                     <button
                       type="button"
                       onClick={() => setQuickFixMenuOpen(false)}
-                      className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                      className="text-slate-400 dark:text-[#8A8A8A] hover:text-slate-700 dark:hover:text-[#FAFAFA] cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
                   {quickFixes.length === 0 ? (
-                    <div className="p-4 text-center text-xs text-slate-500">
+                    <div className="p-4 text-center text-xs text-slate-500 dark:text-[#A3A3A3]">
                       No automatic fixes needed right now.
                     </div>
                   ) : (
@@ -826,13 +857,17 @@ export function LiveJsonEditor({
                           setQuickFixMenuOpen(false);
                           setActiveFixProposal(fix);
                         }}
-                        className="w-full text-left p-2.5 rounded-lg hover:bg-blue-50/70 transition-colors cursor-pointer space-y-0.5"
+                        className="w-full text-left p-2.5 rounded-lg hover:bg-blue-50/70 dark:hover:bg-[#1C1C1C] transition-colors cursor-pointer space-y-0.5"
                       >
-                        <div className="text-xs font-semibold text-slate-900 flex items-center justify-between gap-2">
+                        <div className="text-xs font-semibold text-slate-900 dark:text-[#FAFAFA] flex items-center justify-between gap-2">
                           <span>{fix.title}</span>
-                          <span className="text-[10px] font-medium text-blue-600">Preview Diff</span>
+                          <span className="text-[10px] font-medium text-blue-600 dark:text-white">
+                            Preview Diff
+                          </span>
                         </div>
-                        <p className="text-[11px] text-slate-500 leading-snug">{fix.description}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] leading-snug">
+                          {fix.description}
+                        </p>
                       </button>
                     ))
                   )}
@@ -840,7 +875,7 @@ export function LiveJsonEditor({
               )}
             </div>
 
-            <span className="hidden sm:inline-block h-4 w-px bg-slate-200 mx-0.5" />
+            <span className="hidden sm:inline-block h-4 w-px bg-slate-200 dark:bg-[#2A2A2A] mx-0.5" />
 
             {differsFromOriginal && (
               <Button
@@ -890,8 +925,8 @@ export function LiveJsonEditor({
           </div>
         </div>
 
-        {/* Sub-Bar: Mode Tabs + Split Switcher + Theme + Fullscreen */}
-        <div className="px-3 py-1.5 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2">
+        {/* Sub-Bar: Mode Tabs + Split Switcher + Editor Theme Override + Fullscreen */}
+        <div className="px-3 py-1.5 border-t border-slate-100 dark:border-[#2A2A2A] bg-slate-50/60 dark:bg-[#0A0A0A]/60 flex flex-wrap items-center justify-between gap-2">
           <SegmentedControl
             size="xs"
             value={activeTab}
@@ -969,19 +1004,21 @@ export function LiveJsonEditor({
 
             <button
               type="button"
-              onClick={() => setEditorTheme((t) => (t === "vs" ? "vs-dark" : "vs"))}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-medium text-slate-600 hover:text-slate-900 cursor-pointer h-7 transition-colors"
-              title="Toggle VS Code Light/Dark theme"
+              onClick={() =>
+                setEditorThemeOverride(effectiveEditorBaseTheme === "vs" ? "vs-dark" : "vs")
+              }
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 dark:border-[#2A2A2A] bg-white dark:bg-[#161616] hover:bg-slate-50 dark:hover:bg-[#1C1C1C] text-[11px] font-medium text-slate-600 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-[#FAFAFA] cursor-pointer h-7 transition-colors"
+              title="Toggle Monaco Editor Light/Dark theme"
             >
-              {editorTheme === "vs" ? (
+              {effectiveEditorBaseTheme === "vs" ? (
                 <>
                   <Moon className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Dark</span>
+                  <span className="hidden sm:inline">Dark Editor</span>
                 </>
               ) : (
                 <>
                   <Sun className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Light</span>
+                  <span className="hidden sm:inline">Light Editor</span>
                 </>
               )}
             </button>
@@ -991,8 +1028,8 @@ export function LiveJsonEditor({
               onClick={() => setIsFullscreen((f) => !f)}
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer h-7 transition-colors ${
                 isFullscreen
-                  ? "bg-blue-600 border-blue-600 text-white hover:bg-blue-700"
-                  : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-blue-600 dark:bg-white border-blue-600 dark:border-white text-white dark:text-black hover:bg-blue-700 dark:hover:bg-neutral-200"
+                  : "bg-white dark:bg-[#161616] border-slate-200 dark:border-[#2A2A2A] text-slate-600 dark:text-[#A3A3A3] hover:bg-slate-50 dark:hover:bg-[#1C1C1C] hover:text-slate-900 dark:hover:text-[#FAFAFA]"
               }`}
               title={isFullscreen ? "Exit Full-Screen Workspace" : "Full-Screen Workspace"}
             >
@@ -1042,44 +1079,43 @@ export function LiveJsonEditor({
           <div className="flex-1 min-h-0 flex flex-col">{renderFormPreview()}</div>
         )}
 
-        {activeTab === "pdf" && (
-          lastValidWorkflow ? (
+        {activeTab === "pdf" &&
+          (lastValidWorkflow ? (
             <div className="flex-1 min-h-0 flex flex-col">
               <LivePdfHtmlEditor
                 workflow={lastValidWorkflow}
                 values={liveValues}
-                editorTheme={editorTheme}
+                editorTheme={monacoThemeName}
                 onSyncTemplateToJson={handleSyncTemplateHtmlToJson}
               />
             </div>
           ) : (
-            <div className="flex-1 flex items-center justify-center p-6 bg-[#f8fafc]">
+            <div className="flex-1 flex items-center justify-center p-6 bg-[#f8fafc] dark:bg-[#0A0A0A]">
               <Card className="p-8 text-center space-y-2 max-w-md">
                 <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
-                <div className="text-sm font-semibold text-slate-900">
+                <div className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA]">
                   Waiting for Valid GeoPermits Workflow JSON
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-[#A3A3A3]">
                   Fix the JSON syntax error in the editor to preview PDF templates.
                 </p>
               </Card>
             </div>
-          )
-        )}
+          ))}
 
         {activeTab === "validation" && (
-          <div className="flex-1 min-h-0 overflow-y-auto p-3 md:p-4 bg-[#f8fafc] space-y-3">
+          <div className="flex-1 min-h-0 overflow-y-auto p-3 md:p-4 bg-[#f8fafc] dark:bg-[#0A0A0A] space-y-3">
             {/* Validation Summary & Filter Bar */}
             <Card className="p-3.5 flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-slate-400 dark:text-[#737373] absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={valQuery}
                     onChange={(e) => setValQuery(e.target.value)}
                     placeholder="Filter errors, fields, line numbers..."
-                    className="pl-8 pr-3 py-1 border border-slate-200 rounded-lg text-xs w-60 h-7 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
+                    className={`pl-8 pr-3 py-1 rounded-lg text-xs w-60 h-7 ${INPUT_FIELD_CLASS}`}
                   />
                 </div>
 
@@ -1107,12 +1143,14 @@ export function LiveJsonEditor({
               )}
             </Card>
 
-            <Card className="divide-y divide-slate-100 overflow-hidden">
+            <Card className="divide-y divide-slate-100 dark:divide-[#2A2A2A] overflow-hidden">
               {filteredIssues.length === 0 ? (
                 <div className="p-10 text-center space-y-2">
                   <CheckCircle2 className="w-9 h-9 text-emerald-500 mx-auto" />
-                  <div className="text-sm font-semibold text-slate-900">No Issues Found</div>
-                  <p className="text-xs text-slate-500">
+                  <div className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA]">
+                    No Issues Found
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-[#A3A3A3]">
                     {validation.issues.length === 0
                       ? "Your GeoPermits JSON passed all syntax and configuration checks."
                       : "Adjust your search or severity filters to inspect other items."}
@@ -1124,19 +1162,21 @@ export function LiveJsonEditor({
                     key={issue.id}
                     type="button"
                     onClick={() => jumpToLine(issue.line, issue.column)}
-                    className="w-full text-left p-3.5 hover:bg-blue-50/40 transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 cursor-pointer"
+                    className="w-full text-left p-3.5 hover:bg-blue-50/40 dark:hover:bg-[#1C1C1C]/70 transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 cursor-pointer"
                   >
                     <div className="flex items-start gap-2.5 min-w-0">
                       {issue.severity === "error" ? (
-                        <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                        <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                       ) : issue.severity === "warning" ? (
-                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                        <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                       ) : (
-                        <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                        <Info className="w-4 h-4 text-blue-600 dark:text-white shrink-0 mt-0.5" />
                       )}
                       <div className="space-y-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-xs font-semibold text-slate-900">{issue.title}</span>
+                          <span className="text-xs font-semibold text-slate-900 dark:text-[#FAFAFA]">
+                            {issue.title}
+                          </span>
                           <Badge
                             tone={
                               issue.severity === "error"
@@ -1150,16 +1190,16 @@ export function LiveJsonEditor({
                           </Badge>
                           {issue.activityName && <Badge tone="blue">{issue.activityName}</Badge>}
                           {issue.fieldName && (
-                            <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-[10px]">
+                            <span className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-white/10 text-indigo-700 dark:text-neutral-200 font-mono text-[10px]">
                               {issue.fieldName}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-600">{issue.message}</p>
+                        <p className="text-xs text-slate-600 dark:text-[#A3A3A3]">{issue.message}</p>
                       </div>
                     </div>
 
-                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-100 text-blue-700 font-mono text-[11px] font-medium">
+                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-[#1C1C1C] hover:bg-blue-100 dark:hover:bg-white/15 text-blue-700 dark:text-white font-mono text-[11px] font-medium">
                       Ln {issue.line}:{issue.column} →
                     </span>
                   </button>
@@ -1179,28 +1219,32 @@ export function LiveJsonEditor({
 
       {/* Save As Custom Filename Modal */}
       {saveAsOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-5 space-y-4 animate-field-in">
+        <div className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/65 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#161616] rounded-2xl shadow-2xl border border-slate-200 dark:border-[#2A2A2A] max-w-md w-full p-5 space-y-4 animate-field-in">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-900">Export / Save JSON As</h3>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-[#FAFAFA]">
+                Export / Save JSON As
+              </h3>
               <button
                 type="button"
                 onClick={() => setSaveAsOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="p-1 rounded-lg text-slate-400 dark:text-[#8A8A8A] hover:text-slate-700 dark:hover:text-[#FAFAFA] hover:bg-slate-100 dark:hover:bg-[#1C1C1C] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-slate-700">Filename</label>
+              <label className="block text-xs font-medium text-slate-700 dark:text-[#FAFAFA]">
+                Filename
+              </label>
               <input
                 type="text"
                 value={customFileName}
                 onChange={(e) => setCustomFileName(e.target.value)}
                 placeholder="workflow_fixed.json"
-                className="w-full border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 rounded-lg px-3 py-2 text-xs font-mono text-slate-900 outline-none"
+                className={`w-full rounded-lg px-3 py-2 text-xs font-mono ${INPUT_FIELD_CLASS}`}
               />
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3]">
                 Downloads your current working JSON with this filename without overwriting the
                 original file.
               </p>

@@ -14,7 +14,15 @@ export function GeoPermitsLogo({ className = "w-8 h-8" }: { className?: string }
           <stop offset="100%" stopColor="#2563eb" />
         </linearGradient>
       </defs>
-      <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#gpGrad)" />
+      <rect
+        x="2"
+        y="2"
+        width="60"
+        height="60"
+        rx="16"
+        fill="url(#gpGrad)"
+        className="dark:fill-white"
+      />
       <rect
         x="17"
         y="17"
@@ -22,17 +30,19 @@ export function GeoPermitsLogo({ className = "w-8 h-8" }: { className?: string }
         height="26"
         rx="4"
         fill="none"
-        stroke="#ffffff"
+        stroke="currentColor"
         strokeOpacity="0.9"
         strokeWidth="3.2"
+        className="text-white dark:text-black"
       />
       <path
         d="M23 31 L29.5 37.5 L47 16"
         fill="none"
-        stroke="#ffffff"
+        stroke="currentColor"
         strokeWidth="4.2"
         strokeLinecap="round"
         strokeLinejoin="round"
+        className="text-white dark:text-black"
       />
     </svg>
   );

@@ -1,10 +1,14 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
     --surface-canvas: #f8fafc;
+    --surface-sidebar: #ffffff;
     --surface-card: #ffffff;
+    --surface-elevated: #ffffff;
     --surface-subtle: #f1f5f9;
+    --surface-input: #ffffff;
     --border-subtle: #e2e8f0;
     --border-strong: #cbd5e1;
     --accent-primary: #2563eb;
@@ -12,6 +16,26 @@
     --text-primary: #0f172a;
     --text-secondary: #475569;
     --text-muted: #64748b;
+    --pdf-desk-bg: #f1f5f9;
+    --pdf-desk-dot: #cbd5e1;
+  }
+
+  .dark {
+    --surface-canvas: #0a0a0a;
+    --surface-sidebar: #111111;
+    --surface-card: #161616;
+    --surface-elevated: #1c1c1c;
+    --surface-subtle: #1c1c1c;
+    --surface-input: #1c1c1c;
+    --border-subtle: #2a2a2a;
+    --border-strong: #404040;
+    --accent-primary: #ffffff;
+    --accent-primary-hover: #e5e5e5;
+    --text-primary: #fafafa;
+    --text-secondary: #a3a3a3;
+    --text-muted: #737373;
+    --pdf-desk-bg: #0a0a0a;
+    --pdf-desk-dot: #262626;
   }
 
   html {
@@ -46,8 +70,8 @@
 
 /* Subtle paper desk dot pattern for PDF Center */
 .bg-paper-desk {
-  background-color: #f1f5f9;
-  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-color: var(--pdf-desk-bg);
+  background-image: radial-gradient(var(--pdf-desk-dot) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
@@ -68,4 +92,12 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #333333;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #525252;
 }
