@@ -2,12 +2,15 @@
 
 import React, { useMemo, useState } from "react";
 import {
+  AlertCircle,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Eye,
   GitBranch,
   RotateCcw,
+  Save,
   Sparkles,
   X,
 } from "lucide-react";
@@ -33,6 +36,7 @@ import {
   SignoffActivityView,
 } from "./ActivityRenderers";
 import { FormFieldRenderer } from "./FormFieldRenderer";
+import { Badge, Button, Card, SegmentedControl } from "./ui/Primitives";
 
 interface WorkflowSimulatorProps {
   workflow: WorkflowDefinition;
@@ -76,7 +80,6 @@ export function WorkflowSimulator({
   const currentActivity: WorkflowActivity | undefined =
     activities.find((a) => a.ActivityName === currentActivityName) || activities[0];
 
-  // Build stepper list
   const stepperActivities = useMemo(() => {
     if (qaScope === "full") {
       return activities;
@@ -97,17 +100,17 @@ export function WorkflowSimulator({
 
   if (!currentActivity) {
     return (
-      <div className="bg-white rounded-lg border border-slate-200 p-8 text-center text-slate-500">
+      <Card className="p-8 text-center text-xs text-slate-500">
         No activities found in this workflow JSON.
-      </div>
+      </Card>
     );
   }
 
   const actType = (currentActivity.Type || "form").toLowerCase();
   const visibleFields = (currentActivity.Fields || []).filter((f) => isFieldVisible(f, values));
+  const errorCount = Object.keys(errors).length;
 
   const handleNext = () => {
-    // Validate required & constrained fields on form activities
     if (actType === "form" || !currentActivity.Type) {
       const validationErrors = validateActivityFields(currentActivity, values);
       if (Object.keys(validationErrors).length > 0) {
@@ -118,7 +121,6 @@ export function WorkflowSimulator({
     setErrors({});
     onRecordVisited(currentActivity.ActivityName);
 
-    // Ensure generated app number gets set if passing generate-application-number
     if (actType === "generate-application-number" && !values["GENERATED_APPLICATION_NUMBER"]) {
       const prefix = workflow.NumberPrefix || "APP";
       const start = workflow.StartingNumber || 1000;
@@ -205,66 +207,51 @@ export function WorkflowSimulator({
   };
 
   return (
-    <div className="bg-white rounded-lg border border-slate-200 shadow-sm flex flex-col min-h-[calc(100vh-110px)] overflow-hidden">
-      {/* Top Application Card Bar (matches screenshot 2, 5, 6) */}
-      <div className="px-5 py-3 border-b border-slate-200 bg-[#f8fafc] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm text-slate-700 font-semibold">
-          <span>{workflow.WorkflowDescription || "Permit Application"}</span>
-          <span className="text-slate-400">|</span>
-          <span className="text-slate-600">Application # {applicationNumber}</span>
+    <Card className="flex flex-col min-h-[calc(100vh-104px)] overflow-hidden">
+      {/* Compact Simulator Header Toolbar */}
+      <div className="px-4 md:px-5 py-3 border-b border-slate-200/80 bg-slate-50/60 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <h2 className="text-sm font-semibold text-slate-900 truncate">
+            {workflow.WorkflowDescription || "Permit Application"}
+          </h2>
+          <Badge tone="blue" className="font-mono">
+            #{applicationNumber}
+          </Badge>
           {values["GENERATED_APPLICATION_NUMBER"] && (
-            <>
-              <span className="text-slate-400">|</span>
-              <span className="text-emerald-700">
-                Permit # {valueToString(values["GENERATED_APPLICATION_NUMBER"])}
-              </span>
-            </>
+            <Badge tone="emerald" className="font-mono">
+              Permit #{valueToString(values["GENERATED_APPLICATION_NUMBER"])}
+            </Badge>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* QA Mode Controls */}
-          <div className="inline-flex rounded border border-slate-300 bg-white overflow-hidden text-[11px]">
-            <button
-              type="button"
-              onClick={() => setQaScope("applicant")}
-              className={`px-2.5 py-1 cursor-pointer ${
-                qaScope === "applicant" ? "bg-[#1976d2] text-white font-medium" : "text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              Applicant Steps
-            </button>
-            <button
-              type="button"
-              onClick={() => setQaScope("full")}
-              className={`px-2.5 py-1 cursor-pointer ${
-                qaScope === "full" ? "bg-[#1976d2] text-white font-medium" : "text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              Full E2E QA ({activities.length})
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            size="xs"
+            value={qaScope}
+            onChange={setQaScope}
+            options={[
+              { value: "applicant", label: "Applicant" },
+              { value: "full", label: `Full E2E (${activities.length})` },
+            ]}
+          />
 
-          <button
-            type="button"
-            onClick={handleAutoFillAllWorkflow}
-            title="Auto-fill all fields across the workflow with test values"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-medium cursor-pointer"
-          >
+          <Button variant="subtle-blue" size="xs" onClick={handleAutoFillAllWorkflow}>
             <Sparkles className="w-3.5 h-3.5" /> Auto-Fill All
-          </button>
+          </Button>
 
-          {/* Estimated Total Pill matching screenshot */}
-          <div className="inline-flex items-center gap-3 bg-white border border-slate-200 rounded px-3 py-1 shadow-xs text-xs">
-            <span className="text-slate-600">
-              Estimated Total: <strong className="text-slate-900">${estimatedFee.toFixed(2)}</strong>
+          <div className="inline-flex items-center gap-2.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs shadow-2xs">
+            <span className="text-slate-500">
+              Est. Total:{" "}
+              <strong className="text-slate-900 font-semibold tabular-nums">
+                ${estimatedFee.toFixed(2)}
+              </strong>
             </span>
             <button
               type="button"
               onClick={() => setShowFeeDetails((v) => !v)}
-              className="text-[#1976d2] hover:underline font-medium cursor-pointer"
+              className="text-blue-600 hover:text-blue-700 font-medium cursor-pointer text-[11px]"
             >
-              View Details
+              {showFeeDetails ? "Hide" : "Details"}
             </button>
           </div>
 
@@ -272,81 +259,97 @@ export function WorkflowSimulator({
             type="button"
             onClick={onDiscard}
             title="Discard and reset"
-            className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Fee Breakdown Banner if toggled */}
+      {/* Collapsible Fee Summary Banner */}
       {showFeeDetails && (
-        <div className="bg-slate-50 border-b border-slate-200 px-6 py-3 text-xs flex flex-wrap items-center justify-between gap-2">
-          <div className="space-x-4">
-            <span className="font-semibold text-slate-700">Fee Summary:</span>
-            <span>Subtotal: ${Number(values["FeeSubtotal"] || 0).toFixed(2)}</span>
-            <span>Estimated Total: ${estimatedFee.toFixed(2)}</span>
+        <div className="bg-blue-50/50 border-b border-blue-100 px-5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 animate-field-in">
+          <div className="flex flex-wrap items-center gap-4 text-slate-700">
+            <span className="font-semibold text-slate-900">Fee Summary</span>
+            <span>
+              Subtotal:{" "}
+              <strong className="tabular-nums">${Number(values["FeeSubtotal"] || 0).toFixed(2)}</strong>
+            </span>
+            <span>
+              Estimated Total:{" "}
+              <strong className="tabular-nums">${estimatedFee.toFixed(2)}</strong>
+            </span>
             {values["RECEIPT_NUMBER"] && (
-              <span className="text-emerald-700">
-                Paid: ${valueToString(values["TOTAL_FEES_PAID"])} (Receipt {valueToString(values["RECEIPT_NUMBER"])})
+              <span className="text-emerald-700 font-medium">
+                Paid: ${valueToString(values["TOTAL_FEES_PAID"])} (Receipt{" "}
+                {valueToString(values["RECEIPT_NUMBER"])})
               </span>
             )}
           </div>
           <button
             type="button"
             onClick={() => setShowFeeDetails(false)}
-            className="text-slate-500 hover:text-slate-800 cursor-pointer"
+            className="text-slate-500 hover:text-slate-800 cursor-pointer text-[11px] font-medium"
           >
             Close
           </button>
         </div>
       )}
 
-      {/* Main Two-Column Body: Vertical Stepper + Active Form */}
-      <div className="flex-1 flex flex-col md:flex-row">
-        {/* Left Vertical Stepper (matching screenshots 2-6) */}
-        <aside className="w-full md:w-64 lg:w-72 border-b md:border-b-0 md:border-r border-slate-200 bg-white p-4 flex flex-col gap-4 max-h-[340px] md:max-h-[calc(100vh-230px)] overflow-y-auto">
-          <button
-            type="button"
-            onClick={() => setShowSummaryModal(true)}
-            className="w-fit px-4 py-2 rounded bg-[#1976d2] hover:bg-[#1565c0] text-white text-xs font-semibold shadow-xs cursor-pointer"
-          >
-            View Summary
-          </button>
+      {/* Two-Column Body: Activity Stepper Left + Form Preview Right */}
+      <div className="flex-1 flex flex-col md:flex-row min-h-0">
+        {/* Left Activity Navigation Stepper */}
+        <aside className="w-full md:w-64 lg:w-72 border-b md:border-b-0 md:border-r border-slate-200/80 bg-slate-50/40 p-3.5 flex flex-col gap-3 max-h-[300px] md:max-h-[calc(100vh-215px)] overflow-y-auto">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              Workflow Steps ({stepperActivities.length})
+            </span>
+            <Button variant="outline" size="xs" onClick={() => setShowSummaryModal(true)}>
+              Summary
+            </Button>
+          </div>
 
-          <div className="relative pl-1 space-y-0">
+          <div className="relative space-y-0">
             {stepperActivities.map((act, idx) => {
               const isActive = act.ActivityName === currentActivity.ActivityName;
-              const isVisited = visitedActivities.includes(act.ActivityName) && !isActive;
+              const isCompleted = visitedActivities.includes(act.ActivityName) && !isActive;
+              const hasStepError = isActive && errorCount > 0;
               const isLast = idx === stepperActivities.length - 1;
 
               return (
-                <div key={act.ActivityName} className="relative flex items-start gap-3 pb-4">
-                  {/* Connecting Vertical Line */}
+                <div key={`${act.ActivityName}-${idx}`} className="relative flex items-start gap-2.5 pb-3.5">
                   {!isLast && (
                     <span
-                      className={`absolute left-[11px] top-6 bottom-0 w-[1.5px] ${
-                        isVisited ? "bg-[#2e7d32]" : "bg-[#bbdefb]"
+                      className={`absolute left-[11px] top-6 bottom-0 w-[1.5px] transition-colors ${
+                        isCompleted ? "bg-emerald-500" : "bg-slate-200"
                       }`}
                     />
                   )}
-                  {/* Circle Indicator */}
+
                   <button
                     type="button"
                     onClick={() => {
                       setErrors({});
                       onSetCurrentActivity(act.ActivityName);
                     }}
-                    className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[11px] cursor-pointer transition-colors ${
-                      isActive
-                        ? "bg-[#1976d2] text-white shadow-xs"
-                        : isVisited
-                        ? "bg-[#2e7d32] text-white"
-                        : "bg-[#e3f2fd] text-[#64b5f6] hover:bg-[#bbdefb]"
+                    className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[10px] font-semibold cursor-pointer transition-all ${
+                      hasStepError
+                        ? "bg-rose-600 text-white ring-4 ring-rose-100"
+                        : isActive
+                        ? "bg-blue-600 text-white ring-4 ring-blue-100"
+                        : isCompleted
+                        ? "bg-emerald-600 text-white"
+                        : "bg-white border border-slate-300 text-slate-500 hover:border-blue-400 hover:text-blue-600"
                     }`}
                     title={`Jump to ${act.ActivityName}`}
                   >
-                    {isVisited ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : null}
+                    {hasStepError ? (
+                      <AlertCircle className="w-3.5 h-3.5" />
+                    ) : isCompleted ? (
+                      <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                    ) : (
+                      idx + 1
+                    )}
                   </button>
 
                   <button
@@ -355,17 +358,19 @@ export function WorkflowSimulator({
                       setErrors({});
                       onSetCurrentActivity(act.ActivityName);
                     }}
-                    className={`text-left text-xs leading-snug pt-0.5 cursor-pointer hover:underline ${
-                      isActive
-                        ? "font-semibold text-[#1976d2]"
-                        : isVisited
-                        ? "text-[#2e7d32] font-medium"
-                        : "text-[#64b5f6]"
+                    className={`text-left text-xs leading-snug pt-0.5 cursor-pointer flex-1 min-w-0 rounded-md px-1.5 py-0.5 -mt-0.5 transition-colors ${
+                      hasStepError
+                        ? "text-rose-700 font-semibold bg-rose-50/70"
+                        : isActive
+                        ? "text-blue-700 font-semibold bg-blue-50/80"
+                        : isCompleted
+                        ? "text-emerald-700 font-medium hover:bg-slate-100"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70"
                     }`}
                   >
-                    <div>{act.ActivityName}</div>
+                    <div className="truncate">{act.ActivityName}</div>
                     {act.RoleName && (
-                      <span className="inline-block mt-0.5 text-[10px] px-1.5 py-0 rounded bg-slate-100 text-slate-500">
+                      <span className="inline-block mt-0.5 text-[10px] px-1.5 py-0 rounded bg-slate-200/70 text-slate-600 font-normal">
                         {act.RoleName}
                       </span>
                     )}
@@ -376,69 +381,64 @@ export function WorkflowSimulator({
           </div>
         </aside>
 
-        {/* Right Activity Content Area */}
-        <section className="flex-1 p-6 md:p-8 bg-white overflow-y-auto max-h-[calc(100vh-230px)]">
-          <div className="max-w-3xl mx-auto space-y-6">
-            {/* Activity Header + QA Inspector Toggle */}
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-2xl font-normal text-slate-800">{currentActivity.ActivityName}</h2>
+        {/* Right Activity Form Preview */}
+        <section className="flex-1 p-5 md:p-7 bg-white overflow-y-auto md:max-h-[calc(100vh-215px)]">
+          <div className="max-w-3xl mx-auto space-y-5">
+            {/* Activity Header */}
+            <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <Badge tone="blue">{currentActivity.Type || "form"}</Badge>
+                  {currentActivity.RoleName && <Badge tone="amber">{currentActivity.RoleName}</Badge>}
+                </div>
+                <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+                  {currentActivity.ActivityName}
+                </h2>
                 {currentActivity.Description && actType !== "end" && (
-                  <p className="text-sm text-slate-600 mt-1">{currentActivity.Description}</p>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {currentActivity.Description}
+                  </p>
                 )}
               </div>
 
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleAutoFillCurrentStep}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-[#1976d2]" /> Fill Step
-                </button>
-                <button
-                  type="button"
+                <Button variant="outline" size="xs" onClick={handleAutoFillCurrentStep}>
+                  <Sparkles className="w-3.5 h-3.5 text-blue-600" /> Fill Step
+                </Button>
+                <Button
+                  variant={showQaMeta ? "secondary" : "outline"}
+                  size="xs"
                   onClick={() => setShowQaMeta((v) => !v)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded border text-xs font-medium cursor-pointer ${
-                    showQaMeta
-                      ? "bg-slate-800 text-white border-slate-800"
-                      : "bg-white text-slate-600 border-slate-300"
-                  }`}
                 >
                   <Eye className="w-3.5 h-3.5" /> QA Trace
-                </button>
+                </Button>
               </div>
             </div>
 
-            {/* QA Route & Type Inspector Banner */}
-            {showQaMeta && (
-              <div className="bg-slate-50 border border-slate-200 rounded-md px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+            {/* QA Route Inspector Banner */}
+            {showQaMeta && nextPreview && (
+              <div className="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 animate-field-in">
                 <div className="flex flex-wrap items-center gap-2 text-slate-600">
-                  <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-mono text-[11px]">
-                    Type: {currentActivity.Type || "form"}
+                  <GitBranch className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <span>
+                    Next step:{" "}
+                    <strong className="text-slate-900">
+                      {nextPreview.nextActivity?.ActivityName || "End / Submit"}
+                    </strong>
                   </span>
-                  {currentActivity.RoleName && (
-                    <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px]">
-                      Role: {currentActivity.RoleName}
-                    </span>
-                  )}
-                  {nextPreview && (
-                    <span className="inline-flex items-center gap-1 text-slate-700">
-                      <GitBranch className="w-3.5 h-3.5 text-[#1976d2]" />
-                      Next:{" "}
-                      <strong>{nextPreview.nextActivity?.ActivityName || "End / Submit"}</strong>
-                      <span className="text-slate-400">({nextPreview.reason})</span>
-                    </span>
-                  )}
+                  <span className="text-slate-400">({nextPreview.reason})</span>
                 </div>
               </div>
             )}
 
             {/* Validation Error Summary */}
-            {Object.keys(errors).length > 0 && (
-              <div className="bg-red-50 border border-red-200 rounded-md p-3 text-xs text-red-700">
-                <strong>Please fix {Object.keys(errors).length} required/validation issue(s) before continuing:</strong>
-                <ul className="list-disc pl-5 mt-1 space-y-0.5">
+            {errorCount > 0 && (
+              <div className="bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-xs text-rose-800 space-y-1 animate-field-in">
+                <div className="font-semibold flex items-center gap-1.5">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  Please fix {errorCount} required/validation issue(s) before continuing:
+                </div>
+                <ul className="list-disc pl-5 space-y-0.5 text-rose-700">
                   {Object.values(errors).map((err, i) => (
                     <li key={i}>{err}</li>
                   ))}
@@ -495,13 +495,16 @@ export function WorkflowSimulator({
                 onOpenPdfCenter={() => onOpenPdfCenter()}
               />
             ) : (
-              <div className="space-y-5">
+              <div className="space-y-4">
                 {currentActivity.HelpText && (
-                  <p className="text-sm text-slate-600">{currentActivity.HelpText}</p>
+                  <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200/70 rounded-lg px-3.5 py-2.5">
+                    {currentActivity.HelpText}
+                  </p>
                 )}
                 {visibleFields.length === 0 ? (
-                  <div className="border border-dashed border-slate-300 rounded p-6 text-center text-xs text-slate-500">
-                    No visible form fields in this activity (all fields are hidden by conditions or none are defined).
+                  <div className="border border-dashed border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500">
+                    No visible form fields in this activity (all fields are hidden by conditions or
+                    none are defined).
                   </div>
                 ) : (
                   visibleFields.map((field) => (
@@ -519,31 +522,39 @@ export function WorkflowSimulator({
               </div>
             )}
 
-            {/* If multiple conditional routes exist, show QA branch preview */}
+            {/* Configured Routes Preview */}
             {(currentActivity.Routes?.length || 0) > 1 && (
-              <div className="border border-slate-200 rounded-md p-3 bg-slate-50 space-y-1.5">
+              <div className="border border-slate-200/90 rounded-xl p-3.5 bg-slate-50/70 space-y-2">
                 <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                  <GitBranch className="w-3.5 h-3.5 text-[#1976d2]" /> Configured Routes From This Step
+                  <GitBranch className="w-3.5 h-3.5 text-blue-600" />
+                  Configured Routes From This Step
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   {currentActivity.Routes!.map((r, i) => {
-                    const isMatched = nextPreview?.matchedRoute?.Name === r.Name && nextPreview?.matchedRoute?.ToActivity === r.ToActivity;
+                    const isMatched =
+                      nextPreview?.matchedRoute?.Name === r.Name &&
+                      nextPreview?.matchedRoute?.ToActivity === r.ToActivity;
                     return (
                       <div
                         key={i}
-                        className={`text-xs px-2.5 py-1.5 rounded flex items-center justify-between ${
-                          isMatched ? "bg-emerald-50 border border-emerald-200 text-emerald-900" : "bg-white border border-slate-200 text-slate-600"
+                        className={`text-xs px-3 py-2 rounded-lg flex items-center justify-between gap-2 border ${
+                          isMatched
+                            ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                            : "bg-white border-slate-200 text-slate-600"
                         }`}
                       >
                         <span>
-                          <strong>{r.Name}</strong> <ChevronRight className="inline w-3 h-3" />{" "}
-                          {r.ToActivity}
-                          {r.IsOtherwise && " (Default / Otherwise)"}
+                          <strong className="text-slate-900">{r.Name}</strong>{" "}
+                          <ChevronRight className="inline w-3 h-3 text-slate-400" />{" "}
+                          <span className="font-medium">{r.ToActivity}</span>
+                          {r.IsOtherwise && (
+                            <span className="ml-1 text-[11px] text-slate-400">(Otherwise)</span>
+                          )}
                         </span>
                         <button
                           type="button"
                           onClick={() => onSetCurrentActivity(r.ToActivity)}
-                          className="text-[11px] text-[#1976d2] hover:underline cursor-pointer"
+                          className="text-[11px] text-blue-600 hover:underline font-medium cursor-pointer shrink-0"
                         >
                           Force Jump
                         </button>
@@ -557,79 +568,79 @@ export function WorkflowSimulator({
         </section>
       </div>
 
-      {/* Sticky Bottom Action Bar (matching screenshot 6: BACK, DISCARD, SAVE & EXIT, NEXT) */}
-      <footer className="px-6 py-3.5 border-t border-slate-200 bg-[#fafafa] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleBack}
-            className="px-5 py-2 rounded bg-[#e0e0e0] hover:bg-[#d5d5d5] text-slate-800 text-xs font-semibold tracking-wide uppercase cursor-pointer"
-          >
-            BACK
-          </button>
-          <button
-            type="button"
-            onClick={onDiscard}
-            className="px-5 py-2 rounded bg-[#e0e0e0] hover:bg-[#d5d5d5] text-slate-800 text-xs font-semibold tracking-wide uppercase inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> DISCARD
-          </button>
+      {/* Sticky Bottom Action Bar */}
+      <footer className="px-4 md:px-6 py-3 border-t border-slate-200/80 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handleBack}>
+            <ChevronLeft className="w-3.5 h-3.5" /> Back
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onDiscard}>
+            <RotateCcw className="w-3.5 h-3.5" /> Discard
+          </Button>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onSaveExit}
-            className="px-5 py-2 rounded bg-[#e0e0e0] hover:bg-[#d5d5d5] text-slate-800 text-xs font-semibold tracking-wide uppercase inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            SAVE & EXIT <ChevronDown className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={handleNext}
-            className="px-6 py-2 rounded bg-[#1976d2] hover:bg-[#1565c0] text-white text-xs font-semibold tracking-wide uppercase shadow-xs cursor-pointer"
-          >
-            {nextPreview?.nextActivity ? "NEXT" : "SUBMIT"}
-          </button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={onSaveExit}>
+            <Save className="w-3.5 h-3.5" /> Save &amp; Exit
+            <ChevronDown className="w-3 h-3 text-slate-400" />
+          </Button>
+          <Button variant="primary" size="sm" onClick={handleNext}>
+            {nextPreview?.nextActivity ? (
+              <>
+                Next <ChevronRight className="w-3.5 h-3.5" />
+              </>
+            ) : (
+              "Submit Application"
+            )}
+          </Button>
         </div>
       </footer>
 
       {/* View Summary Modal */}
       {showSummaryModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-field-in">
             <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="text-base font-semibold text-slate-800">
-                Application Summary — {workflow.WorkflowDescription} (#{applicationNumber})
-              </h3>
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-slate-900">Application Summary</h3>
+                <Badge tone="blue" className="font-mono">
+                  #{applicationNumber}
+                </Badge>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowSummaryModal(false)}
-                className="text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-5 overflow-y-auto space-y-4">
+            <div className="p-5 overflow-y-auto space-y-3.5">
               {activities
-                .filter((a) => flattenActivityFields(a.Fields).some((f) => values[f.Name] !== undefined && values[f.Name] !== ""))
+                .filter((a) =>
+                  flattenActivityFields(a.Fields).some(
+                    (f) => values[f.Name] !== undefined && values[f.Name] !== ""
+                  )
+                )
                 .map((act) => (
-                  <div key={act.ActivityName} className="border border-slate-200 rounded p-3">
-                    <div className="text-xs font-semibold text-[#1976d2] mb-2">{act.ActivityName}</div>
+                  <div key={act.ActivityName} className="border border-slate-200 rounded-xl p-3.5">
+                    <div className="text-xs font-semibold text-blue-700 mb-2">
+                      {act.ActivityName}
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       {flattenActivityFields(act.Fields)
                         .filter((f) => values[f.Name] !== undefined && values[f.Name] !== "")
                         .map((f) => (
-                          <div key={f.Name} className="bg-slate-50 px-2.5 py-1.5 rounded">
+                          <div key={f.Name} className="bg-slate-50 px-2.5 py-1.5 rounded-lg">
                             <span className="text-slate-500">{f.Label || f.Name}:</span>{" "}
-                            <strong className="text-slate-800">{valueToString(values[f.Name])}</strong>
+                            <strong className="text-slate-900">{valueToString(values[f.Name])}</strong>
                           </div>
                         ))}
                     </div>
                   </div>
                 ))}
               {Object.keys(values).length === 0 && (
-                <p className="text-sm text-slate-500 text-center py-6">
+                <p className="text-xs text-slate-500 text-center py-8">
                   No fields filled yet. Fill fields or click Auto-Fill All to inspect summary values.
                 </p>
               )}
@@ -637,6 +648,6 @@ export function WorkflowSimulator({
           </div>
         </div>
       )}
-    </div>
+    </Card>
   );
 }

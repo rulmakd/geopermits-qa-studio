@@ -5,17 +5,30 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowUpRight,
+  CheckCircle2,
   Download,
   FileCheck2,
   Info,
   Search,
+  ShieldAlert,
+  ShieldCheck,
+  XCircle,
 } from "lucide-react";
 import { DiagnosticIssue, ValidationReport } from "@/lib/geopermits/types";
+import { Badge, Button, Card } from "./ui/Primitives";
 
 interface DiagnosticsPanelProps {
   report: ValidationReport;
   onJumpToActivity: (activityName: string, isTemplate?: boolean) => void;
 }
+
+const CATEGORY_LABELS: Record<string, string> = {
+  schema: "Schema & Required Fields",
+  routing: "Routing & Reachability",
+  conditions: "Conditional Visibility & Logic",
+  formulas: "Formulas & Calculations",
+  template: "HTML / PDF Templates",
+};
 
 export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelProps) {
   const [severityFilter, setSeverityFilter] = useState<"all" | "error" | "warning" | "info">("all");
@@ -28,12 +41,26 @@ export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelP
       if (categoryFilter !== "all" && issue.category !== categoryFilter) return false;
       if (query.trim()) {
         const q = query.toLowerCase();
-        const hay = `${issue.title} ${issue.message} ${issue.activityName || ""} ${issue.fieldName || ""}`.toLowerCase();
+        const hay =
+          `${issue.title} ${issue.message} ${issue.activityName || ""} ${issue.fieldName || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
   }, [report.issues, severityFilter, categoryFilter, query]);
+
+  const groupedByCategory = useMemo(() => {
+    const map = new Map<string, DiagnosticIssue[]>();
+    for (const issue of filteredIssues) {
+      const list = map.get(issue.category) || [];
+      list.push(issue);
+      map.set(issue.category, list);
+    }
+    return Array.from(map.entries());
+  }, [filteredIssues]);
+
+  const overallStatus: "pass" | "warn" | "fail" =
+    report.summary.errors > 0 ? "fail" : report.summary.warnings > 0 ? "warn" : "pass";
 
   const downloadJsonReport = () => {
     const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
@@ -116,50 +143,157 @@ export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelP
 
   return (
     <div className="space-y-4">
-      {/* KPI Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <div className="bg-white border border-slate-200 rounded-lg p-3.5">
-          <div className="text-xs text-slate-500">Errors</div>
-          <div className="text-2xl font-bold text-red-600 mt-1">{report.summary.errors}</div>
-        </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-3.5">
-          <div className="text-xs text-slate-500">Warnings</div>
-          <div className="text-2xl font-bold text-amber-600 mt-1">{report.summary.warnings}</div>
-        </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-3.5">
-          <div className="text-xs text-slate-500">Activities (Reachable)</div>
-          <div className="text-2xl font-bold text-slate-800 mt-1">
-            {report.summary.reachableCount}/{report.summary.activitiesCount}
+      {/* Pass/Fail Status Banner */}
+      <Card
+        className={`p-4 flex flex-wrap items-center justify-between gap-3 ${
+          overallStatus === "fail"
+            ? "border-rose-200 bg-rose-50/40"
+            : overallStatus === "warn"
+            ? "border-amber-200 bg-amber-50/40"
+            : "border-emerald-200 bg-emerald-50/40"
+        }`}
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+              overallStatus === "fail"
+                ? "bg-rose-100 text-rose-600"
+                : overallStatus === "warn"
+                ? "bg-amber-100 text-amber-700"
+                : "bg-emerald-100 text-emerald-600"
+            }`}
+          >
+            {overallStatus === "fail" ? (
+              <XCircle className="w-5 h-5" />
+            ) : overallStatus === "warn" ? (
+              <ShieldAlert className="w-5 h-5" />
+            ) : (
+              <ShieldCheck className="w-5 h-5" />
+            )}
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-slate-900">
+                {overallStatus === "fail"
+                  ? "QA Audit Failed — Action Required"
+                  : overallStatus === "warn"
+                  ? "QA Audit Passed with Warnings"
+                  : "QA Audit Passed"}
+              </h2>
+              <Badge
+                tone={
+                  overallStatus === "fail"
+                    ? "rose"
+                    : overallStatus === "warn"
+                    ? "amber"
+                    : "emerald"
+                }
+              >
+                {overallStatus === "fail"
+                  ? "FAIL"
+                  : overallStatus === "warn"
+                  ? "PASS (WARNINGS)"
+                  : "PASS"}
+              </Badge>
+            </div>
+            <p className="text-xs text-slate-600 mt-0.5">
+              Audited <strong className="text-slate-800">{report.workflowName}</strong> ({report.fileName}) ·{" "}
+              {report.summary.errors} error(s), {report.summary.warnings} warning(s),{" "}
+              {report.summary.info} info note(s)
+            </p>
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-3.5">
-          <div className="text-xs text-slate-500">Total Fields</div>
-          <div className="text-2xl font-bold text-slate-800 mt-1">{report.summary.fieldsCount}</div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="xs" onClick={downloadJsonReport}>
+            <Download className="w-3.5 h-3.5" /> JSON
+          </Button>
+          <Button variant="outline" size="xs" onClick={downloadHtmlReport}>
+            <Download className="w-3.5 h-3.5" /> HTML
+          </Button>
+          <Button variant="primary" size="xs" onClick={downloadPdfReport}>
+            <Download className="w-3.5 h-3.5" /> PDF Report
+          </Button>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-3.5">
-          <div className="text-xs text-slate-500">PDF Templates</div>
-          <div className="text-2xl font-bold text-[#1976d2] mt-1">{report.summary.templatesCount}</div>
-        </div>
+      </Card>
+
+      {/* KPI Summary Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <Card className="p-3.5">
+          <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
+            <span>Errors</span>
+            {report.summary.errors === 0 ? (
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+            ) : (
+              <XCircle className="w-3.5 h-3.5 text-rose-500" />
+            )}
+          </div>
+          <div
+            className={`text-2xl font-bold tabular-nums mt-1 ${
+              report.summary.errors > 0 ? "text-rose-600" : "text-slate-900"
+            }`}
+          >
+            {report.summary.errors}
+          </div>
+        </Card>
+        <Card className="p-3.5">
+          <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
+            <span>Warnings</span>
+            {report.summary.warnings === 0 ? (
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+            ) : (
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
+            )}
+          </div>
+          <div
+            className={`text-2xl font-bold tabular-nums mt-1 ${
+              report.summary.warnings > 0 ? "text-amber-600" : "text-slate-900"
+            }`}
+          >
+            {report.summary.warnings}
+          </div>
+        </Card>
+        <Card className="p-3.5">
+          <div className="text-[11px] font-medium text-slate-500">Reachable Steps</div>
+          <div className="text-2xl font-bold tabular-nums text-slate-900 mt-1">
+            {report.summary.reachableCount}
+            <span className="text-sm font-medium text-slate-400">
+              /{report.summary.activitiesCount}
+            </span>
+          </div>
+        </Card>
+        <Card className="p-3.5">
+          <div className="text-[11px] font-medium text-slate-500">Total Fields</div>
+          <div className="text-2xl font-bold tabular-nums text-slate-900 mt-1">
+            {report.summary.fieldsCount}
+          </div>
+        </Card>
+        <Card className="p-3.5">
+          <div className="text-[11px] font-medium text-slate-500">PDF Templates</div>
+          <div className="text-2xl font-bold tabular-nums text-blue-600 mt-1">
+            {report.summary.templatesCount}
+          </div>
+        </Card>
       </div>
 
-      {/* Filters & Export Bar */}
-      <div className="bg-white border border-slate-200 rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-3">
+      {/* Filters Toolbar */}
+      <Card className="p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search issues, activities, fields..."
-              className="pl-8 pr-3 py-1.5 border border-slate-300 rounded text-xs w-60 outline-none focus:border-[#1976d2]"
+              className="pl-8 pr-3 py-1.5 border border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 rounded-lg text-xs w-60 outline-none bg-white transition-all"
             />
           </div>
 
           <select
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value as typeof severityFilter)}
-            className="border border-slate-300 rounded px-2.5 py-1.5 text-xs bg-white"
+            className="border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white text-slate-700 outline-none cursor-pointer"
           >
             <option value="all">All Severities ({report.issues.length})</option>
             <option value="error">Errors ({report.summary.errors})</option>
@@ -170,105 +304,111 @@ export function DiagnosticsPanel({ report, onJumpToActivity }: DiagnosticsPanelP
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="border border-slate-300 rounded px-2.5 py-1.5 text-xs bg-white"
+            className="border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white text-slate-700 outline-none cursor-pointer"
           >
             <option value="all">All Categories</option>
-            <option value="schema">Schema & Fields</option>
-            <option value="routing">Routing & Reachability</option>
+            <option value="schema">Schema &amp; Fields</option>
+            <option value="routing">Routing &amp; Reachability</option>
             <option value="conditions">Conditions</option>
             <option value="formulas">Formulas</option>
             <option value="template">HTML / PDF Templates</option>
           </select>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={downloadJsonReport}
-            className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" /> Export JSON
-          </button>
-          <button
-            type="button"
-            onClick={downloadHtmlReport}
-            className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" /> Export HTML
-          </button>
-          <button
-            type="button"
-            onClick={downloadPdfReport}
-            className="px-3 py-1.5 rounded bg-[#1976d2] hover:bg-[#1565c0] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" /> Download PDF Report
-          </button>
-        </div>
-      </div>
+        <span className="text-xs text-slate-500 tabular-nums">
+          Showing {filteredIssues.length} of {report.issues.length} diagnostic(s)
+        </span>
+      </Card>
 
-      {/* Issue List */}
-      <div className="bg-white border border-slate-200 rounded-lg divide-y divide-slate-100 overflow-hidden">
-        {filteredIssues.length === 0 ? (
-          <div className="p-10 text-center space-y-2">
-            <FileCheck2 className="w-10 h-10 text-emerald-600 mx-auto" />
-            <div className="text-sm font-semibold text-slate-800">No Matching Diagnostics</div>
-            <p className="text-xs text-slate-500">
-              {report.issues.length === 0
-                ? "This workflow JSON passed all validation checks cleanly."
-                : "Adjust your filters or search query to view other diagnostics."}
-            </p>
+      {/* Organized Diagnostic Cards by Category */}
+      {filteredIssues.length === 0 ? (
+        <Card className="p-12 text-center space-y-2">
+          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+            <FileCheck2 className="w-5 h-5" />
           </div>
-        ) : (
-          filteredIssues.map((issue: DiagnosticIssue) => (
-            <div key={issue.id} className="p-4 hover:bg-slate-50/70 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                {issue.severity === "error" ? (
-                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                ) : issue.severity === "warning" ? (
-                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                ) : (
-                  <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                )}
+          <div className="text-sm font-semibold text-slate-900">No Matching Diagnostics</div>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            {report.issues.length === 0
+              ? "This workflow JSON passed all validation checks cleanly."
+              : "Adjust your filters or search query to view other diagnostics."}
+          </p>
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          {groupedByCategory.map(([category, issues]) => (
+            <Card key={category} className="overflow-hidden">
+              <div className="px-4 py-2.5 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
+                <h3 className="text-xs font-semibold text-slate-800">
+                  {CATEGORY_LABELS[category] || category}
+                </h3>
+                <Badge tone="neutral">{issues.length}</Badge>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {issues.map((issue: DiagnosticIssue) => (
+                  <div
+                    key={issue.id}
+                    className="p-4 hover:bg-slate-50/70 transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+                  >
+                    <div className="flex items-start gap-3 min-w-0">
+                      {issue.severity === "error" ? (
+                        <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                      ) : issue.severity === "warning" ? (
+                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                      ) : (
+                        <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                      )}
 
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-900">{issue.title}</span>
-                    <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] uppercase font-medium">
-                      {issue.category}
-                    </span>
+                      <div className="space-y-1.5 min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-xs font-semibold text-slate-900">{issue.title}</span>
+                          <Badge
+                            tone={
+                              issue.severity === "error"
+                                ? "rose"
+                                : issue.severity === "warning"
+                                ? "amber"
+                                : "blue"
+                            }
+                          >
+                            {issue.severity.toUpperCase()}
+                          </Badge>
+                          {issue.activityName && (
+                            <Badge tone="blue">{issue.activityName}</Badge>
+                          )}
+                          {issue.fieldName && (
+                            <span className="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-mono text-[10px]">
+                              {issue.fieldName}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-600 leading-relaxed">{issue.message}</p>
+                        {issue.details && (
+                          <div className="text-[11px] font-mono text-slate-600 bg-slate-100/80 border border-slate-200/70 px-2.5 py-1.5 rounded-lg break-all">
+                            {issue.details}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
                     {issue.activityName && (
-                      <span className="px-1.5 py-0.5 rounded bg-blue-50 text-[#1976d2] text-[10px] font-medium">
-                        {issue.activityName}
-                      </span>
-                    )}
-                    {issue.fieldName && (
-                      <span className="px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 font-mono text-[10px]">
-                        {issue.fieldName}
-                      </span>
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        className="shrink-0"
+                        onClick={() =>
+                          onJumpToActivity(issue.activityName!, issue.category === "template")
+                        }
+                      >
+                        Inspect <ArrowUpRight className="w-3 h-3 text-blue-600" />
+                      </Button>
                     )}
                   </div>
-                  <p className="text-xs text-slate-600">{issue.message}</p>
-                  {issue.details && (
-                    <div className="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-1 rounded break-all">
-                      {issue.details}
-                    </div>
-                  )}
-                </div>
+                ))}
               </div>
-
-              {issue.activityName && (
-                <button
-                  type="button"
-                  onClick={() => onJumpToActivity(issue.activityName!, issue.category === "template")}
-                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-medium text-[#1976d2] cursor-pointer"
-                >
-                  Inspect <ArrowUpRight className="w-3 h-3" />
-                </button>
-              )}
-            </div>
-          ))
-        )}
-      </div>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

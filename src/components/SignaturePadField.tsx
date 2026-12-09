@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Eraser, PenTool, Type } from "lucide-react";
+import { CheckCircle2, Eraser, PenTool, Type } from "lucide-react";
 import { createPlaceholderSignatureDataUrl } from "@/lib/geopermits/mockData";
+import { SegmentedControl } from "./ui/Primitives";
 
 interface SignaturePadFieldProps {
   label: string;
@@ -92,41 +93,42 @@ export function SignaturePadField({
   };
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-slate-600">
-          {label} {required && <span className="text-red-600">*</span>}
+    <div className="space-y-2 animate-field-in">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-medium text-slate-700">
+          {label} {required && <span className="text-rose-500">*</span>}
         </span>
-        <div className="flex items-center gap-1 text-xs">
-          <button
-            type="button"
-            onClick={() => setMode("type")}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded border ${
-              mode === "type"
-                ? "bg-[#1976d2] text-white border-[#1976d2]"
-                : "bg-white text-slate-600 border-slate-300 hover:bg-slate-50"
-            }`}
-          >
-            <Type className="w-3.5 h-3.5" /> Type
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("draw")}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded border ${
-              mode === "draw"
-                ? "bg-[#1976d2] text-white border-[#1976d2]"
-                : "bg-white text-slate-600 border-slate-300 hover:bg-slate-50"
-            }`}
-          >
-            <PenTool className="w-3.5 h-3.5" /> Draw
-          </button>
-        </div>
+        <SegmentedControl
+          size="xs"
+          value={mode}
+          onChange={setMode}
+          options={[
+            {
+              value: "type",
+              label: (
+                <>
+                  <Type className="w-3 h-3" /> Type
+                </>
+              ),
+            },
+            {
+              value: "draw",
+              label: (
+                <>
+                  <PenTool className="w-3 h-3" /> Draw
+                </>
+              ),
+            },
+          ]}
+        />
       </div>
 
       {mode === "type" ? (
         <div
-          className={`relative border rounded bg-white px-3 py-2.5 ${
-            error ? "border-red-500" : "border-slate-400 focus-within:border-[#1976d2]"
+          className={`rounded-lg border bg-white px-3.5 py-2.5 transition-all ${
+            error
+              ? "border-rose-400 ring-2 ring-rose-500/15"
+              : "border-slate-200 hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15"
           }`}
         >
           <input
@@ -137,20 +139,20 @@ export function SignaturePadField({
               const name = e.target.value;
               onChange(name, name.trim() ? createPlaceholderSignatureDataUrl(name) : "");
             }}
-            className="w-full text-sm text-slate-800 outline-none bg-transparent"
+            className="w-full text-sm text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
           />
           {value && (
-            <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
+            <div className="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
               <span className="font-serif italic text-lg text-slate-800">{value}</span>
-              <span className="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
-                Signature image generated
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full">
+                <CheckCircle2 className="w-3 h-3" /> Signature generated
               </span>
             </div>
           )}
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="relative border border-slate-400 rounded bg-white overflow-hidden">
+          <div className="relative border border-slate-200 rounded-lg bg-white overflow-hidden shadow-2xs">
             <canvas
               ref={canvasRef}
               width={480}
@@ -162,14 +164,14 @@ export function SignaturePadField({
               onTouchStart={startDraw}
               onTouchMove={moveDraw}
               onTouchEnd={endDraw}
-              className="w-full h-28 cursor-crosshair touch-none"
+              className="w-full h-28 cursor-crosshair touch-none bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:12px_12px]"
             />
             <button
               type="button"
               onClick={clearCanvas}
-              className="absolute top-2 right-2 inline-flex items-center gap-1 text-xs bg-white/90 border border-slate-300 rounded px-2 py-1 text-slate-600 hover:bg-slate-50"
+              className="absolute top-2 right-2 inline-flex items-center gap-1 text-[11px] font-medium bg-white/95 border border-slate-200 rounded-md px-2 py-1 text-slate-600 hover:text-slate-900 hover:bg-slate-50 shadow-2xs cursor-pointer transition-colors"
             >
-              <Eraser className="w-3.5 h-3.5" /> Clear
+              <Eraser className="w-3 h-3" /> Clear
             </button>
           </div>
           <input
@@ -177,12 +179,12 @@ export function SignaturePadField({
             value={value}
             placeholder="Signer printed name"
             onChange={(e) => onChange(e.target.value, imagePathValue || "")}
-            className="w-full border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-800 outline-none focus:border-[#1976d2]"
+            className="w-full border border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 rounded-lg px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition-all"
           />
         </div>
       )}
 
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-rose-600">{error}</p>}
     </div>
   );
 }

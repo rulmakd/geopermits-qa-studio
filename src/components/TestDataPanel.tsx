@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { Download, RotateCcw, Search, Sparkles, Upload } from "lucide-react";
+import { Download, Plus, RotateCcw, Search, Sparkles, Upload } from "lucide-react";
 import { valueToString } from "@/lib/geopermits/evaluator";
 import { FormValues } from "@/lib/geopermits/types";
+import { Button, Card } from "./ui/Primitives";
 
 interface TestDataPanelProps {
   values: FormValues;
@@ -57,113 +58,103 @@ export function TestDataPanel({
 
   return (
     <div className="space-y-4">
-      <div className="bg-white border border-slate-200 rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <Card className="p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter field keys..."
-              className="pl-8 pr-3 py-1.5 border border-slate-300 rounded text-xs w-60 outline-none focus:border-[#1976d2]"
+              className="pl-8 pr-3 py-1.5 border border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 rounded-lg text-xs w-60 outline-none bg-white transition-all"
             />
           </div>
-          <button
-            type="button"
-            onClick={onAutoFillAll}
-            className="px-3 py-1.5 rounded bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
-          >
+          <Button variant="subtle-blue" size="xs" onClick={onAutoFillAll}>
             <Sparkles className="w-3.5 h-3.5" /> Auto-Fill Sample Data
-          </button>
-          <button
-            type="button"
-            onClick={onResetAll}
-            className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
-          >
+          </Button>
+          <Button variant="outline" size="xs" onClick={onResetAll}>
             <RotateCcw className="w-3.5 h-3.5" /> Clear All
-          </button>
+          </Button>
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+          <label className="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-all">
             <Upload className="w-3.5 h-3.5" /> Import JSON
             <input type="file" accept=".json" className="hidden" onChange={importTestData} />
           </label>
-          <button
-            type="button"
-            onClick={exportTestData}
-            className="px-3 py-1.5 rounded bg-[#1976d2] hover:bg-[#1565c0] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-          >
+          <Button variant="primary" size="xs" onClick={exportTestData}>
             <Download className="w-3.5 h-3.5" /> Export Test Data
-          </button>
+          </Button>
         </div>
-      </div>
+      </Card>
 
-      {/* Add custom variable */}
-      <div className="bg-white border border-slate-200 rounded-lg p-3.5 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-slate-600">Set / Override Variable:</span>
+      {/* Add / Override Variable */}
+      <Card className="p-3.5 flex flex-wrap items-center gap-2.5">
+        <span className="text-xs font-semibold text-slate-700">Set / Override Variable:</span>
         <input
           type="text"
           value={newKey}
           onChange={(e) => setNewKey(e.target.value)}
           placeholder="Field Name or Token (e.g. GisNo)"
-          className="border border-slate-300 rounded px-2.5 py-1.5 text-xs font-mono w-56 outline-none focus:border-[#1976d2]"
+          className="border border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 rounded-lg px-3 py-1.5 text-xs font-mono w-56 outline-none transition-all"
         />
         <input
           type="text"
           value={newVal}
           onChange={(e) => setNewVal(e.target.value)}
           placeholder="Value"
-          className="border border-slate-300 rounded px-2.5 py-1.5 text-xs flex-1 min-w-[160px] outline-none focus:border-[#1976d2]"
+          className="border border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 rounded-lg px-3 py-1.5 text-xs flex-1 min-w-[160px] outline-none transition-all"
         />
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="xs"
           onClick={() => {
             if (!newKey.trim()) return;
             onChangeValue(newKey.trim(), newVal);
             setNewKey("");
             setNewVal("");
           }}
-          className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium cursor-pointer"
         >
-          Apply
-        </button>
-      </div>
+          <Plus className="w-3.5 h-3.5" /> Apply
+        </Button>
+      </Card>
 
       {/* Live Key-Value Table */}
-      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <table className="w-full text-xs text-left border-collapse">
-          <thead className="bg-slate-100 text-slate-600 border-b border-slate-200">
-            <tr>
-              <th className="py-2 px-3 w-1/3">Variable / Field Key</th>
-              <th className="py-2 px-3">Current Value</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {entries.map(([k, v]) => (
-              <tr key={k} className="hover:bg-slate-50">
-                <td className="py-2 px-3 font-mono text-slate-800">{k}</td>
-                <td className="py-1.5 px-3">
-                  <input
-                    type="text"
-                    value={valueToString(v)}
-                    onChange={(e) => onChangeValue(k, e.target.value)}
-                    className="w-full border border-transparent hover:border-slate-300 focus:border-[#1976d2] rounded px-2 py-1 text-xs bg-transparent focus:bg-white outline-none"
-                  />
-                </td>
-              </tr>
-            ))}
-            {entries.length === 0 && (
+      <Card className="overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs text-left border-collapse">
+            <thead className="bg-slate-50/90 text-slate-500 border-b border-slate-200/80 text-[10px] uppercase tracking-wider font-semibold">
               <tr>
-                <td colSpan={2} className="py-8 text-center text-slate-400">
-                  No active test variables match your filter.
-                </td>
+                <th className="py-2.5 px-4 w-1/3">Variable / Field Key</th>
+                <th className="py-2.5 px-4">Current Value</th>
               </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {entries.map(([k, v]) => (
+                <tr key={k} className="hover:bg-slate-50/70 transition-colors">
+                  <td className="py-2 px-4 font-mono text-slate-800">{k}</td>
+                  <td className="py-1.5 px-4">
+                    <input
+                      type="text"
+                      value={valueToString(v)}
+                      onChange={(e) => onChangeValue(k, e.target.value)}
+                      className="w-full border border-transparent hover:border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 rounded-md px-2.5 py-1 text-xs bg-transparent focus:bg-white outline-none transition-all"
+                    />
+                  </td>
+                </tr>
+              ))}
+              {entries.length === 0 && (
+                <tr>
+                  <td colSpan={2} className="py-10 text-center text-slate-400">
+                    No active test variables match your filter.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
     </div>
   );
 }

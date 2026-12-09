@@ -8,14 +8,18 @@ import {
   ChevronRight,
   ChevronsDownUp,
   ChevronsUpDown,
+  Circle,
+  CircleDot,
   FileText,
   Filter,
+  RotateCcw,
   Search,
   Sparkles,
 } from "lucide-react";
 import {
   computeEstimatedFee,
   flattenActivityFields,
+  isFieldRequired,
   isFieldVisible,
   resolveNextActivity,
   validateActivityFields,
@@ -33,6 +37,7 @@ import {
   SignoffActivityView,
 } from "./ActivityRenderers";
 import { FormFieldRenderer } from "./FormFieldRenderer";
+import { Badge, Button, Card, SegmentedControl } from "./ui/Primitives";
 
 interface SingleScreenFormProps {
   workflow: WorkflowDefinition;
@@ -47,6 +52,14 @@ interface SingleScreenFormProps {
 }
 
 type SectionScope = "forms-and-inputs" | "applicant" | "all";
+type ActivityStatus = "error" | "completed" | "active" | "pending";
+
+function hasMeaningfulValue(val: FormValue): boolean {
+  if (val === null || val === undefined) return false;
+  if (Array.isArray(val)) return val.length > 0;
+  if (typeof val === "object") return "name" in val && Boolean(val.name);
+  return String(val).trim() !== "";
+}
 
 export function SingleScreenForm({
   workflow,
@@ -63,6 +76,7 @@ export function SingleScreenForm({
   const [activePathOnly, setActivePathOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [collapsedMap, setCollapsedMap] = useState<Record<string, boolean>>({});
+  const [focusedSection, setFocusedSection] = useState<string | null>(null);
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [validatedSummary, setValidatedSummary] = useState<{
     checked: boolean;
@@ -73,7 +87,6 @@ export function SingleScreenForm({
   const activities = workflow.Activities || [];
   const estimatedFee = useMemo(() => computeEstimatedFee(workflow, values), [workflow, values]);
 
-  // Trace currently active route path from Activities[0] based on current values
   const activePathSet = useMemo(() => {
     const visited = new Set<string>();
     let curr: WorkflowActivity | undefined = activities[0];
@@ -127,6 +140,43 @@ export function SingleScreenForm({
     });
   }, [activities, scope, activePathOnly, activePathSet, searchQuery]);
 
+  const getActivityStatus = (act: WorkflowActivity, sectionErrCount: number): ActivityStatus => {
+    if (sectionErrCount > 0) return "error";
+    const t = (act.Type || "form").toLowerCase();
+    const onActivePath = activePathSet.has(act.ActivityName);
+
+    if (t === "parcelsearch" && hasMeaningfulValue(values["PARCEL_SEARCH_ParcelID"])) {
+      return "completed";
+    }
+    if (t === "payment" && hasMeaningfulValue(values["RECEIPT_NUMBER"])) {
+      return "completed";
+    }
+    if (
+      t === "generate-application-number" &&
+      hasMeaningfulValue(values["GENERATED_APPLICATION_NUMBER"])
+    ) {
+      return "completed";
+    }
+    if (t === "required-user" && hasMeaningfulValue(values["APPLICANT_FULL_NAME"])) {
+      return "completed";
+    }
+
+    const flatFields = flattenActivityFields(act.Fields).filter((f) => isFieldVisible(f, values));
+    if (flatFields.length > 0) {
+      const requiredFields = flatFields.filter((f) => isFieldRequired(f, values));
+      const anyFilled = flatFields.some((f) => hasMeaningfulValue(values[f.Name]));
+      const allRequiredFilled =
+        requiredFields.length > 0
+          ? requiredFields.every((f) => hasMeaningfulValue(values[f.Name]))
+          : anyFilled;
+
+      if (anyFilled && allRequiredFilled) return "completed";
+    }
+
+    if (onActivePath) return "active";
+    return "pending";
+  };
+
   const toggleCollapse = (name: string) => {
     setCollapsedMap((prev) => ({ ...prev, [name]: !prev[name] }));
   };
@@ -151,7 +201,6 @@ export function SingleScreenForm({
       if (count > 0) {
         Object.assign(combinedErrors, errs);
         sectionErrors.push({ activityName: act.ActivityName, count });
-        // Automatically expand sections that have errors
         setCollapsedMap((prev) => ({ ...prev, [act.ActivityName]: false }));
       }
     }
@@ -173,6 +222,7 @@ export function SingleScreenForm({
   };
 
   const scrollToSection = (activityName: string) => {
+    setFocusedSection(activityName);
     setCollapsedMap((prev) => ({ ...prev, [activityName]: false }));
     const id = `sec-${activityName.replace(/[^A-Za-z0-9_-]/g, "_")}`;
     const el = document.getElementById(id);
@@ -183,159 +233,127 @@ export function SingleScreenForm({
 
   return (
     <div className="space-y-4">
-      {/* Sticky Top Control Bar */}
-      <div className="bg-white rounded-lg border border-slate-200 shadow-xs p-4 space-y-3 sticky top-16 z-20">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg font-semibold text-slate-900">
-                {workflow.WorkflowDescription || "Permit Application"} — Full Single-Screen Form
-              </h1>
-              <span className="px-2 py-0.5 rounded bg-blue-50 text-[#1976d2] text-xs font-medium">
-                App # {applicationNumber}
-              </span>
-              {values["GENERATED_APPLICATION_NUMBER"] && (
-                <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-xs font-medium">
-                  Permit # {valueToString(values["GENERATED_APPLICATION_NUMBER"])}
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              All {displayedActivities.length} matching sections rendered on one page — fill, validate, calculate fees, and preview PDFs without clicking Next step-by-step.
-            </p>
+      {/* Compact Sticky Testing Toolbar */}
+      <Card className="p-3 md:px-4 md:py-3 space-y-2.5 sticky top-14 z-20 bg-white/95 backdrop-blur-md">
+        {/* Top Row: Permit Identity + Primary Testing Actions */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <h1 className="text-sm font-semibold text-slate-900 truncate">
+              {workflow.WorkflowDescription || "Permit Application"}
+            </h1>
+            <Badge tone="blue" className="font-mono">
+              #{applicationNumber}
+            </Badge>
+            {values["GENERATED_APPLICATION_NUMBER"] && (
+              <Badge tone="emerald" className="font-mono">
+                Permit #{valueToString(values["GENERATED_APPLICATION_NUMBER"])}
+              </Badge>
+            )}
+            <span className="text-[11px] text-slate-400 hidden sm:inline">
+              · {displayedActivities.length} sections
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="bg-slate-50 border border-slate-200 rounded px-3 py-1.5 text-xs">
-              Estimated Total: <strong className="text-slate-900">${estimatedFee.toFixed(2)}</strong>
+            <div className="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs">
+              <span className="text-slate-500">Est. Total</span>
+              <strong className="text-slate-900 font-semibold tabular-nums">
+                ${estimatedFee.toFixed(2)}
+              </strong>
             </div>
-            <button
-              type="button"
+
+            <Button
+              variant="subtle-blue"
+              size="xs"
               onClick={() => {
                 setValidationErrors({});
                 setValidatedSummary(null);
                 onAutoFillAll();
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-semibold cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" /> Auto-Fill All
-            </button>
-            <button
-              type="button"
-              onClick={handleValidateAll}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold cursor-pointer"
-            >
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#1976d2]" /> Validate All
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenPdfCenter()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#1976d2] hover:bg-[#1565c0] text-white text-xs font-semibold cursor-pointer"
-            >
+            </Button>
+
+            <Button variant="outline" size="xs" onClick={handleValidateAll}>
+              <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" /> Validate All
+            </Button>
+
+            <Button variant="primary" size="xs" onClick={() => onOpenPdfCenter()}>
               <FileText className="w-3.5 h-3.5" /> Preview PDFs
-            </button>
+            </Button>
           </div>
         </div>
 
-        {/* Filter & Search Row */}
+        {/* Bottom Row: Search Fields, Scope, Active Route Path Filter, Expand/Collapse */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search sections or field labels..."
-                className="pl-8 pr-3 py-1 border border-slate-300 rounded text-xs w-60 outline-none focus:border-[#1976d2]"
+                placeholder="Search fields or activities..."
+                className="pl-8 pr-3 py-1 border border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 rounded-lg text-xs w-52 sm:w-60 outline-none bg-white transition-all"
               />
             </div>
 
-            <div className="inline-flex rounded border border-slate-300 bg-white overflow-hidden text-[11px]">
-              <button
-                type="button"
-                onClick={() => setScope("forms-and-inputs")}
-                className={`px-2.5 py-1 cursor-pointer ${
-                  scope === "forms-and-inputs"
-                    ? "bg-[#1976d2] text-white font-medium"
-                    : "text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                Input &amp; PDF Sections
-              </button>
-              <button
-                type="button"
-                onClick={() => setScope("applicant")}
-                className={`px-2.5 py-1 cursor-pointer ${
-                  scope === "applicant"
-                    ? "bg-[#1976d2] text-white font-medium"
-                    : "text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                Applicant Only
-              </button>
-              <button
-                type="button"
-                onClick={() => setScope("all")}
-                className={`px-2.5 py-1 cursor-pointer ${
-                  scope === "all"
-                    ? "bg-[#1976d2] text-white font-medium"
-                    : "text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                All ({activities.length})
-              </button>
-            </div>
+            <SegmentedControl
+              size="xs"
+              value={scope}
+              onChange={setScope}
+              options={[
+                { value: "forms-and-inputs", label: "Input & PDFs" },
+                { value: "applicant", label: "Applicant" },
+                { value: "all", label: `All (${activities.length})` },
+              ]}
+            />
 
-            <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 px-2.5 py-1 border border-slate-200 rounded bg-slate-50 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={activePathOnly}
-                onChange={(e) => setActivePathOnly(e.target.checked)}
-                className="w-3.5 h-3.5 rounded text-[#1976d2]"
-              />
-              <Filter className="w-3 h-3 text-slate-500" />
-              Active Route Path Only
-            </label>
+            <button
+              type="button"
+              onClick={() => setActivePathOnly((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium cursor-pointer transition-all ${
+                activePathOnly
+                  ? "bg-blue-50 border-blue-300 text-blue-700"
+                  : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <Filter className="w-3 h-3" />
+              Active Route Path
+            </button>
           </div>
 
-          <div className="flex items-center gap-2 text-xs">
-            <button
-              type="button"
-              onClick={() => setAllCollapsed(false)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded border border-slate-200 hover:bg-slate-50 text-slate-600 cursor-pointer"
-            >
+          <div className="flex items-center gap-1.5">
+            <Button variant="ghost" size="xs" onClick={() => setAllCollapsed(false)}>
               <ChevronsUpDown className="w-3.5 h-3.5" /> Expand All
-            </button>
-            <button
-              type="button"
-              onClick={() => setAllCollapsed(true)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded border border-slate-200 hover:bg-slate-50 text-slate-600 cursor-pointer"
-            >
+            </Button>
+            <Button variant="ghost" size="xs" onClick={() => setAllCollapsed(true)}>
               <ChevronsDownUp className="w-3.5 h-3.5" /> Collapse All
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Validation Result Banner */}
         {validatedSummary && (
           <div
-            className={`rounded-md px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 ${
+            className={`rounded-xl px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 animate-field-in ${
               validatedSummary.errorCount === 0
                 ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
-                : "bg-red-50 border border-red-200 text-red-800"
+                : "bg-rose-50 border border-rose-200 text-rose-800"
             }`}
           >
             {validatedSummary.errorCount === 0 ? (
               <div className="flex items-center gap-2 font-medium">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                All visible required fields across {displayedActivities.length} sections passed validation!
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                All visible required fields across {displayedActivities.length} sections passed
+                validation.
               </div>
             ) : (
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5 font-semibold">
-                  <AlertCircle className="w-4 h-4 text-red-600" />
-                  Found {validatedSummary.errorCount} validation error(s) in {validatedSummary.sectionErrors.length} section(s):
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  Found {validatedSummary.errorCount} validation error(s) in{" "}
+                  {validatedSummary.sectionErrors.length} section(s):
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {validatedSummary.sectionErrors.map((se) => (
@@ -343,7 +361,7 @@ export function SingleScreenForm({
                       key={se.activityName}
                       type="button"
                       onClick={() => scrollToSection(se.activityName)}
-                      className="px-2 py-0.5 rounded bg-white border border-red-200 text-red-700 hover:bg-red-100 cursor-pointer"
+                      className="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 text-[11px] font-medium cursor-pointer transition-colors"
                     >
                       {se.activityName} ({se.count})
                     </button>
@@ -353,117 +371,156 @@ export function SingleScreenForm({
             )}
           </div>
         )}
-      </div>
+      </Card>
 
-      {/* Two-Column Body: Sticky Section Outline + Single-Screen Stacked Sections */}
+      {/* Two-Column Workspace: Activity Navigation Left + Form Preview Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Quick Jump Outline */}
-        <aside className="hidden lg:block lg:col-span-3 bg-white rounded-lg border border-slate-200 p-3 sticky top-56 max-h-[calc(100vh-250px)] overflow-y-auto space-y-1">
-          <div className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Sections ({displayedActivities.length})
-          </div>
-          {displayedActivities.map((act, idx) => {
-            const onActivePath = activePathSet.has(act.ActivityName);
-            const hasErr = validatedSummary?.sectionErrors.some(
-              (se) => se.activityName === act.ActivityName
-            );
-            return (
-              <button
-                key={`${act.ActivityName}-${idx}`}
-                type="button"
-                onClick={() => scrollToSection(act.ActivityName)}
-                className={`w-full text-left px-2.5 py-1.5 rounded text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
-                  hasErr
-                    ? "bg-red-50 text-red-700 font-medium"
-                    : "hover:bg-slate-50 text-slate-700"
-                }`}
-              >
-                <span className="truncate">
-                  {idx + 1}. {act.ActivityName}
-                </span>
-                <span
-                  className={`w-2 h-2 rounded-full shrink-0 ${
-                    onActivePath ? "bg-emerald-500" : "bg-slate-300"
-                  }`}
-                  title={onActivePath ? "On active route path" : "Conditional / alternate branch"}
-                />
-              </button>
-            );
-          })}
+        {/* Left Activity Navigation */}
+        <aside className="hidden lg:block lg:col-span-3 sticky top-44">
+          <Card className="p-3 space-y-2 max-h-[calc(100vh-200px)] overflow-y-auto">
+            <div className="px-2 pb-1.5 border-b border-slate-100 flex items-center justify-between">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Activity Navigation
+              </span>
+              <span className="text-[10px] font-medium text-slate-500 tabular-nums">
+                {displayedActivities.length}
+              </span>
+            </div>
+
+            <div className="space-y-0.5">
+              {displayedActivities.map((act, idx) => {
+                const sectionErrCount = flattenActivityFields(act.Fields).filter(
+                  (f) => validationErrors[f.Name]
+                ).length;
+                const status = getActivityStatus(act, sectionErrCount);
+                const isFocused = focusedSection === act.ActivityName;
+
+                return (
+                  <button
+                    key={`${act.ActivityName}-${idx}`}
+                    type="button"
+                    onClick={() => scrollToSection(act.ActivityName)}
+                    className={`w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between gap-2 cursor-pointer transition-all ${
+                      status === "error"
+                        ? "bg-rose-50/90 text-rose-700 font-medium"
+                        : isFocused
+                        ? "bg-blue-50 text-blue-700 font-semibold ring-1 ring-blue-200/70"
+                        : "hover:bg-slate-50 text-slate-700"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      {status === "error" ? (
+                        <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                      ) : status === "completed" ? (
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                      ) : status === "active" ? (
+                        <CircleDot className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                      ) : (
+                        <Circle className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+                      )}
+                      <span className="truncate">
+                        {idx + 1}. {act.ActivityName}
+                      </span>
+                    </span>
+                    {sectionErrCount > 0 && (
+                      <span className="px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold shrink-0">
+                        {sectionErrCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </Card>
         </aside>
 
-        {/* All Sections Stacked on One Screen */}
-        <div className="lg:col-span-9 space-y-4">
+        {/* Right Form Preview Cards */}
+        <div className="lg:col-span-9 space-y-3.5">
           {displayedActivities.map((act, idx) => {
             const t = (act.Type || "form").toLowerCase();
             const isCollapsed = Boolean(collapsedMap[act.ActivityName]);
-            const onActivePath = activePathSet.has(act.ActivityName);
             const visibleFields = (act.Fields || []).filter((f) => isFieldVisible(f, values));
             const secId = `sec-${act.ActivityName.replace(/[^A-Za-z0-9_-]/g, "_")}`;
             const sectionErrCount = flattenActivityFields(act.Fields).filter(
               (f) => validationErrors[f.Name]
             ).length;
+            const status = getActivityStatus(act, sectionErrCount);
+
+            const cardBorderClass =
+              status === "error"
+                ? "border-rose-300 ring-1 ring-rose-100"
+                : status === "completed"
+                ? "border-emerald-200/90"
+                : status === "active"
+                ? "border-slate-200/90 hover:border-slate-300"
+                : "border-slate-200/70 opacity-95";
+
+            const badgeStepClass =
+              status === "error"
+                ? "bg-rose-600 text-white"
+                : status === "completed"
+                ? "bg-emerald-600 text-white"
+                : status === "active"
+                ? "bg-blue-600 text-white"
+                : "bg-slate-200 text-slate-600";
 
             return (
               <section
                 id={secId}
                 key={`${act.ActivityName}-${idx}`}
-                className={`bg-white rounded-lg border shadow-xs overflow-hidden scroll-mt-52 ${
-                  sectionErrCount > 0 ? "border-red-300" : "border-slate-200"
-                }`}
+                onFocus={() => setFocusedSection(act.ActivityName)}
+                className={`bg-white rounded-xl border shadow-xs overflow-hidden scroll-mt-44 transition-all ${cardBorderClass}`}
               >
-                {/* Section Header */}
+                {/* Activity Card Header */}
                 <button
                   type="button"
                   onClick={() => toggleCollapse(act.ActivityName)}
-                  className="w-full px-5 py-3.5 bg-slate-50/80 hover:bg-slate-100/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer"
+                  className="w-full px-5 py-3.5 bg-slate-50/70 hover:bg-slate-100/70 border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer transition-colors"
                 >
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-3 min-w-0">
                     {isCollapsed ? (
-                      <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
                     ) : (
-                      <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
+                      <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
                     )}
-                    <span className="w-6 h-6 rounded-full bg-[#1976d2] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                      {idx + 1}
+                    <span
+                      className={`w-6 h-6 rounded-full text-[11px] font-semibold flex items-center justify-center shrink-0 ${badgeStepClass}`}
+                    >
+                      {status === "completed" ? (
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      ) : (
+                        idx + 1
+                      )}
                     </span>
-                    <div>
-                      <h2 className="text-sm font-semibold text-slate-900">{act.ActivityName}</h2>
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-semibold text-slate-900 truncate">
+                        {act.ActivityName}
+                      </h2>
                       {act.Description && (
-                        <p className="text-[11px] text-slate-500">{act.Description}</p>
+                        <p className="text-[11px] text-slate-500 truncate max-w-xl">
+                          {act.Description}
+                        </p>
                       )}
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {sectionErrCount > 0 && (
-                      <span className="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-semibold">
-                        {sectionErrCount} required
-                      </span>
+                    {status === "error" && (
+                      <Badge tone="rose">{sectionErrCount} required</Badge>
                     )}
-                    <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-medium ${
-                        onActivePath
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : "bg-slate-100 text-slate-500"
-                      }`}
-                    >
-                      {onActivePath ? "Active Path" : "Alternate Branch"}
-                    </span>
-                    {act.RoleName && (
-                      <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px]">
-                        {act.RoleName}
-                      </span>
-                    )}
-                    <span className="px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 font-mono text-[10px]">
+                    {status === "completed" && <Badge tone="emerald">Completed</Badge>}
+                    {status === "active" && <Badge tone="blue">Active Path</Badge>}
+                    {status === "pending" && <Badge tone="neutral">Alternate / Pending</Badge>}
+                    {act.RoleName && <Badge tone="amber">{act.RoleName}</Badge>}
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono text-[10px]">
                       {act.Type || "form"}
                     </span>
                   </div>
                 </button>
 
-                {/* Section Body */}
+                {/* Activity Card Body */}
                 {!isCollapsed && (
-                  <div className="p-5 md:p-6 space-y-5">
+                  <div className="p-5 md:p-6 space-y-4">
                     {t === "parcelsearch" ? (
                       <ParcelSearchView activity={act} values={values} onBulkChange={onBulkChange} />
                     ) : t === "required-user" ? (
@@ -498,8 +555,8 @@ export function SingleScreenForm({
                     ) : t === "callworkflow" ? (
                       <CallWorkflowView activity={act} />
                     ) : t === "end" || t === "complete" || t === "optional-complete" ? (
-                      <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded p-4">
-                        Terminal activity: <strong>{act.ActivityName}</strong>
+                      <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-4">
+                        Terminal activity: <strong className="text-slate-900">{act.ActivityName}</strong>
                         {act.Description ? ` — ${act.Description}` : ""}
                       </div>
                     ) : visibleFields.length === 0 ? (
@@ -508,7 +565,11 @@ export function SingleScreenForm({
                       </div>
                     ) : (
                       <div className="space-y-4">
-                        {act.HelpText && <p className="text-xs text-slate-600">{act.HelpText}</p>}
+                        {act.HelpText && (
+                          <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200/70 rounded-lg px-3.5 py-2.5">
+                            {act.HelpText}
+                          </p>
+                        )}
                         {visibleFields.map((field) => (
                           <FormFieldRenderer
                             key={field.Name}
@@ -528,49 +589,38 @@ export function SingleScreenForm({
           })}
 
           {displayedActivities.length === 0 && (
-            <div className="bg-white rounded-lg border border-slate-200 p-10 text-center text-xs text-slate-500">
-              No sections match your current filters. Switch scope to &quot;All&quot; or clear the search filter.
-            </div>
+            <Card className="p-10 text-center text-xs text-slate-500">
+              No sections match your current filters. Switch scope to &quot;All&quot; or clear the
+              search filter.
+            </Card>
           )}
 
           {/* Bottom Action Bar */}
-          <div className="bg-white rounded-lg border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
+          <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => {
                 setValidationErrors({});
                 setValidatedSummary(null);
                 onResetAll();
               }}
-              className="px-4 py-2 rounded bg-[#e0e0e0] hover:bg-[#d5d5d5] text-slate-800 text-xs font-semibold uppercase cursor-pointer"
             >
-              Reset All Fields
-            </button>
+              <RotateCcw className="w-3.5 h-3.5" /> Reset All Fields
+            </Button>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleValidateAll}
-                className="px-4 py-2 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold uppercase cursor-pointer"
-              >
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button variant="outline" size="sm" onClick={handleValidateAll}>
                 Validate Full Form
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenPdfCenter()}
-                className="px-4 py-2 rounded border border-[#1976d2] text-[#1976d2] hover:bg-blue-50 text-xs font-semibold uppercase cursor-pointer"
-              >
+              </Button>
+              <Button variant="subtle-blue" size="sm" onClick={() => onOpenPdfCenter()}>
                 Generate &amp; Preview PDFs
-              </button>
-              <button
-                type="button"
-                onClick={handleSubmitFull}
-                className="px-5 py-2 rounded bg-[#1976d2] hover:bg-[#1565c0] text-white text-xs font-semibold uppercase shadow-xs cursor-pointer"
-              >
+              </Button>
+              <Button variant="primary" size="sm" onClick={handleSubmitFull}>
                 Submit Application
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
         </div>
       </div>
     </div>
