@@ -126,6 +126,7 @@ export function GeoPermitsWorkbench() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [floatingTooltip, setFloatingTooltip] = useState<FloatingTooltipState | null>(null);
   const [filesSectionOpen, setFilesSectionOpen] = useState(true);
+  const [isEditorFullscreen, setIsEditorFullscreen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -191,18 +192,6 @@ export function GeoPermitsWorkbench() {
     });
   }, []);
 
-  // Keyboard shortcut Ctrl+B / Cmd+B to toggle sidebar like VS Code / Linear
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "b") {
-        e.preventDefault();
-        toggleSidebar();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [toggleSidebar]);
-
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 3500);
@@ -212,6 +201,25 @@ export function GeoPermitsWorkbench() {
     () => loadedWorkflows.find((w) => w.id === activeWorkflowId) || loadedWorkflows[0] || null,
     [loadedWorkflows, activeWorkflowId]
   );
+
+  const effectiveEditorFullscreen =
+    isEditorFullscreen &&
+    Boolean(activeWorkflow) &&
+    activeTab === "editor" &&
+    !showDepartmentDirectory;
+
+  // Keyboard shortcut Ctrl+B / Cmd+B to toggle sidebar like VS Code / Linear
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (effectiveEditorFullscreen) return;
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        toggleSidebar();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [toggleSidebar, effectiveEditorFullscreen]);
 
   const activeValues = useMemo(() => {
     if (!activeWorkflow) return {};
@@ -294,6 +302,7 @@ export function GeoPermitsWorkbench() {
         const first = newlyLoaded[0];
         setActiveWorkflowId(first.id);
         setShowDepartmentDirectory(newlyLoaded.length > 1);
+        setIsEditorFullscreen(false);
         setActiveTab(postUploadView);
         showToast(
           newlyLoaded.length === 1
@@ -430,6 +439,7 @@ export function GeoPermitsWorkbench() {
     setShowDepartmentDirectory(false);
     setMobileMenuOpen(false);
     setFloatingTooltip(null);
+    setIsEditorFullscreen(false);
   };
 
   const isSidebarCompact = sidebarCollapsed && !mobileMenuOpen;
@@ -520,7 +530,8 @@ export function GeoPermitsWorkbench() {
       />
 
       {/* Professional Top Navigation Bar (56px) */}
-      <header className="h-14 shrink-0 bg-white dark:bg-[#0c0c0f] border-b border-slate-200/90 dark:border-zinc-800/90 px-3 md:px-4 flex items-center justify-between gap-3 z-30 transition-colors duration-200">
+      {!effectiveEditorFullscreen && (
+        <header className="h-14 shrink-0 bg-white dark:bg-[#0c0c0f] border-b border-slate-200/90 dark:border-zinc-800/90 px-3 md:px-4 flex items-center justify-between gap-3 z-30 transition-colors duration-200">
         {/* Left: Sidebar Toggle + Brand + Active Jurisdiction & Permit */}
         <div className="flex items-center gap-2.5 min-w-0">
           <button
@@ -743,7 +754,8 @@ export function GeoPermitsWorkbench() {
             )}
           </div>
         </div>
-      </header>
+        </header>
+      )}
 
       {/* About Modal */}
       <AboutGeoPermitsModal
@@ -760,7 +772,7 @@ export function GeoPermitsWorkbench() {
       )}
 
       {/* Upload Parse Error Banner */}
-      {uploadError && (
+      {!effectiveEditorFullscreen && uploadError && (
         <div className="shrink-0 bg-rose-50 dark:bg-rose-950/60 border-b border-rose-200 dark:border-rose-500/40 px-4 py-2.5 flex items-center justify-between gap-3 text-[14px] text-rose-800 dark:text-rose-200">
           <div className="flex items-center gap-2.5 min-w-0">
             <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
@@ -777,7 +789,7 @@ export function GeoPermitsWorkbench() {
       )}
 
       {/* Mobile Drawer Backdrop */}
-      {mobileMenuOpen && (
+      {!effectiveEditorFullscreen && mobileMenuOpen && (
         <div
           className="fixed inset-0 top-14 z-30 bg-slate-900/30 dark:bg-black/65 backdrop-blur-[2px] md:hidden"
           onClick={() => setMobileMenuOpen(false)}
@@ -785,7 +797,7 @@ export function GeoPermitsWorkbench() {
       )}
 
       {/* Floating Tooltip for Collapsed Sidebar */}
-      {isSidebarCompact && floatingTooltip && (
+      {!effectiveEditorFullscreen && isSidebarCompact && floatingTooltip && (
         <div
           style={{ top: floatingTooltip.top, left: floatingTooltip.left }}
           className="fixed -translate-y-1/2 z-50 pointer-events-none px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-zinc-800 text-white dark:text-zinc-100 border border-slate-800 dark:border-zinc-700 text-[13px] font-medium shadow-xl whitespace-nowrap animate-field-in"
@@ -796,6 +808,7 @@ export function GeoPermitsWorkbench() {
 
       {/* Body Layout: Collapsible Left Sidebar + Full-Height Main Workspace */}
       <div className="flex-1 min-h-0 flex relative">
+        {!effectiveEditorFullscreen && (
         <aside
           className={`${
             mobileMenuOpen ? "fixed inset-y-14 left-0 z-40 flex shadow-2xl" : "hidden"
@@ -1088,6 +1101,7 @@ export function GeoPermitsWorkbench() {
             </button>
           </div>
         </aside>
+        )}
 
         {/* Main Workspace Canvas */}
         <main
@@ -1376,6 +1390,8 @@ export function GeoPermitsWorkbench() {
               committedJsonText={activeWorkflow.committedJsonText}
               values={activeValues}
               applicationNumber={String(activeValues["APPLICATION_NUMBER"] || "APP-001")}
+              isFullscreen={effectiveEditorFullscreen}
+              onFullscreenChange={setIsEditorFullscreen}
               onChangeField={handleFieldChange}
               onBulkChangeFields={(patch, wfOverride) => updateValues(patch, undefined, wfOverride)}
               onAutoFillAll={(wfOverride) => handleAutoFillAll(wfOverride)}

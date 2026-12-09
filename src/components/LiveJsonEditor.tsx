@@ -68,6 +68,8 @@ interface LiveJsonEditorProps {
   committedJsonText: string;
   values: FormValues;
   applicationNumber: string;
+  isFullscreen?: boolean;
+  onFullscreenChange?: (fullscreen: boolean) => void;
   onChangeField: (name: string, value: FormValue, isManualCalcEdit?: boolean) => void;
   onBulkChangeFields: (patch: FormValues, workflowOverride?: WorkflowDefinition) => void;
   onAutoFillAll: (workflowOverride?: WorkflowDefinition) => void;
@@ -84,6 +86,8 @@ export function LiveJsonEditor({
   committedJsonText,
   values,
   applicationNumber,
+  isFullscreen: controlledFullscreen,
+  onFullscreenChange,
   onChangeField,
   onBulkChangeFields,
   onAutoFillAll,
@@ -108,7 +112,19 @@ export function LiveJsonEditor({
   const [splitMode, setSplitMode] = useState<SplitMode>("split");
   const [formPreviewMode, setFormPreviewMode] = useState<FormPreviewMode>("full");
   const [editorThemeOverride, setEditorThemeOverride] = useState<"light" | "dark" | null>(null);
-  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [internalFullscreen, setInternalFullscreen] = useState<boolean>(false);
+  const isFullscreen = controlledFullscreen ?? internalFullscreen;
+  const setIsFullscreen = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      const resolved = typeof next === "function" ? next(isFullscreen) : next;
+      if (onFullscreenChange) {
+        onFullscreenChange(resolved);
+      } else {
+        setInternalFullscreen(resolved);
+      }
+    },
+    [isFullscreen, onFullscreenChange]
+  );
   const [wordWrap, setWordWrap] = useState<boolean>(false);
   const [showMinimap, setShowMinimap] = useState<boolean>(true);
   const [problemsOpen, setProblemsOpen] = useState<boolean>(false);
@@ -192,7 +208,13 @@ export function LiveJsonEditor({
     const raf = requestAnimationFrame(() => {
       editorRef.current?.layout();
     });
-    return () => cancelAnimationFrame(raf);
+    const timer = setTimeout(() => {
+      editorRef.current?.layout();
+    }, 60);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
   }, [isFullscreen, splitMode, activeTab, problemsOpen]);
 
   // Debounce JSON parsing & validation for smooth large-file editing
@@ -342,11 +364,13 @@ export function LiveJsonEditor({
 
   const jumpToLine = useCallback(
     (line: number, column = 1) => {
-      if (activeTab !== "json") {
-        setActiveTab("json");
-      }
-      if (splitMode === "preview") {
-        setSplitMode("split");
+      if (!isFullscreen) {
+        if (activeTab !== "json") {
+          setActiveTab("json");
+        }
+        if (splitMode === "preview") {
+          setSplitMode("split");
+        }
       }
       setTimeout(() => {
         const editor = editorRef.current;
@@ -356,7 +380,7 @@ export function LiveJsonEditor({
         editor.focus();
       }, 60);
     },
-    [activeTab, splitMode]
+    [isFullscreen, activeTab, splitMode]
   );
 
   const handleEditorMount: OnMount = (editor, monaco) => {
@@ -653,13 +677,19 @@ export function LiveJsonEditor({
           id: "pv-validate",
           label: "Validate JSON & Schema",
           icon: <CheckCircle2 className="w-4 h-4" />,
-          onClick: () => setActiveTab("validation"),
+          onClick: () => {
+            if (isFullscreen) setIsFullscreen(false);
+            setActiveTab("validation");
+          },
         },
         {
           id: "pv-pdfs",
           label: "Preview PDFs",
           icon: <FileText className="w-4 h-4" />,
-          onClick: () => setActiveTab("pdf"),
+          onClick: () => {
+            if (isFullscreen) setIsFullscreen(false);
+            setActiveTab("pdf");
+          },
         },
         {
           id: "pv-reset",
@@ -675,16 +705,37 @@ export function LiveJsonEditor({
   const renderFormPreview = () => {
     if (!lastValidWorkflow) {
       return (
-        <div className="h-full flex items-center justify-center p-6 bg-[#f8fafc] dark:bg-[#09090b]">
-          <Card className="p-8 text-center space-y-2.5 max-w-md">
-            <AlertCircle className="w-9 h-9 text-rose-500 mx-auto" />
-            <div className="text-[17px] font-semibold text-slate-900 dark:text-zinc-100">
-              Waiting for Valid GeoPermits Workflow JSON
+        <div className="h-full min-h-0 flex flex-col bg-[#f8fafc] dark:bg-[#09090b] overflow-hidden">
+          {isFullscreen && (
+            <div className="h-11 shrink-0 bg-white dark:bg-[#111114] border-b border-slate-200 dark:border-zinc-800 px-3.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
+                <span className="text-[14px] font-semibold text-slate-900 dark:text-zinc-100 truncate">
+                  Live Form Preview
+                </span>
+              </div>
+              <Button
+                variant="primary"
+                size="xs"
+                onClick={() => setIsFullscreen(false)}
+                title="Exit Full-Screen Workspace"
+              >
+                <Minimize2 className="w-4 h-4" />
+                <span className="hidden sm:inline">Exit Full Screen</span>
+              </Button>
             </div>
-            <p className="text-[14px] text-slate-500 dark:text-zinc-400">
-              Fix the JSON syntax error in the editor to render the live form preview.
-            </p>
-          </Card>
+          )}
+          <div className="flex-1 flex items-center justify-center p-6">
+            <Card className="p-8 text-center space-y-2.5 max-w-md">
+              <AlertCircle className="w-9 h-9 text-rose-500 mx-auto" />
+              <div className="text-[17px] font-semibold text-slate-900 dark:text-zinc-100">
+                Waiting for Valid GeoPermits Workflow JSON
+              </div>
+              <p className="text-[14px] text-slate-500 dark:text-zinc-400">
+                Fix the JSON syntax error in the editor to render the live form preview.
+              </p>
+            </Card>
+          </div>
         </div>
       );
     }
@@ -704,7 +755,7 @@ export function LiveJsonEditor({
               </Badge>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <SegmentedControl
               size="xs"
               value={formPreviewMode}
@@ -726,6 +777,17 @@ export function LiveJsonEditor({
                 />
               )}
             />
+            {isFullscreen && (
+              <Button
+                variant="primary"
+                size="xs"
+                onClick={() => setIsFullscreen(false)}
+                title="Exit Full-Screen Workspace"
+              >
+                <Minimize2 className="w-4 h-4" />
+                <span className="hidden sm:inline">Exit Full Screen</span>
+              </Button>
+            )}
           </div>
         </div>
 
@@ -742,6 +804,7 @@ export function LiveJsonEditor({
               onResetAll={onResetValues}
               onSubmitApplication={() => onSaveSession("Submitted", lastValidWorkflow)}
               onOpenPdfCenter={(tplName) => {
+                if (isFullscreen) setIsFullscreen(false);
                 if (tplName) setActiveTab("pdf");
                 else onOpenPdfCenter(tplName);
               }}
@@ -766,6 +829,7 @@ export function LiveJsonEditor({
               onSaveExit={() => onSaveSession("In Progress", lastValidWorkflow)}
               onSubmitApplication={() => onSaveSession("Submitted", lastValidWorkflow)}
               onOpenPdfCenter={(tplName) => {
+                if (isFullscreen) setIsFullscreen(false);
                 if (tplName) setActiveTab("pdf");
                 else onOpenPdfCenter(tplName);
               }}
@@ -790,13 +854,71 @@ export function LiveJsonEditor({
               title="Unsaved changes"
             />
           )}
-          <span className="hidden sm:inline text-[13px] font-mono text-slate-500 dark:text-zinc-400">
+          <span
+            className={`${
+              isFullscreen ? "hidden xl:inline" : "hidden sm:inline"
+            } text-[13px] font-mono text-slate-500 dark:text-zinc-400 shrink-0`}
+          >
             {fileStats.lineCount.toLocaleString()} lines · {fileStats.sizeKb} KB
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 text-[13px] text-slate-500 dark:text-zinc-400">
-          <span className="hidden md:inline font-mono">
+        <div className="flex items-center gap-1.5 shrink-0 text-[13px] text-slate-500 dark:text-zinc-400">
+          {isFullscreen && (
+            <>
+              <button
+                type="button"
+                onClick={handleUndo}
+                title="Undo (Ctrl+Z)"
+                aria-label="Undo"
+                className="p-1.5 rounded-md text-slate-600 dark:text-zinc-400 hover:bg-slate-200/70 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-zinc-100 cursor-pointer transition-colors"
+              >
+                <Undo2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleRedo}
+                title="Redo (Ctrl+Y)"
+                aria-label="Redo"
+                className="p-1.5 rounded-md text-slate-600 dark:text-zinc-400 hover:bg-slate-200/70 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-zinc-100 cursor-pointer transition-colors"
+              >
+                <Redo2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleFormatJson}
+                title="Format JSON"
+                aria-label="Format JSON"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[13px] font-medium text-slate-600 dark:text-zinc-400 hover:bg-slate-200/70 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-zinc-100 cursor-pointer transition-colors"
+              >
+                <Code2 className="w-3.5 h-3.5" />
+                <span className="hidden lg:inline">Format</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleTriggerFindReplace}
+                title="Find & Replace (Ctrl+H)"
+                aria-label="Find and Replace"
+                className="p-1.5 rounded-md text-slate-600 dark:text-zinc-400 hover:bg-slate-200/70 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-zinc-100 cursor-pointer transition-colors"
+              >
+                <Search className="w-3.5 h-3.5" />
+              </button>
+              {quickFixes.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveFixProposal(quickFixes[0])}
+                  title={`Quick Fix (${quickFixes.length} available)`}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[12px] font-semibold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30 hover:bg-blue-100 dark:hover:bg-blue-500/25 cursor-pointer transition-colors"
+                >
+                  <Wand2 className="w-3.5 h-3.5" />
+                  <span>{quickFixes.length}</span>
+                </button>
+              )}
+              <span className="h-4 w-px bg-slate-200 dark:bg-zinc-700 mx-0.5" />
+            </>
+          )}
+
+          <span className={`${isFullscreen ? "hidden 2xl:inline" : "hidden md:inline"} font-mono`}>
             {editorFontSize}px
           </span>
           <button
@@ -812,6 +934,19 @@ export function LiveJsonEditor({
             <WrapText className="w-3.5 h-3.5" />
             <span className="hidden md:inline">Wrap</span>
           </button>
+
+          {isFullscreen && (
+            <Button
+              variant={hasUnsavedChanges && validation.validSyntax ? "primary" : "outline"}
+              size="xs"
+              disabled={!hasUnsavedChanges || !validation.validSyntax}
+              onClick={handleCommitChanges}
+              title="Save live JSON changes to active workspace"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>Save</span>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -879,7 +1014,10 @@ export function LiveJsonEditor({
             <div className="flex items-center gap-3">
               <button
                 type="button"
-                onClick={() => setActiveTab("validation")}
+                onClick={() => {
+                  if (isFullscreen) setIsFullscreen(false);
+                  setActiveTab("validation");
+                }}
                 className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer font-medium"
               >
                 Open Full Validation Tab →
@@ -983,13 +1121,14 @@ export function LiveJsonEditor({
   return (
     <div
       className={
-        isFullscreen
+        isFullscreen && !onFullscreenChange
           ? "fixed inset-0 z-50 h-screen w-screen flex flex-col bg-white dark:bg-[#09090b] overflow-hidden"
           : "h-full w-full min-h-0 flex flex-col bg-white dark:bg-[#09090b] overflow-hidden"
       }
     >
-      {/* Clean, Organized IDE Top Toolbar */}
-      <div className="shrink-0 bg-white dark:bg-[#111114] border-b border-slate-200/90 dark:border-zinc-800 transition-colors duration-200">
+      {/* Clean, Organized IDE Top Toolbar — hidden in Full Screen mode */}
+      {!isFullscreen && (
+        <div className="shrink-0 bg-white dark:bg-[#111114] border-b border-slate-200/90 dark:border-zinc-800 transition-colors duration-200">
         {/* Primary Action Strip */}
         <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-3">
           {/* File Identity & Live Sync / Validation Status */}
@@ -1204,11 +1343,24 @@ export function LiveJsonEditor({
             </Button>
           </div>
         </div>
-      </div>
+        </div>
+      )}
 
       {/* Main Content Area by Active Tab — Full Available Height */}
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        {activeTab === "json" && (
+        {isFullscreen ? (
+          <ResizableSplitPane
+            storageKey="geopermits-qa-editor-split"
+            defaultRatio={52}
+            minRatio={25}
+            maxRatio={75}
+            onResizeEnd={() => editorRef.current?.layout()}
+            left={renderMonacoEditorPane()}
+            right={renderFormPreview()}
+          />
+        ) : (
+          <>
+            {activeTab === "json" && (
           <>
             {splitMode === "editor" && (
               <div className="flex-1 min-h-0 flex flex-col">{renderMonacoEditorPane()}</div>
@@ -1373,6 +1525,8 @@ export function LiveJsonEditor({
               )}
             </Card>
           </div>
+        )}
+          </>
         )}
       </div>
 
