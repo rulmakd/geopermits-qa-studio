@@ -125,6 +125,7 @@ export function GeoPermitsWorkbench() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [floatingTooltip, setFloatingTooltip] = useState<FloatingTooltipState | null>(null);
+  const [filesSectionOpen, setFilesSectionOpen] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
 
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -428,10 +429,13 @@ export function GeoPermitsWorkbench() {
     setActiveTab(tab);
     setShowDepartmentDirectory(false);
     setMobileMenuOpen(false);
+    setFloatingTooltip(null);
   };
 
+  const isSidebarCompact = sidebarCollapsed && !mobileMenuOpen;
+
   const showCollapsedTooltip = (el: HTMLElement, label: string) => {
-    if (!sidebarCollapsed) return;
+    if (!isSidebarCompact) return;
     const rect = el.getBoundingClientRect();
     setFloatingTooltip({
       label,
@@ -453,7 +457,10 @@ export function GeoPermitsWorkbench() {
   const isEdgeToEdgeIdeView =
     Boolean(activeWorkflow) &&
     !showDepartmentDirectory &&
-    (activeTab === "editor" || activeTab === "apply");
+    (activeTab === "editor" ||
+      activeTab === "apply" ||
+      activeTab === "fullform" ||
+      activeTab === "pdfs");
 
   const mainPadClass =
     preferences.uiDensity === "compact" ? "p-3 md:p-4" : "p-4 md:p-6";
@@ -643,7 +650,7 @@ export function GeoPermitsWorkbench() {
             {profileMenuOpen && (
               <div
                 role="menu"
-                className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-[#141418] border border-slate-200 dark:border-zinc-800 rounded-2xl shadow-2xl shadow-slate-900/10 dark:shadow-black/60 z-50 p-2 space-y-1.5 animate-field-in"
+                className="absolute right-0 top-full mt-2 w-72 max-h-[calc(100vh-72px)] overflow-y-auto bg-white dark:bg-[#141418] border border-slate-200 dark:border-zinc-800 rounded-2xl shadow-2xl shadow-slate-900/10 dark:shadow-black/60 z-50 p-2 space-y-1.5 animate-field-in"
               >
                 {/* User Identity Card */}
                 <div className="px-3 py-2.5 rounded-xl bg-slate-50/90 dark:bg-zinc-900/80 border border-slate-200/70 dark:border-zinc-800 flex items-center gap-3">
@@ -778,7 +785,7 @@ export function GeoPermitsWorkbench() {
       )}
 
       {/* Floating Tooltip for Collapsed Sidebar */}
-      {sidebarCollapsed && floatingTooltip && (
+      {isSidebarCompact && floatingTooltip && (
         <div
           style={{ top: floatingTooltip.top, left: floatingTooltip.left }}
           className="fixed -translate-y-1/2 z-50 pointer-events-none px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-zinc-800 text-white dark:text-zinc-100 border border-slate-800 dark:border-zinc-700 text-[13px] font-medium shadow-xl whitespace-nowrap animate-field-in"
@@ -793,20 +800,23 @@ export function GeoPermitsWorkbench() {
           className={`${
             mobileMenuOpen ? "fixed inset-y-14 left-0 z-40 flex shadow-2xl" : "hidden"
           } md:flex flex-col shrink-0 bg-white dark:bg-[#0c0c0f] border-r border-slate-200/90 dark:border-zinc-800/90 transition-[width,background-color] duration-200 ease-out ${
-            sidebarCollapsed ? "md:w-[64px]" : "w-72 md:w-[264px]"
+            isSidebarCompact ? "md:w-[64px]" : "w-72 md:w-[264px]"
           }`}
         >
-          <div className="flex-1 min-h-0 flex flex-col p-3 space-y-5 overflow-y-auto overflow-x-hidden">
+          <div
+            onScroll={hideCollapsedTooltip}
+            className="flex-1 min-h-0 flex flex-col p-3 space-y-5 overflow-y-auto overflow-x-hidden"
+          >
             {/* Primary Workspace Focus: Live JSON Editor */}
             <div className="space-y-1">
-              {!sidebarCollapsed && (
+              {!isSidebarCompact && (
                 <div className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   Developer IDE
                 </div>
               )}
               <NavItem
                 active={activeTab === "editor" && !showDepartmentDirectory}
-                collapsed={sidebarCollapsed}
+                collapsed={isSidebarCompact}
                 onClick={() => selectTab("editor")}
                 onHover={(el) => showCollapsedTooltip(el, "Live JSON Editor")}
                 onLeave={hideCollapsedTooltip}
@@ -818,14 +828,14 @@ export function GeoPermitsWorkbench() {
 
             {/* Group 1: Permit & Application Forms */}
             <div className="space-y-1">
-              {!sidebarCollapsed && (
+              {!isSidebarCompact && (
                 <div className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   Workflow &amp; Forms
                 </div>
               )}
               <NavItem
                 active={activeTab === "apply" && !showDepartmentDirectory}
-                collapsed={sidebarCollapsed}
+                collapsed={isSidebarCompact}
                 onClick={() => selectTab("apply")}
                 onHover={(el) => showCollapsedTooltip(el, "Apply for Permit (Stepper)")}
                 onLeave={hideCollapsedTooltip}
@@ -834,16 +844,16 @@ export function GeoPermitsWorkbench() {
               />
               <NavItem
                 active={activeTab === "fullform" && !showDepartmentDirectory}
-                collapsed={sidebarCollapsed}
+                collapsed={isSidebarCompact}
                 onClick={() => selectTab("fullform")}
-                onHover={(el) => showCollapsedTooltip(el, "Full Form")}
+                onHover={(el) => showCollapsedTooltip(el, "Permit Form")}
                 onLeave={hideCollapsedTooltip}
                 icon={<LayoutList className="w-[18px] h-[18px]" />}
-                label="Full Form"
+                label="Permit Form"
               />
               <NavItem
                 active={activeTab === "applications" && !showDepartmentDirectory}
-                collapsed={sidebarCollapsed}
+                collapsed={isSidebarCompact}
                 onClick={() => selectTab("applications")}
                 onHover={(el) =>
                   showCollapsedTooltip(
@@ -860,14 +870,14 @@ export function GeoPermitsWorkbench() {
 
             {/* Group 2: QA Inspection & Output */}
             <div className="space-y-1">
-              {!sidebarCollapsed && (
+              {!isSidebarCompact && (
                 <div className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   QA &amp; Inspection
                 </div>
               )}
               <NavItem
                 active={activeTab === "pdfs" && !showDepartmentDirectory}
-                collapsed={sidebarCollapsed}
+                collapsed={isSidebarCompact}
                 onClick={() => selectTab("pdfs")}
                 onHover={(el) =>
                   showCollapsedTooltip(
@@ -882,7 +892,7 @@ export function GeoPermitsWorkbench() {
               />
               <NavItem
                 active={activeTab === "diagnostics" && !showDepartmentDirectory}
-                collapsed={sidebarCollapsed}
+                collapsed={isSidebarCompact}
                 onClick={() => selectTab("diagnostics")}
                 onHover={(el) =>
                   showCollapsedTooltip(
@@ -900,7 +910,7 @@ export function GeoPermitsWorkbench() {
               />
               <NavItem
                 active={activeTab === "map" && !showDepartmentDirectory}
-                collapsed={sidebarCollapsed}
+                collapsed={isSidebarCompact}
                 onClick={() => selectTab("map")}
                 onHover={(el) => showCollapsedTooltip(el, "Workflow Map")}
                 onLeave={hideCollapsedTooltip}
@@ -909,7 +919,7 @@ export function GeoPermitsWorkbench() {
               />
               <NavItem
                 active={activeTab === "testdata" && !showDepartmentDirectory}
-                collapsed={sidebarCollapsed}
+                collapsed={isSidebarCompact}
                 onClick={() => selectTab("testdata")}
                 onHover={(el) => showCollapsedTooltip(el, "Test Data & State")}
                 onLeave={hideCollapsedTooltip}
@@ -921,16 +931,26 @@ export function GeoPermitsWorkbench() {
             {/* Uploaded JSON Files Explorer */}
             {loadedWorkflows.length > 0 && (
               <div className="pt-3.5 border-t border-slate-200/80 dark:border-zinc-800 space-y-1.5">
-                {!sidebarCollapsed ? (
+                {!isSidebarCompact ? (
                   <div className="px-2.5 flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setFilesSectionOpen((v) => !v)}
+                      className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <ChevronRight
+                        className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                          filesSectionOpen ? "rotate-90" : ""
+                        }`}
+                      />
                       <Layers className="w-3.5 h-3.5" /> Files ({loadedWorkflows.length})
-                    </span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
                         setShowDepartmentDirectory(true);
                         setMobileMenuOpen(false);
+                        setFloatingTooltip(null);
                       }}
                       className="text-[12px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                     >
@@ -940,7 +960,10 @@ export function GeoPermitsWorkbench() {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setShowDepartmentDirectory(true)}
+                    onClick={() => {
+                      setShowDepartmentDirectory(true);
+                      setFloatingTooltip(null);
+                    }}
                     onMouseEnter={(e) => showCollapsedTooltip(e.currentTarget, "Department Directory")}
                     onMouseLeave={hideCollapsedTooltip}
                     aria-label="Department Directory"
@@ -950,82 +973,85 @@ export function GeoPermitsWorkbench() {
                   </button>
                 )}
 
-                <div className="space-y-1 max-h-56 overflow-y-auto">
-                  {loadedWorkflows.map((wf) => {
-                    const isSel = wf.id === activeWorkflow?.id;
-                    return (
-                      <div
-                        key={wf.id}
-                        onMouseEnter={(e) =>
-                          showCollapsedTooltip(
-                            e.currentTarget,
-                            `${wf.fileName} (${wf.definition.Activities.length} steps)`
-                          )
-                        }
-                        onMouseLeave={hideCollapsedTooltip}
-                        onClick={() => {
-                          setActiveWorkflowId(wf.id);
-                          setShowDepartmentDirectory(false);
-                          setMobileMenuOpen(false);
-                        }}
-                        className={`group flex items-center ${
-                          sidebarCollapsed ? "justify-center px-2 py-2.5" : "justify-between px-2.5 py-2"
-                        } gap-2 rounded-lg cursor-pointer transition-all ${
-                          isSel
-                            ? "bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-medium ring-1 ring-blue-200/80 dark:ring-blue-500/30"
-                            : "text-slate-700 dark:text-zinc-300 hover:bg-slate-100/80 dark:hover:bg-zinc-800/70"
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <FileJson2
-                            className={`w-4 h-4 shrink-0 ${
-                              isSel ? "text-blue-600 dark:text-blue-400" : "text-slate-400 dark:text-zinc-500"
-                            }`}
-                          />
-                          {!sidebarCollapsed && (
-                            <div className="min-w-0">
-                              <div className="truncate leading-tight text-[13px] font-medium">
-                                {wf.fileName}
+                {(isSidebarCompact || filesSectionOpen) && (
+                  <div className="space-y-1 max-h-56 overflow-y-auto">
+                    {loadedWorkflows.map((wf) => {
+                      const isSel = wf.id === activeWorkflow?.id;
+                      return (
+                        <div
+                          key={wf.id}
+                          onMouseEnter={(e) =>
+                            showCollapsedTooltip(
+                              e.currentTarget,
+                              `${wf.fileName} (${wf.definition.Activities.length} steps)`
+                            )
+                          }
+                          onMouseLeave={hideCollapsedTooltip}
+                          onClick={() => {
+                            setActiveWorkflowId(wf.id);
+                            setShowDepartmentDirectory(false);
+                            setMobileMenuOpen(false);
+                            setFloatingTooltip(null);
+                          }}
+                          className={`group flex items-center ${
+                            isSidebarCompact ? "justify-center px-2 py-2.5" : "justify-between px-2.5 py-2"
+                          } gap-2 rounded-lg cursor-pointer transition-all ${
+                            isSel
+                              ? "bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-medium ring-1 ring-blue-200/80 dark:ring-blue-500/30"
+                              : "text-slate-700 dark:text-zinc-300 hover:bg-slate-100/80 dark:hover:bg-zinc-800/70"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <FileJson2
+                              className={`w-4 h-4 shrink-0 ${
+                                isSel ? "text-blue-600 dark:text-blue-400" : "text-slate-400 dark:text-zinc-500"
+                              }`}
+                            />
+                            {!isSidebarCompact && (
+                              <div className="min-w-0">
+                                <div className="truncate leading-tight text-[13px] font-medium">
+                                  {wf.fileName}
+                                </div>
+                                <div className="text-[12px] text-slate-500 dark:text-zinc-400 truncate">
+                                  {wf.definition.Activities.length} steps
+                                </div>
                               </div>
-                              <div className="text-[12px] text-slate-500 dark:text-zinc-400 truncate">
-                                {wf.definition.Activities.length} steps
-                              </div>
-                            </div>
+                            )}
+                          </div>
+                          {!isSidebarCompact && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setLoadedWorkflows((prev) => prev.filter((item) => item.id !== wf.id));
+                                if (activeWorkflowId === wf.id) {
+                                  setActiveWorkflowId(null);
+                                }
+                              }}
+                              className="opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 p-1 rounded-md text-slate-400 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-all cursor-pointer shrink-0"
+                              title="Remove uploaded JSON"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           )}
                         </div>
-                        {!sidebarCollapsed && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setLoadedWorkflows((prev) => prev.filter((item) => item.id !== wf.id));
-                              if (activeWorkflowId === wf.id) {
-                                setActiveWorkflowId(null);
-                              }
-                            }}
-                            className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-slate-400 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-all cursor-pointer shrink-0"
-                            title="Remove uploaded JSON"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
             {/* Preferences / Settings Section pushed toward bottom */}
             <div className="mt-auto pt-3 border-t border-slate-200/80 dark:border-zinc-800 space-y-1">
-              {!sidebarCollapsed && (
+              {!isSidebarCompact && (
                 <div className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   Workspace
                 </div>
               )}
               <NavItem
                 active={activeTab === "settings" && !showDepartmentDirectory}
-                collapsed={sidebarCollapsed}
+                collapsed={isSidebarCompact}
                 onClick={() => selectTab("settings")}
                 onHover={(el) => showCollapsedTooltip(el, "Settings & Preferences")}
                 onLeave={hideCollapsedTooltip}
@@ -1037,7 +1063,7 @@ export function GeoPermitsWorkbench() {
 
           {/* Desktop Sidebar Collapse Toggle Footer */}
           <div className="hidden md:flex items-center justify-between px-3 py-2.5 border-t border-slate-200/80 dark:border-zinc-800 shrink-0 bg-slate-50/50 dark:bg-[#09090b]">
-            {!sidebarCollapsed && (
+            {!isSidebarCompact && (
               <span className="text-[12px] text-slate-500 dark:text-zinc-500 font-medium">
                 Press <kbd className="font-mono text-[11px] bg-slate-200/70 dark:bg-zinc-800 px-1.5 py-0.5 rounded">Ctrl+B</kbd>
               </span>
@@ -1045,11 +1071,13 @@ export function GeoPermitsWorkbench() {
             <button
               type="button"
               onClick={toggleSidebar}
-              onMouseEnter={(e) => showCollapsedTooltip(e.currentTarget, "Expand sidebar (Ctrl+B)")}
+              onMouseEnter={(e) =>
+                showCollapsedTooltip(e.currentTarget, "Expand sidebar (Ctrl+B)")
+              }
               onMouseLeave={hideCollapsedTooltip}
               title={sidebarCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
               className={`p-1.5 rounded-lg text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-200/70 dark:hover:bg-zinc-800 transition-colors cursor-pointer ${
-                sidebarCollapsed ? "mx-auto" : ""
+                isSidebarCompact ? "mx-auto" : ""
               }`}
             >
               {sidebarCollapsed ? (
@@ -1145,7 +1173,7 @@ export function GeoPermitsWorkbench() {
                     onChange={setPostUploadView}
                     options={[
                       { value: "editor", label: "Live JSON Editor (Split)" },
-                      { value: "fullform", label: "Full Form" },
+                      { value: "fullform", label: "Permit Form" },
                       { value: "apply", label: "Step-by-Step" },
                     ]}
                   />
@@ -1211,7 +1239,7 @@ export function GeoPermitsWorkbench() {
                       Department Applications Directory
                     </h2>
                     <p className="text-[14px] text-slate-600 dark:text-zinc-400">
-                      Select an uploaded workflow JSON to open in the Live JSON Editor, Full Form,
+                      Select an uploaded workflow JSON to open in the Live JSON Editor, Permit Form,
                       or Step-by-Step Simulator.
                     </p>
                   </div>
@@ -1275,7 +1303,7 @@ export function GeoPermitsWorkbench() {
                               setActiveTab("fullform");
                             }}
                           >
-                            Full Form
+                            Permit Form
                           </Button>
                           <Button
                             variant="outline"

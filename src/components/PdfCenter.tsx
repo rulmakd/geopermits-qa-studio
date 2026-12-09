@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -66,8 +66,11 @@ export function PdfCenter({
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const [imageAudits, setImageAudits] = useState<ImageAuditResult[]>([]);
+  const [measuredSheetHeight, setMeasuredSheetHeight] = useState<number | null>(null);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const deskRef = useRef<HTMLDivElement | null>(null);
+  const wheelCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (initialTemplateName && templates.some((t) => t.ActivityName === initialTemplateName)) {
@@ -142,6 +145,8 @@ export function PdfCenter({
     return orientation === "portrait" ? base : { w: base.h, h: base.w };
   }, [pageSize, orientation]);
 
+  const effectiveSheetHeight = Math.max(paperDims.h, measuredSheetHeight ?? 0);
+
   // Build srcDoc with optional margin/page-break guide CSS & print layout rules
   const previewSrcDoc = useMemo(() => {
     const printCss = `<style data-qa-print>@page{size:${pageSize} ${orientation};margin:10mm}</style>`;
@@ -169,6 +174,61 @@ export function PdfCenter({
     }
     return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:${pageSize} ${orientation};margin:10mm}body{font-family:Arial,Helvetica,sans-serif;margin:10mm;color:#111}</style>${guideCss}</head><body>${renderedHtml}</body></html>`;
   }, [renderedHtml, showGuides, pageSize, orientation]);
+
+  useEffect(() => {
+    setMeasuredSheetHeight(null);
+  }, [selectedName, pageSize, orientation, previewSrcDoc]);
+
+  useEffect(() => {
+    return () => {
+      wheelCleanupRef.current?.();
+      wheelCleanupRef.current = null;
+    };
+  }, []);
+
+  const syncIframeLayoutAndWheel = useCallback(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    try {
+      const doc = iframe.contentDocument;
+      const win = iframe.contentWindow;
+      if (doc) {
+        const measure = () => {
+          const h = Math.max(
+            paperDims.h,
+            doc.documentElement?.scrollHeight || 0,
+            doc.body?.scrollHeight || 0
+          );
+          if (h > 0) setMeasuredSheetHeight(h);
+        };
+        measure();
+        setTimeout(measure, 120);
+        setTimeout(measure, 400);
+      }
+      if (win) {
+        wheelCleanupRef.current?.();
+        const onWheel = (e: WheelEvent) => {
+          if (e.ctrlKey || e.metaKey || !deskRef.current) return;
+          e.preventDefault();
+          deskRef.current.scrollBy({
+            top: e.deltaY,
+            left: e.deltaX,
+            behavior: "auto",
+          });
+        };
+        win.addEventListener("wheel", onWheel, { passive: false });
+        wheelCleanupRef.current = () => {
+          try {
+            win.removeEventListener("wheel", onWheel);
+          } catch {
+            // Ignore detached window errors
+          }
+        };
+      }
+    } catch {
+      // Ignore cross-origin edge cases
+    }
+  }, [paperDims.h]);
 
   const handlePrintPdf = () => {
     setExportNotice(null);
@@ -304,40 +364,44 @@ export function PdfCenter({
 
   if (templates.length === 0) {
     return (
-      <Card className="p-12 text-center space-y-3 max-w-2xl mx-auto">
-        <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 flex items-center justify-center mx-auto">
-          <FileText className="w-6 h-6" />
-        </div>
-        <h3 className="text-[18px] font-semibold text-slate-900 dark:text-zinc-100">
-          No PDF Templates Found
-        </h3>
-        <p className="text-[14px] text-slate-500 dark:text-zinc-400 max-w-md mx-auto">
-          This uploaded workflow JSON does not contain any activities with{" "}
-          <code className="font-mono bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
-            MigrationHTMLTemplate
-          </code>
-          .
-        </p>
-      </Card>
+      <div className="h-full overflow-y-auto p-6 flex items-center justify-center">
+        <Card className="p-12 text-center space-y-3 max-w-2xl w-full">
+          <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 flex items-center justify-center mx-auto">
+            <FileText className="w-6 h-6" />
+          </div>
+          <h3 className="text-[18px] font-semibold text-slate-900 dark:text-zinc-100">
+            No PDF Templates Found
+          </h3>
+          <p className="text-[14px] text-slate-500 dark:text-zinc-400 max-w-md mx-auto">
+            This uploaded workflow JSON does not contain any activities with{" "}
+            <code className="font-mono bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
+              MigrationHTMLTemplate
+            </code>
+            .
+          </p>
+        </Card>
+      </div>
     );
   }
 
   return (
-    <div className="max-w-7xl w-full mx-auto space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="h-full min-h-0 flex flex-col overflow-hidden bg-[#f8fafc] dark:bg-[#09090b]">
+      {/* Pinned Top Header */}
+      <div className="shrink-0 bg-white dark:bg-[#111114] border-b border-slate-200 dark:border-zinc-800 px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[22px] sm:text-[24px] font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
             PDF Center
           </h1>
-          <p className="text-[14px] text-slate-600 dark:text-zinc-400 mt-0.5">
+          <p className="text-[14px] text-slate-600 dark:text-zinc-400">
             Inspect live A4/Letter rendered templates, token mapping, margins, and export PDFs.
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      {/* Full-Height Split Layout: Scrollable Left Rail + Scrollable Document Preview */}
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
       {/* Left Rail: Document Thumbnails & Template Validation */}
-      <div className="lg:col-span-3 space-y-4">
+      <aside className="w-full lg:w-80 xl:w-96 shrink-0 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#0c0c0f] overflow-y-auto p-4 space-y-4 max-h-[260px] lg:max-h-none">
         <Card className="p-4 space-y-3.5">
           <div className="flex items-center justify-between">
             <h3 className="text-[12px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
@@ -352,7 +416,7 @@ export function PdfCenter({
             </button>
           </div>
 
-          <div className="space-y-2 max-h-[520px] overflow-y-auto pr-0.5">
+          <div className="space-y-2 pr-0.5">
             {templates.map((tpl) => {
               const isSel = tpl.ActivityName === activeTemplate?.ActivityName;
               const tplHtml = editedTemplates[tpl.ActivityName] ?? tpl.MigrationHTMLTemplate ?? "";
@@ -507,12 +571,12 @@ export function PdfCenter({
             </div>
           )}
         </Card>
-      </div>
+      </aside>
 
       {/* Main Document Preview & Inspector */}
-      <div className="lg:col-span-9 space-y-4">
-        {/* Document Toolbar */}
-        <Card className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden p-4 gap-3">
+        {/* Pinned Document Toolbar */}
+        <Card className="shrink-0 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <SegmentedControl
               size="xs"
@@ -631,13 +695,13 @@ export function PdfCenter({
         </Card>
 
         {exportNotice && (
-          <div className="bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/35 rounded-xl px-4 py-3 text-[14px] text-amber-900 dark:text-amber-200">
+          <div className="shrink-0 bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/35 rounded-xl px-4 py-2.5 text-[14px] text-amber-900 dark:text-amber-200">
             {exportNotice}
           </div>
         )}
 
         {missingTokens.length > 0 && (
-          <div className="bg-amber-50/90 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/35 rounded-xl px-4 py-3 text-[14px] text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+          <div className="shrink-0 bg-amber-50/90 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/35 rounded-xl px-4 py-2.5 text-[14px] text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
             <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
               <strong>{missingTokens.length} unmapped placeholder(s) in this PDF:</strong>{" "}
@@ -650,8 +714,11 @@ export function PdfCenter({
 
         {/* A4 / Letter Document Preview — Dark Desk Surrounding White Document Sheet */}
         {viewMode === "preview" && (
-          <div className="bg-paper-desk border border-slate-200/90 dark:border-zinc-800 rounded-xl p-6 md:p-8 overflow-auto min-h-[660px] flex flex-col items-center gap-3">
-            <div className="flex items-center gap-2 text-[13px] font-medium text-slate-600 dark:text-zinc-200 bg-white/90 dark:bg-zinc-900/95 backdrop-blur-xs border border-slate-200/80 dark:border-zinc-700 px-3.5 py-1 rounded-full shadow-2xs">
+          <div
+            ref={deskRef}
+            className="flex-1 min-h-0 bg-paper-desk border border-slate-200/90 dark:border-zinc-800 rounded-xl p-6 md:p-8 overflow-auto flex flex-col items-center gap-3"
+          >
+            <div className="shrink-0 flex items-center gap-2 text-[13px] font-medium text-slate-600 dark:text-zinc-200 bg-white/90 dark:bg-zinc-900/95 backdrop-blur-xs border border-slate-200/80 dark:border-zinc-700 px-3.5 py-1 rounded-full shadow-2xs">
               <span>{docName}</span>
               <span>·</span>
               <span>
@@ -664,14 +731,14 @@ export function PdfCenter({
             <div
               style={{
                 width: `${(paperDims.w * zoom) / 100}px`,
-                minHeight: `${(paperDims.h * zoom) / 100}px`,
+                height: `${(effectiveSheetHeight * zoom) / 100}px`,
               }}
-              className="relative"
+              className="relative shrink-0"
             >
               <div
                 style={{
                   width: `${paperDims.w}px`,
-                  height: `${paperDims.h}px`,
+                  height: `${effectiveSheetHeight}px`,
                   transform: `scale(${zoom / 100})`,
                   transformOrigin: "top left",
                 }}
@@ -681,6 +748,8 @@ export function PdfCenter({
                   ref={iframeRef}
                   title={`pdf-sheet-${activeTemplate?.ActivityName}`}
                   srcDoc={previewSrcDoc}
+                  onLoad={syncIframeLayoutAndWheel}
+                  scrolling="no"
                   className="w-full h-full border-0 bg-white"
                 />
               </div>
@@ -690,8 +759,8 @@ export function PdfCenter({
 
         {/* Token Validation Table */}
         {viewMode === "tokens" && (
-          <Card className="overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 flex flex-wrap items-center justify-between gap-2">
+          <Card className="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div className="shrink-0 px-5 py-3.5 border-b border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 flex flex-wrap items-center justify-between gap-2">
               <div className="text-[15px] font-semibold text-slate-900 dark:text-zinc-100">
                 Template Variable Mapping ({Object.keys(resolvedTokens).length} tokens)
               </div>
@@ -699,9 +768,9 @@ export function PdfCenter({
                 <Sparkles className="w-3.5 h-3.5" /> Populate Sample Data
               </Button>
             </div>
-            <div className="overflow-x-auto">
+            <div className="flex-1 min-h-0 overflow-auto">
               <table className="w-full text-[14px] text-left border-collapse">
-                <thead className="bg-slate-50 dark:bg-zinc-900/70 text-slate-500 dark:text-zinc-400 border-b border-slate-200/80 dark:border-zinc-800 text-[12px] uppercase tracking-wider font-semibold">
+                <thead className="bg-slate-50 dark:bg-zinc-900/70 text-slate-500 dark:text-zinc-400 border-b border-slate-200/80 dark:border-zinc-800 text-[12px] uppercase tracking-wider font-semibold sticky top-0 z-10">
                   <tr>
                     <th className="py-3 px-5">Token</th>
                     <th className="py-3 px-5">Status</th>
@@ -742,8 +811,8 @@ export function PdfCenter({
 
         {/* Source Editor */}
         {viewMode === "source" && activeTemplate && (
-          <Card className="overflow-hidden">
-            <div className="px-5 py-3 border-b border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 flex flex-wrap items-center justify-between gap-2">
+          <Card className="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div className="shrink-0 px-5 py-3 border-b border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 flex flex-wrap items-center justify-between gap-2">
               <span className="text-[15px] font-semibold text-slate-900 dark:text-zinc-100 flex items-center gap-2">
                 <Maximize2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 Live MigrationHTMLTemplate Editor
@@ -772,9 +841,8 @@ export function PdfCenter({
                   [activeTemplate.ActivityName]: e.target.value,
                 }))
               }
-              rows={24}
               spellCheck={false}
-              className="w-full p-4 font-mono text-[14px] leading-relaxed text-slate-800 dark:text-zinc-100 bg-slate-50/50 dark:bg-[#09090b] outline-none resize-y"
+              className="flex-1 min-h-0 w-full p-4 font-mono text-[14px] leading-relaxed text-slate-800 dark:text-zinc-100 bg-slate-50/50 dark:bg-[#09090b] outline-none resize-none overflow-auto"
             />
           </Card>
         )}

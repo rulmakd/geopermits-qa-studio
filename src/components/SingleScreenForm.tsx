@@ -233,10 +233,12 @@ export function SingleScreenForm({
     setFocusedSection(activityName);
     setCollapsedMap((prev) => ({ ...prev, [activityName]: false }));
     const id = `sec-${activityName.replace(/[^A-Za-z0-9_-]/g, "_")}`;
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
   };
 
   const toolbarContent = (
@@ -682,72 +684,39 @@ export function SingleScreenForm({
     </>
   );
 
-  // Embedded IDE Preview Mode
-  if (embedded) {
-    return (
-      <div className="h-full min-h-0 flex flex-col overflow-hidden bg-[#f8fafc] dark:bg-[#09090b]">
-        <div className="shrink-0 bg-white dark:bg-[#111114] border-b border-slate-200 dark:border-zinc-800 px-3.5 py-2.5">
-          {toolbarContent}
-        </div>
-
-        <div className="flex-1 min-h-0 flex relative overflow-hidden">
-          {activityNavOpen && (
-            <aside className="w-60 sm:w-64 shrink-0 border-r border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0c0c0f] flex flex-col min-h-0">
-              <div className="px-3 py-2.5 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between shrink-0">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
-                  Activity Navigation
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActivityNavOpen(false)}
-                  title="Collapse activity navigation"
-                  className="p-1 rounded text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="flex-1 min-h-0 overflow-y-auto p-2">{navListContent}</div>
-            </aside>
-          )}
-
-          <div className="flex-1 min-w-0 min-h-0 overflow-y-auto p-4 space-y-4">
-            {formSectionsContent}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Standalone Full Form Tab Mode
+  // Unified Edge-to-Edge Layout (Embedded IDE Preview & Standalone Permit Form)
   return (
-    <div className="max-w-7xl w-full mx-auto space-y-4">
-      <Card className="p-4 sticky top-0 z-20 bg-white/95 dark:bg-[#111114]/95 backdrop-blur-md">
-        {toolbarContent}
-      </Card>
+    <div className="h-full min-h-0 flex flex-col overflow-hidden bg-[#f8fafc] dark:bg-[#09090b]">
+      <div className="shrink-0 bg-white dark:bg-[#111114] border-b border-slate-200 dark:border-zinc-800 px-4 py-3">
+        <div className={embedded ? "" : "max-w-7xl mx-auto"}>{toolbarContent}</div>
+      </div>
 
-      <div className="flex flex-col lg:flex-row gap-4 items-start">
+      <div className="flex-1 min-h-0 flex flex-col md:flex-row relative overflow-hidden">
         {activityNavOpen && (
-          <aside className="w-full lg:w-68 shrink-0 lg:sticky lg:top-[124px]">
-            <Card className="p-3 space-y-2">
-              <div className="px-1.5 pb-2 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
-                  Activity Navigation ({displayedActivities.length})
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActivityNavOpen(false)}
-                  title="Collapse activity navigation"
-                  className="p-1 rounded text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
-                >
-                  <PanelLeftClose className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="max-h-[calc(100vh-240px)] overflow-y-auto">{navListContent}</div>
-            </Card>
+          <aside className="w-full md:w-64 lg:w-72 shrink-0 border-b md:border-b-0 md:border-r border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0c0c0f] flex flex-col max-h-[220px] md:max-h-none min-h-0">
+            <div className="px-3.5 py-2.5 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between shrink-0">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                Activity Navigation ({displayedActivities.length})
+              </span>
+              <button
+                type="button"
+                onClick={() => setActivityNavOpen(false)}
+                title="Hide activity navigation"
+                aria-label="Hide activity navigation"
+                className="p-1 rounded-md text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex-1 min-h-0 overflow-y-auto p-2.5">{navListContent}</div>
           </aside>
         )}
 
-        <div className="flex-1 min-w-0 w-full space-y-4">{formSectionsContent}</div>
+        <div className="flex-1 min-w-0 min-h-0 overflow-y-auto p-4 md:p-6">
+          <div className={embedded ? "space-y-4" : "max-w-4xl mx-auto space-y-4"}>
+            {formSectionsContent}
+          </div>
+        </div>
       </div>
     </div>
   );

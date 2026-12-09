@@ -66,7 +66,7 @@ export function DropdownMenu({
           role="menu"
           className={`absolute top-full mt-1.5 ${
             align === "right" ? "right-0" : "left-0"
-          } ${widthClass} bg-white dark:bg-[#141418] border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xl shadow-slate-900/10 dark:shadow-black/50 z-50 p-1.5 animate-field-in`}
+          } ${widthClass} max-h-[min(75vh,480px)] overflow-y-auto bg-white dark:bg-[#141418] border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xl shadow-slate-900/10 dark:shadow-black/50 z-50 p-1.5 animate-field-in`}
         >
           {sections.map((section, sIdx) => (
             <div

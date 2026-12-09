@@ -96,7 +96,11 @@ export const MOCK_CONTRACTORS: MockContractor[] = [
     CITY: "Northampton",
     STATE: "MA",
     ZIP: "01060",
-    TYPES: ["Licensed Construction Supervisor (CSL)", "General Contractor", "Home Improvement Contractor"],
+    TYPES: [
+      "Licensed Construction Supervisor (CSL)",
+      "General Contractor",
+      "Home Improvement Contractor",
+    ],
   },
   {
     id: "ctr-2",
@@ -110,7 +114,11 @@ export const MOCK_CONTRACTORS: MockContractor[] = [
     CITY: "Springfield",
     STATE: "MA",
     ZIP: "01103",
-    TYPES: ["Master Electrician", "Journeyman Electrician", "Electrical Contractor"],
+    TYPES: [
+      "Master Electrician",
+      "Journeyman Electrician",
+      "Electrical Contractor",
+    ],
   },
   {
     id: "ctr-3",
@@ -129,19 +137,21 @@ export const MOCK_CONTRACTORS: MockContractor[] = [
 ];
 
 export const DEFAULT_APPLICANT_PROFILE = {
-  APPLICANT_FULL_NAME: "Rahul Mahakud",
-  APPLICANT_FIRST_NAME: "Rahul",
-  APPLICANT_LAST_NAME: "Mahakud",
-  APPLICANT_STREET_ADDRESS: "New Town, Action Area II",
-  APPLICANT_CITY: "Kolkata",
-  APPLICANT_STATE: "West Bengal",
-  APPLICANT_ZIP: "700156",
+  APPLICANT_FULL_NAME: "Michael Anderson",
+  APPLICANT_FIRST_NAME: "Michael",
+  APPLICANT_LAST_NAME: "Anderson",
+  APPLICANT_STREET_ADDRESS: "2458 Maple Avenue",
+  APPLICANT_CITY: "Austin",
+  APPLICANT_STATE: "Texas",
+  APPLICANT_ZIP: "78701",
   APPLICANT_PHONE_NUMBER: "555-555-5555",
-  APPLICANT_EMAIL_ADDRESS: "rahulmahakud@mayking.in",
-  APPLICANT_USERNAME: "rahulmahakud",
+  APPLICANT_EMAIL_ADDRESS: "michael.anderson@example.com",
+  APPLICANT_USERNAME: "michaelanderson",
 };
 
-export function createPlaceholderSignatureDataUrl(name = "Authorized Signature"): string {
+export function createPlaceholderSignatureDataUrl(
+  name = "Authorized Signature",
+): string {
   const safe = name.replace(/[<>&"']/g, "");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 240 60">
     <rect width="240" height="60" fill="transparent"/>

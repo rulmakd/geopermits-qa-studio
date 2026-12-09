@@ -710,7 +710,7 @@ export function LiveJsonEditor({
               value={formPreviewMode}
               onChange={setFormPreviewMode}
               options={[
-                { value: "full", label: "Full Form" },
+                { value: "full", label: "Permit Form" },
                 { value: "wizard", label: "Step-by-Step" },
               ]}
             />

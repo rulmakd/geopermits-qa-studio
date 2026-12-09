@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Editor, { loader } from "@monaco-editor/react";
 import {
   AlertTriangle,
@@ -57,8 +57,11 @@ export function LivePdfHtmlEditor({
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const [justSynced, setJustSynced] = useState(false);
+  const [measuredSheetHeight, setMeasuredSheetHeight] = useState<number | null>(null);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const deskRef = useRef<HTMLDivElement | null>(null);
+  const wheelCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (!templates.some((t) => t.ActivityName === selectedName) && templates[0]) {
@@ -95,6 +98,8 @@ export function LivePdfHtmlEditor({
     return orientation === "portrait" ? base : { w: base.h, h: base.w };
   }, [pageSize, orientation]);
 
+  const effectiveSheetHeight = Math.max(paperDims.h, measuredSheetHeight ?? 0);
+
   const previewSrcDoc = useMemo(() => {
     const printCss = `<style data-qa-print>@page{size:${pageSize} ${orientation};margin:10mm}</style>`;
     const guideCss = showGuides
@@ -121,6 +126,61 @@ export function LivePdfHtmlEditor({
     }
     return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:${pageSize} ${orientation};margin:10mm}body{font-family:Arial,Helvetica,sans-serif;margin:10mm;color:#111}</style>${guideCss}</head><body>${renderedHtml}</body></html>`;
   }, [renderedHtml, showGuides, pageSize, orientation]);
+
+  useEffect(() => {
+    setMeasuredSheetHeight(null);
+  }, [selectedName, pageSize, orientation, previewSrcDoc]);
+
+  useEffect(() => {
+    return () => {
+      wheelCleanupRef.current?.();
+      wheelCleanupRef.current = null;
+    };
+  }, []);
+
+  const syncIframeLayoutAndWheel = useCallback(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    try {
+      const doc = iframe.contentDocument;
+      const win = iframe.contentWindow;
+      if (doc) {
+        const measure = () => {
+          const h = Math.max(
+            paperDims.h,
+            doc.documentElement?.scrollHeight || 0,
+            doc.body?.scrollHeight || 0
+          );
+          if (h > 0) setMeasuredSheetHeight(h);
+        };
+        measure();
+        setTimeout(measure, 120);
+        setTimeout(measure, 400);
+      }
+      if (win) {
+        wheelCleanupRef.current?.();
+        const onWheel = (e: WheelEvent) => {
+          if (e.ctrlKey || e.metaKey || !deskRef.current) return;
+          e.preventDefault();
+          deskRef.current.scrollBy({
+            top: e.deltaY,
+            left: e.deltaX,
+            behavior: "auto",
+          });
+        };
+        win.addEventListener("wheel", onWheel, { passive: false });
+        wheelCleanupRef.current = () => {
+          try {
+            win.removeEventListener("wheel", onWheel);
+          } catch {
+            // Ignore detached window errors
+          }
+        };
+      }
+    } catch {
+      // Ignore cross-origin edge cases
+    }
+  }, [paperDims.h]);
 
   const handlePrintPdf = () => {
     setExportNotice(null);
@@ -447,30 +507,35 @@ export function LivePdfHtmlEditor({
             </div>
           }
           right={
-            <div className="h-full min-h-0 bg-paper-desk p-4 overflow-auto flex flex-col items-center gap-3">
-              <div className="text-[11px] font-medium text-slate-600 dark:text-[#EDEDED] bg-white/95 dark:bg-[#0A0A0A]/95 border border-slate-200 dark:border-[#242424] px-3 py-1 rounded-full shadow-2xs shrink-0">
+            <div
+              ref={deskRef}
+              className="h-full min-h-0 bg-paper-desk p-5 overflow-auto flex flex-col items-center gap-3"
+            >
+              <div className="text-[12px] font-medium text-slate-600 dark:text-zinc-200 bg-white/95 dark:bg-zinc-900/95 border border-slate-200 dark:border-zinc-700 px-3.5 py-1 rounded-full shadow-2xs shrink-0">
                 {docName} · {pageSize} {orientation} · {zoom}%
               </div>
               <div
                 style={{
                   width: `${(paperDims.w * zoom) / 100}px`,
-                  minHeight: `${(paperDims.h * zoom) / 100}px`,
+                  height: `${(effectiveSheetHeight * zoom) / 100}px`,
                 }}
                 className="relative shrink-0"
               >
                 <div
                   style={{
                     width: `${paperDims.w}px`,
-                    height: `${paperDims.h}px`,
+                    height: `${effectiveSheetHeight}px`,
                     transform: `scale(${zoom / 100})`,
                     transformOrigin: "top left",
                   }}
-                  className="bg-white shadow-xl ring-1 ring-slate-900/5 overflow-hidden"
+                  className="bg-white shadow-xl ring-1 ring-slate-900/5 overflow-hidden rounded-xs"
                 >
                   <iframe
                     ref={iframeRef}
                     title={`live-pdf-${activeTemplate?.ActivityName}`}
                     srcDoc={previewSrcDoc}
+                    onLoad={syncIframeLayoutAndWheel}
+                    scrolling="no"
                     className="w-full h-full border-0 bg-white"
                   />
                 </div>
