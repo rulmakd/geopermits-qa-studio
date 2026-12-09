@@ -7,14 +7,18 @@ import {
   AlertCircle,
   AlertTriangle,
   Braces,
-  Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Code2,
   Columns2,
   Download,
   Eye,
   FileText,
   Info,
+  Map as MapIcon,
+  Maximize2,
+  Minimize2,
   Moon,
   PanelLeft,
   PanelRight,
@@ -26,6 +30,7 @@ import {
   Sun,
   Undo2,
   Wand2,
+  WrapText,
   X,
 } from "lucide-react";
 import { recomputeCalculatedValues } from "@/lib/geopermits/evaluator";
@@ -40,6 +45,7 @@ import { LivePdfHtmlEditor } from "./LivePdfHtmlEditor";
 import { QuickFixModal } from "./QuickFixModal";
 import { SingleScreenForm } from "./SingleScreenForm";
 import { Badge, Button, Card, SegmentedControl } from "./ui/Primitives";
+import { ResizableSplitPane } from "./ui/ResizableSplitPane";
 import { WorkflowSimulator } from "./WorkflowSimulator";
 
 loader.config({ paths: { vs: "/vs" } });
@@ -94,6 +100,10 @@ export function LiveJsonEditor({
   const [splitMode, setSplitMode] = useState<SplitMode>("split");
   const [formPreviewMode, setFormPreviewMode] = useState<FormPreviewMode>("full");
   const [editorTheme, setEditorTheme] = useState<"vs" | "vs-dark">("vs");
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [wordWrap, setWordWrap] = useState<boolean>(false);
+  const [showMinimap, setShowMinimap] = useState<boolean>(true);
+  const [problemsOpen, setProblemsOpen] = useState<boolean>(false);
   const [cursorPos, setCursorPos] = useState<{ line: number; col: number }>({ line: 1, col: 1 });
 
   // Undo / Redo stack for programmatic edits & quick fixes
@@ -104,6 +114,7 @@ export function LiveJsonEditor({
   // Quick Fix state
   const [quickFixMenuOpen, setQuickFixMenuOpen] = useState(false);
   const [activeFixProposal, setActiveFixProposal] = useState<QuickFixProposal | null>(null);
+  const quickFixRef = useRef<HTMLDivElement | null>(null);
 
   // Save As modal state
   const [saveAsOpen, setSaveAsOpen] = useState(false);
@@ -155,6 +166,26 @@ export function LiveJsonEditor({
       }
     }
   }, [workflowId, committedJsonText, fileName]);
+
+  // Close Quick Fix menu on outside click
+  useEffect(() => {
+    if (!quickFixMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (quickFixRef.current && !quickFixRef.current.contains(e.target as Node)) {
+        setQuickFixMenuOpen(false);
+      }
+    };
+    window.addEventListener("mousedown", handleOutside);
+    return () => window.removeEventListener("mousedown", handleOutside);
+  }, [quickFixMenuOpen]);
+
+  // Re-layout Monaco when layout dimensions change (fullscreen, splitMode, problems drawer)
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      editorRef.current?.layout();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [isFullscreen, splitMode, activeTab, problemsOpen]);
 
   // Debounce JSON parsing & validation for smooth large-file editing
   useEffect(() => {
@@ -224,6 +255,12 @@ export function LiveJsonEditor({
   const hasUnsavedChanges = jsonText !== committedJsonText;
   const differsFromOriginal = jsonText !== originalJsonText;
 
+  const fileStats = useMemo(() => {
+    const lineCount = jsonText ? jsonText.split("\n").length : 1;
+    const sizeKb = Math.max(0.1, Math.round((jsonText.length / 1024) * 10) / 10);
+    return { lineCount, sizeKb };
+  }, [jsonText]);
+
   const applyNewJsonText = useCallback(
     (nextText: string, recordUndo = true) => {
       if (recordUndo && nextText !== jsonText) {
@@ -240,7 +277,6 @@ export function LiveJsonEditor({
     const next = val ?? "";
     const prev = lastTrackedTextRef.current;
     if (next !== prev) {
-      // Group small typing bursts lazily only when significant delta or newline
       if (Math.abs(next.length - prev.length) > 15 || next.split("\n").length !== prev.split("\n").length) {
         setUndoStack((s) => [...s.slice(-39), prev]);
         setRedoStack([]);
@@ -319,7 +355,6 @@ export function LiveJsonEditor({
     editorRef.current = editor;
     monacoRef.current = monaco;
 
-    // Configure built-in JSON diagnostics cleanly alongside our custom markers
     monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
       validate: true,
       allowComments: false,
@@ -383,28 +418,32 @@ export function LiveJsonEditor({
   const renderFormPreview = () => {
     if (!lastValidWorkflow) {
       return (
-        <Card className="p-10 text-center space-y-2">
-          <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
-          <div className="text-sm font-semibold text-slate-900">
-            Waiting for Valid GeoPermits Workflow JSON
-          </div>
-          <p className="text-xs text-slate-500">
-            Fix the JSON syntax error in the editor to render the live form preview.
-          </p>
-        </Card>
+        <div className="h-full flex items-center justify-center p-6 bg-[#f8fafc]">
+          <Card className="p-8 text-center space-y-2 max-w-md">
+            <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
+            <div className="text-sm font-semibold text-slate-900">
+              Waiting for Valid GeoPermits Workflow JSON
+            </div>
+            <p className="text-xs text-slate-500">
+              Fix the JSON syntax error in the editor to render the live form preview.
+            </p>
+          </Card>
+        </div>
       );
     }
 
     return (
-      <div className="space-y-3">
-        {/* Form Preview Header Strip */}
-        <div className="bg-white border border-slate-200 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span className="text-xs font-semibold text-slate-800">Live Form Preview</span>
+      <div className="h-full min-h-0 flex flex-col bg-[#f8fafc] overflow-hidden">
+        {/* Compact Form Preview Header Strip */}
+        <div className="h-8 shrink-0 bg-white border-b border-slate-200 px-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+            <span className="text-[11px] font-semibold text-slate-800 truncate">
+              Live Form Preview
+            </span>
             {!validation.validSyntax && validation.syntaxError && (
               <Badge tone="rose">
-                Syntax Error Ln {validation.syntaxError.line} (showing last valid)
+                Syntax Error Ln {validation.syntaxError.line} (last valid)
               </Badge>
             )}
           </div>
@@ -419,107 +458,320 @@ export function LiveJsonEditor({
           />
         </div>
 
-        {formPreviewMode === "full" ? (
-          <SingleScreenForm
-            workflow={lastValidWorkflow}
-            values={liveValues}
-            applicationNumber={applicationNumber}
-            onChange={onChangeField}
-            onBulkChange={(patch) => onBulkChangeFields(patch, lastValidWorkflow)}
-            onAutoFillAll={() => onAutoFillAll(lastValidWorkflow)}
-            onResetAll={onResetValues}
-            onSubmitApplication={() => onSaveSession("Submitted", lastValidWorkflow)}
-            onOpenPdfCenter={(tplName) => {
-              if (tplName) setActiveTab("pdf");
-              else onOpenPdfCenter(tplName);
-            }}
-          />
-        ) : (
-          <WorkflowSimulator
-            workflow={lastValidWorkflow}
-            values={liveValues}
-            applicationNumber={applicationNumber}
-            currentActivityName={
-              wizardActivityName || lastValidWorkflow.Activities?.[0]?.ActivityName || ""
-            }
-            visitedActivities={wizardVisited}
-            onSetCurrentActivity={setWizardActivityName}
-            onRecordVisited={(name) =>
-              setWizardVisited((prev) => (prev.includes(name) ? prev : [...prev, name]))
-            }
-            onChange={onChangeField}
-            onBulkChange={(patch) => onBulkChangeFields(patch, lastValidWorkflow)}
-            onDiscard={onResetValues}
-            onSaveExit={() => onSaveSession("In Progress", lastValidWorkflow)}
-            onSubmitApplication={() => onSaveSession("Submitted", lastValidWorkflow)}
-            onOpenPdfCenter={(tplName) => {
-              if (tplName) setActiveTab("pdf");
-              else onOpenPdfCenter(tplName);
-            }}
-          />
-        )}
+        <div className="flex-1 min-h-0 overflow-hidden">
+          {formPreviewMode === "full" ? (
+            <SingleScreenForm
+              workflow={lastValidWorkflow}
+              values={liveValues}
+              applicationNumber={applicationNumber}
+              embedded
+              onChange={onChangeField}
+              onBulkChange={(patch) => onBulkChangeFields(patch, lastValidWorkflow)}
+              onAutoFillAll={() => onAutoFillAll(lastValidWorkflow)}
+              onResetAll={onResetValues}
+              onSubmitApplication={() => onSaveSession("Submitted", lastValidWorkflow)}
+              onOpenPdfCenter={(tplName) => {
+                if (tplName) setActiveTab("pdf");
+                else onOpenPdfCenter(tplName);
+              }}
+            />
+          ) : (
+            <WorkflowSimulator
+              workflow={lastValidWorkflow}
+              values={liveValues}
+              applicationNumber={applicationNumber}
+              embedded
+              currentActivityName={
+                wizardActivityName || lastValidWorkflow.Activities?.[0]?.ActivityName || ""
+              }
+              visitedActivities={wizardVisited}
+              onSetCurrentActivity={setWizardActivityName}
+              onRecordVisited={(name) =>
+                setWizardVisited((prev) => (prev.includes(name) ? prev : [...prev, name]))
+              }
+              onChange={onChangeField}
+              onBulkChange={(patch) => onBulkChangeFields(patch, lastValidWorkflow)}
+              onDiscard={onResetValues}
+              onSaveExit={() => onSaveSession("In Progress", lastValidWorkflow)}
+              onSubmitApplication={() => onSaveSession("Submitted", lastValidWorkflow)}
+              onOpenPdfCenter={(tplName) => {
+                if (tplName) setActiveTab("pdf");
+                else onOpenPdfCenter(tplName);
+              }}
+            />
+          )}
+        </div>
       </div>
     );
   };
 
-  return (
-    <div className="space-y-3.5">
-      {/* Top VS Code-Style Toolbar */}
-      <Card className="p-3 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          {/* File Identity & Status */}
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-200/80 text-blue-600 flex items-center justify-center shrink-0">
-              <Braces className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-slate-900 font-mono truncate max-w-[220px]">
-                  {fileName}
-                </span>
-                {hasUnsavedChanges ? (
-                  <Badge tone="amber">Unsaved Changes</Badge>
-                ) : (
-                  <Badge tone="emerald">Synced</Badge>
-                )}
-                {!validation.validSyntax ? (
-                  <Badge tone="rose">
-                    Syntax Error · Ln {validation.syntaxError?.line || 1}
-                  </Badge>
-                ) : validation.summary.errors > 0 ? (
-                  <Badge tone="rose">{validation.summary.errors} Error(s)</Badge>
-                ) : validation.summary.warnings > 0 ? (
-                  <Badge tone="amber">{validation.summary.warnings} Warning(s)</Badge>
-                ) : (
-                  <Badge tone="emerald">Valid Schema</Badge>
-                )}
-              </div>
+  const renderMonacoEditorPane = () => (
+    <div className="h-full min-h-0 flex flex-col bg-white overflow-hidden">
+      {/* Slim VS Code Editor Tab & Controls Bar */}
+      <div className="h-8 shrink-0 px-3 border-b border-slate-200 bg-slate-50/90 flex items-center justify-between gap-2 text-xs">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-mono text-[11px] font-semibold text-slate-800 truncate">
+            {fileName}
+          </span>
+          {hasUnsavedChanges && (
+            <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" title="Unsaved changes" />
+          )}
+          <span className="hidden sm:inline text-[10px] font-mono text-slate-400">
+            {fileStats.lineCount.toLocaleString()} lines · {fileStats.sizeKb} KB
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => setWordWrap((w) => !w)}
+            title={wordWrap ? "Disable Word Wrap" : "Enable Word Wrap"}
+            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium cursor-pointer transition-colors ${
+              wordWrap
+                ? "bg-blue-50 text-blue-700 border border-blue-200"
+                : "text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
+            }`}
+          >
+            <WrapText className="w-3 h-3" />
+            <span className="hidden md:inline">Wrap</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowMinimap((m) => !m)}
+            title={showMinimap ? "Hide Minimap" : "Show Minimap"}
+            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium cursor-pointer transition-colors ${
+              showMinimap
+                ? "bg-blue-50 text-blue-700 border border-blue-200"
+                : "text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
+            }`}
+          >
+            <MapIcon className="w-3 h-3" />
+            <span className="hidden md:inline">Map</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Syntax Error Banner Inside Editor */}
+      {!validation.validSyntax && validation.syntaxError && (
+        <button
+          type="button"
+          onClick={() =>
+            jumpToLine(validation.syntaxError!.line, validation.syntaxError!.column)
+          }
+          className="w-full shrink-0 text-left px-3 py-1.5 bg-rose-50 border-b border-rose-200 text-xs text-rose-800 flex items-center justify-between gap-2 hover:bg-rose-100/70 cursor-pointer transition-colors"
+        >
+          <span className="flex items-center gap-1.5 truncate">
+            <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+            <strong className="font-mono text-[11px]">
+              Ln {validation.syntaxError.line}:{validation.syntaxError.column}
+            </strong>
+            <span className="truncate text-[11px]">{validation.syntaxError.message}</span>
+          </span>
+          <span className="text-[11px] font-semibold text-rose-700 shrink-0">
+            Jump →
+          </span>
+        </button>
+      )}
+
+      {/* Full-Height Monaco Editor */}
+      <div className="flex-1 min-h-0">
+        <Editor
+          height="100%"
+          language="json"
+          theme={editorTheme}
+          value={jsonText}
+          onMount={handleEditorMount}
+          onChange={handleEditorChange}
+          options={{
+            minimap: { enabled: showMinimap },
+            fontSize: 13,
+            lineHeight: 20,
+            lineNumbers: "on",
+            folding: true,
+            formatOnPaste: false,
+            scrollBeyondLastLine: false,
+            automaticLayout: true,
+            smoothScrolling: true,
+            cursorSmoothCaretAnimation: "on",
+            stickyScroll: { enabled: true },
+            guides: { indentation: true, bracketPairs: true },
+            padding: { top: 8, bottom: 8 },
+            tabSize: 2,
+            wordWrap: wordWrap ? "on" : "off",
+            renderValidationDecorations: "on",
+            bracketPairColorization: { enabled: true },
+          }}
+        />
+      </div>
+
+      {/* Collapsible Problems Drawer */}
+      {problemsOpen && validation.issues.length > 0 && (
+        <div className="shrink-0 border-t border-slate-200 bg-slate-50 flex flex-col max-h-40">
+          <div className="px-3 py-1.5 border-b border-slate-200/80 flex items-center justify-between text-[11px] font-semibold text-slate-600">
+            <span>
+              Problems ({validation.summary.errors} errors, {validation.summary.warnings} warnings)
+            </span>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setActiveTab("validation")}
+                className="text-blue-600 hover:underline cursor-pointer font-medium"
+              >
+                Open Full Validation Tab →
+              </button>
+              <button
+                type="button"
+                onClick={() => setProblemsOpen(false)}
+                className="p-0.5 rounded text-slate-400 hover:text-slate-700 cursor-pointer"
+                title="Collapse Problems"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
+          <div className="overflow-y-auto px-2 py-1 space-y-0.5">
+            {validation.issues.slice(0, 12).map((issue) => (
+              <button
+                key={issue.id}
+                type="button"
+                onClick={() => jumpToLine(issue.line, issue.column)}
+                className="w-full text-left px-2 py-1 rounded hover:bg-white text-[11px] flex items-center justify-between gap-2 cursor-pointer transition-colors"
+              >
+                <span className="flex items-center gap-1.5 min-w-0">
+                  {issue.severity === "error" ? (
+                    <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                  ) : issue.severity === "warning" ? (
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                  ) : (
+                    <Info className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  )}
+                  <span className="font-medium text-slate-800 truncate">{issue.title}</span>
+                  <span className="text-slate-500 truncate hidden sm:inline">
+                    — {issue.message}
+                  </span>
+                </span>
+                <span className="font-mono text-[10px] text-blue-600 shrink-0">
+                  Ln {issue.line}:{issue.column}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
-          {/* Primary Actions: Undo/Redo, Format, Find, Quick Fix, Save & Export */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={handleUndo}
-              title="Undo"
+      {/* VS Code-Style Bottom Status Bar */}
+      <div className="h-6 shrink-0 px-3 border-t border-slate-200 bg-slate-50/90 flex items-center justify-between text-[11px] text-slate-500 font-mono select-none">
+        <button
+          type="button"
+          onClick={() => {
+            if (validation.issues.length > 0) {
+              setProblemsOpen((o) => !o);
+            }
+          }}
+          className={`inline-flex items-center gap-2 transition-colors ${
+            validation.issues.length > 0
+              ? "hover:text-slate-900 cursor-pointer"
+              : "cursor-default"
+          }`}
+          title={validation.issues.length > 0 ? "Toggle Problems panel" : "No problems"}
+        >
+          <span className="inline-flex items-center gap-1">
+            <AlertCircle
+              className={`w-3 h-3 ${
+                validation.summary.errors > 0 ? "text-rose-600" : "text-slate-400"
+              }`}
+            />
+            {validation.summary.errors}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <AlertTriangle
+              className={`w-3 h-3 ${
+                validation.summary.warnings > 0 ? "text-amber-600" : "text-slate-400"
+              }`}
+            />
+            {validation.summary.warnings}
+          </span>
+          {validation.issues.length > 0 && (
+            <span className="text-slate-400 inline-flex items-center">
+              {problemsOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
+            </span>
+          )}
+        </button>
+
+        <div className="flex items-center gap-3">
+          <span>
+            Ln {cursorPos.line}, Col {cursorPos.col}
+          </span>
+          <span className="hidden sm:inline">Spaces: 2</span>
+          <span>JSON</span>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      className={
+        isFullscreen
+          ? "fixed inset-0 z-50 h-screen w-screen flex flex-col bg-white overflow-hidden"
+          : "h-full w-full min-h-0 flex flex-col bg-white overflow-hidden"
+      }
+    >
+      {/* Compact VS Code / Linear IDE Top Toolbar */}
+      <div className="shrink-0 bg-white border-b border-slate-200/90">
+        {/* Primary Action Strip */}
+        <div className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+          {/* File Identity & Live Status */}
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+            <div className="w-6 h-6 rounded-md bg-blue-50 border border-blue-200/80 text-blue-600 flex items-center justify-center shrink-0">
+              <Braces className="w-3.5 h-3.5" />
+            </div>
+            <span className="text-xs font-semibold text-slate-900 font-mono truncate max-w-[180px] sm:max-w-[240px]">
+              {fileName}
+            </span>
+            {hasUnsavedChanges ? (
+              <Badge tone="amber">Modified</Badge>
+            ) : (
+              <Badge tone="emerald">Synced</Badge>
+            )}
+            <button
+              type="button"
+              onClick={() => setActiveTab("validation")}
+              className="cursor-pointer"
+              title="Open Validation Results"
             >
-              <Undo2 className="w-3.5 h-3.5" /> Undo
+              {!validation.validSyntax ? (
+                <Badge tone="rose">
+                  Syntax Error · Ln {validation.syntaxError?.line || 1}
+                </Badge>
+              ) : validation.summary.errors > 0 ? (
+                <Badge tone="rose">{validation.summary.errors} Error(s)</Badge>
+              ) : validation.summary.warnings > 0 ? (
+                <Badge tone="amber">{validation.summary.warnings} Warning(s)</Badge>
+              ) : (
+                <Badge tone="emerald">Valid Schema</Badge>
+              )}
+            </button>
+          </div>
+
+          {/* Compact Editor Actions */}
+          <div className="flex flex-wrap items-center gap-1">
+            <Button variant="ghost" size="xs" onClick={handleUndo} title="Undo">
+              <Undo2 className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline">Undo</span>
             </Button>
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={handleRedo}
-              title="Redo"
-            >
-              <Redo2 className="w-3.5 h-3.5" /> Redo
+            <Button variant="ghost" size="xs" onClick={handleRedo} title="Redo">
+              <Redo2 className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline">Redo</span>
             </Button>
             <Button variant="outline" size="xs" onClick={handleFormatJson} title="Format JSON">
-              <Code2 className="w-3.5 h-3.5" /> Format
+              <Code2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Format</span>
             </Button>
-            <Button variant="outline" size="xs" onClick={handleTriggerFind} title="Search (Ctrl+F)">
-              <Search className="w-3.5 h-3.5" /> Find
+            <Button variant="outline" size="xs" onClick={handleTriggerFind} title="Find (Ctrl+F)">
+              <Search className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Find</span>
             </Button>
             <Button
               variant="outline"
@@ -527,18 +779,19 @@ export function LiveJsonEditor({
               onClick={handleTriggerFindReplace}
               title="Find & Replace (Ctrl+H)"
             >
-              Replace
+              <span className="hidden md:inline">Replace</span>
+              <span className="md:hidden">H</span>
             </Button>
 
             {/* Quick Fix Dropdown */}
-            <div className="relative">
+            <div className="relative" ref={quickFixRef}>
               <Button
                 variant={quickFixes.length > 0 ? "subtle-blue" : "outline"}
                 size="xs"
                 onClick={() => setQuickFixMenuOpen((v) => !v)}
               >
                 <Wand2 className="w-3.5 h-3.5" />
-                Quick Fix
+                <span className="hidden sm:inline">Quick Fix</span>
                 {quickFixes.length > 0 && (
                   <span className="px-1.5 py-0 rounded-full bg-blue-600 text-white text-[10px] font-bold">
                     {quickFixes.length}
@@ -596,7 +849,8 @@ export function LiveJsonEditor({
                 onClick={handleRevertToOriginal}
                 title="Discard edits and revert to original uploaded JSON"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Revert
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span className="hidden lg:inline">Revert</span>
               </Button>
             )}
 
@@ -607,7 +861,8 @@ export function LiveJsonEditor({
               onClick={handleCommitChanges}
               title="Apply edited JSON to active workspace file"
             >
-              <Save className="w-3.5 h-3.5" /> Save Changes
+              <Save className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Save</span>
             </Button>
 
             <Button
@@ -617,66 +872,67 @@ export function LiveJsonEditor({
                 setCustomFileName(fileName);
                 setSaveAsOpen(true);
               }}
+              title="Save As..."
             >
-              Save As...
+              <span className="hidden lg:inline">Save As...</span>
+              <span className="lg:hidden">As...</span>
             </Button>
 
             <Button
               variant="primary"
               size="xs"
               onClick={() => handleDownloadJson(fileName)}
+              title="Export JSON"
             >
-              <Download className="w-3.5 h-3.5" /> Export JSON
+              <Download className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Export</span>
             </Button>
           </div>
         </div>
 
-        {/* Second Toolbar Row: Tabs + Split Mode + Theme Toggle */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <SegmentedControl
-              size="xs"
-              value={activeTab}
-              onChange={setActiveTab}
-              options={[
-                {
-                  value: "json",
-                  label: (
-                    <>
-                      <Code2 className="w-3.5 h-3.5" /> JSON Editor
-                    </>
-                  ),
-                },
-                {
-                  value: "form",
-                  label: (
-                    <>
-                      <Eye className="w-3.5 h-3.5" /> Form Preview
-                    </>
-                  ),
-                },
-                {
-                  value: "pdf",
-                  label: (
-                    <>
-                      <FileText className="w-3.5 h-3.5" /> PDF Preview
-                    </>
-                  ),
-                },
-                {
-                  value: "validation",
-                  label: (
-                    <>
-                      <AlertTriangle className="w-3.5 h-3.5" /> Validation Results (
-                      {validation.issues.length})
-                    </>
-                  ),
-                },
-              ]}
-            />
-          </div>
+        {/* Sub-Bar: Mode Tabs + Split Switcher + Theme + Fullscreen */}
+        <div className="px-3 py-1.5 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2">
+          <SegmentedControl
+            size="xs"
+            value={activeTab}
+            onChange={setActiveTab}
+            options={[
+              {
+                value: "json",
+                label: (
+                  <>
+                    <Code2 className="w-3.5 h-3.5" /> JSON Editor
+                  </>
+                ),
+              },
+              {
+                value: "form",
+                label: (
+                  <>
+                    <Eye className="w-3.5 h-3.5" /> Form Preview
+                  </>
+                ),
+              },
+              {
+                value: "pdf",
+                label: (
+                  <>
+                    <FileText className="w-3.5 h-3.5" /> PDF Preview
+                  </>
+                ),
+              },
+              {
+                value: "validation",
+                label: (
+                  <>
+                    <AlertTriangle className="w-3.5 h-3.5" /> Validation ({validation.issues.length})
+                  </>
+                ),
+              },
+            ]}
+          />
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {activeTab === "json" && (
               <SegmentedControl
                 size="xs"
@@ -714,276 +970,205 @@ export function LiveJsonEditor({
             <button
               type="button"
               onClick={() => setEditorTheme((t) => (t === "vs" ? "vs-dark" : "vs"))}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-600 cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-medium text-slate-600 hover:text-slate-900 cursor-pointer h-7 transition-colors"
               title="Toggle VS Code Light/Dark theme"
             >
               {editorTheme === "vs" ? (
                 <>
-                  <Moon className="w-3.5 h-3.5" /> Dark Editor
+                  <Moon className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Dark</span>
                 </>
               ) : (
                 <>
-                  <Sun className="w-3.5 h-3.5" /> Light Editor
+                  <Sun className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Light</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsFullscreen((f) => !f)}
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer h-7 transition-colors ${
+                isFullscreen
+                  ? "bg-blue-600 border-blue-600 text-white hover:bg-blue-700"
+                  : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              }`}
+              title={isFullscreen ? "Exit Full-Screen Workspace" : "Full-Screen Workspace"}
+            >
+              {isFullscreen ? (
+                <>
+                  <Minimize2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Exit Full Screen</span>
+                </>
+              ) : (
+                <>
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Full Screen</span>
                 </>
               )}
             </button>
           </div>
         </div>
-      </Card>
+      </div>
 
-      {/* Main Content Area by Active Tab */}
-      {activeTab === "json" && (
-        <div className="space-y-3">
-          <div
-            className={`grid gap-3.5 items-stretch ${
-              splitMode === "split"
-                ? "grid-cols-1 xl:grid-cols-12"
-                : "grid-cols-1"
-            }`}
-          >
-            {/* Left Side: Monaco JSON Code Editor */}
-            {splitMode !== "preview" && (
-              <div
-                className={`${
-                  splitMode === "split" ? "xl:col-span-6" : ""
-                } bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col shadow-xs min-h-[620px]`}
-              >
-                {/* VS Code Tab Bar */}
-                <div className="px-3.5 py-2 border-b border-slate-200 bg-slate-50/90 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-semibold text-slate-800">{fileName}</span>
-                    {hasUnsavedChanges && (
-                      <span className="w-2 h-2 rounded-full bg-amber-500" title="Unsaved changes" />
-                    )}
-                  </div>
-                  <div className="flex items-center gap-3 text-[11px] text-slate-500 font-mono">
-                    <span>
-                      Ln {cursorPos.line}, Col {cursorPos.col}
-                    </span>
-                    <span>JSON</span>
-                  </div>
+      {/* Main Content Area by Active Tab — Full Available Height */}
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+        {activeTab === "json" && (
+          <>
+            {splitMode === "editor" && (
+              <div className="flex-1 min-h-0 flex flex-col">{renderMonacoEditorPane()}</div>
+            )}
+
+            {splitMode === "preview" && (
+              <div className="flex-1 min-h-0 flex flex-col">{renderFormPreview()}</div>
+            )}
+
+            {splitMode === "split" && (
+              <ResizableSplitPane
+                storageKey="geopermits-qa-editor-split"
+                defaultRatio={52}
+                minRatio={25}
+                maxRatio={75}
+                onResizeEnd={() => editorRef.current?.layout()}
+                left={renderMonacoEditorPane()}
+                right={renderFormPreview()}
+              />
+            )}
+          </>
+        )}
+
+        {activeTab === "form" && (
+          <div className="flex-1 min-h-0 flex flex-col">{renderFormPreview()}</div>
+        )}
+
+        {activeTab === "pdf" && (
+          lastValidWorkflow ? (
+            <div className="flex-1 min-h-0 flex flex-col">
+              <LivePdfHtmlEditor
+                workflow={lastValidWorkflow}
+                values={liveValues}
+                editorTheme={editorTheme}
+                onSyncTemplateToJson={handleSyncTemplateHtmlToJson}
+              />
+            </div>
+          ) : (
+            <div className="flex-1 flex items-center justify-center p-6 bg-[#f8fafc]">
+              <Card className="p-8 text-center space-y-2 max-w-md">
+                <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
+                <div className="text-sm font-semibold text-slate-900">
+                  Waiting for Valid GeoPermits Workflow JSON
                 </div>
+                <p className="text-xs text-slate-500">
+                  Fix the JSON syntax error in the editor to preview PDF templates.
+                </p>
+              </Card>
+            </div>
+          )
+        )}
 
-                {/* Syntax Error Banner Inside Editor */}
-                {!validation.validSyntax && validation.syntaxError && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      jumpToLine(validation.syntaxError!.line, validation.syntaxError!.column)
-                    }
-                    className="w-full text-left px-3.5 py-2 bg-rose-50 border-b border-rose-200 text-xs text-rose-800 flex items-center justify-between gap-2 hover:bg-rose-100/70 cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2 truncate">
-                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                      <strong className="font-mono">
-                        Ln {validation.syntaxError.line}:{validation.syntaxError.column}
-                      </strong>
-                      <span className="truncate">{validation.syntaxError.message}</span>
-                    </span>
-                    <span className="text-[11px] font-semibold text-rose-700 shrink-0">
-                      Jump to line →
-                    </span>
-                  </button>
-                )}
-
-                <div className="flex-1 min-h-[560px]">
-                  <Editor
-                    height="600px"
-                    language="json"
-                    theme={editorTheme}
-                    value={jsonText}
-                    onMount={handleEditorMount}
-                    onChange={handleEditorChange}
-                    options={{
-                      minimap: { enabled: true },
-                      fontSize: 12.5,
-                      lineNumbers: "on",
-                      folding: true,
-                      formatOnPaste: false,
-                      scrollBeyondLastLine: false,
-                      automaticLayout: true,
-                      tabSize: 2,
-                      wordWrap: "off",
-                      renderValidationDecorations: "on",
-                      bracketPairColorization: { enabled: true },
-                    }}
+        {activeTab === "validation" && (
+          <div className="flex-1 min-h-0 overflow-y-auto p-3 md:p-4 bg-[#f8fafc] space-y-3">
+            {/* Validation Summary & Filter Bar */}
+            <Card className="p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={valQuery}
+                    onChange={(e) => setValQuery(e.target.value)}
+                    placeholder="Filter errors, fields, line numbers..."
+                    className="pl-8 pr-3 py-1 border border-slate-200 rounded-lg text-xs w-60 h-7 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                   />
                 </div>
 
-                {/* Clickable Compact Problems Strip at Bottom of Editor */}
-                {validation.issues.length > 0 && (
-                  <div className="border-t border-slate-200 bg-slate-50/90 px-3 py-2 max-h-36 overflow-y-auto space-y-1">
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 pb-0.5">
-                      <span>
-                        Problems ({validation.summary.errors} errors, {validation.summary.warnings}{" "}
-                        warnings)
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("validation")}
-                        className="text-blue-600 hover:underline cursor-pointer"
-                      >
-                        Open Full Validation Tab →
-                      </button>
-                    </div>
-                    {validation.issues.slice(0, 8).map((issue) => (
-                      <button
-                        key={issue.id}
-                        type="button"
-                        onClick={() => jumpToLine(issue.line, issue.column)}
-                        className="w-full text-left px-2 py-1 rounded hover:bg-white text-[11px] flex items-center justify-between gap-2 cursor-pointer transition-colors"
-                      >
-                        <span className="flex items-center gap-1.5 min-w-0">
-                          {issue.severity === "error" ? (
-                            <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                          ) : issue.severity === "warning" ? (
-                            <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                          ) : (
-                            <Info className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                          )}
-                          <span className="font-medium text-slate-800 truncate">
-                            {issue.title}
-                          </span>
-                          <span className="text-slate-500 truncate hidden sm:inline">
-                            — {issue.message}
-                          </span>
-                        </span>
-                        <span className="font-mono text-[10px] text-blue-600 shrink-0">
-                          Ln {issue.line}:{issue.column}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Right Side: Live GeoPermits Form Preview */}
-            {splitMode !== "editor" && (
-              <div
-                className={`${
-                  splitMode === "split" ? "xl:col-span-6" : ""
-                } max-h-[720px] overflow-y-auto pr-0.5`}
-              >
-                {renderFormPreview()}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {activeTab === "form" && <div>{renderFormPreview()}</div>}
-
-      {activeTab === "pdf" && lastValidWorkflow && (
-        <LivePdfHtmlEditor
-          workflow={lastValidWorkflow}
-          values={liveValues}
-          editorTheme={editorTheme}
-          onSyncTemplateToJson={handleSyncTemplateHtmlToJson}
-        />
-      )}
-
-      {activeTab === "validation" && (
-        <div className="space-y-3.5">
-          {/* Validation Summary & Filter Bar */}
-          <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={valQuery}
-                  onChange={(e) => setValQuery(e.target.value)}
-                  placeholder="Filter errors, fields, line numbers..."
-                  className="pl-8 pr-3 py-1.5 border border-slate-200 rounded-lg text-xs w-64 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
+                <SegmentedControl
+                  size="xs"
+                  value={valSeverityFilter}
+                  onChange={setValSeverityFilter}
+                  options={[
+                    { value: "all", label: `All (${validation.issues.length})` },
+                    { value: "error", label: `Errors (${validation.summary.errors})` },
+                    { value: "warning", label: `Warnings (${validation.summary.warnings})` },
+                    { value: "info", label: `Info (${validation.summary.info})` },
+                  ]}
                 />
               </div>
 
-              <SegmentedControl
-                size="xs"
-                value={valSeverityFilter}
-                onChange={setValSeverityFilter}
-                options={[
-                  { value: "all", label: `All (${validation.issues.length})` },
-                  { value: "error", label: `Errors (${validation.summary.errors})` },
-                  { value: "warning", label: `Warnings (${validation.summary.warnings})` },
-                  { value: "info", label: `Info (${validation.summary.info})` },
-                ]}
-              />
-            </div>
-
-            {quickFixes.length > 0 && (
-              <Button
-                variant="subtle-blue"
-                size="xs"
-                onClick={() => setActiveFixProposal(quickFixes[0])}
-              >
-                <Sparkles className="w-3.5 h-3.5" /> Preview Quick Fix ({quickFixes[0].title})
-              </Button>
-            )}
-          </Card>
-
-          <Card className="divide-y divide-slate-100 overflow-hidden">
-            {filteredIssues.length === 0 ? (
-              <div className="p-12 text-center space-y-2">
-                <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />
-                <div className="text-sm font-semibold text-slate-900">No Issues Found</div>
-                <p className="text-xs text-slate-500">
-                  {validation.issues.length === 0
-                    ? "Your GeoPermits JSON passed all syntax and configuration checks."
-                    : "Adjust your search or severity filters to inspect other items."}
-                </p>
-              </div>
-            ) : (
-              filteredIssues.map((issue: LocatedIssue) => (
-                <button
-                  key={issue.id}
-                  type="button"
-                  onClick={() => jumpToLine(issue.line, issue.column)}
-                  className="w-full text-left p-4 hover:bg-blue-50/40 transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-3 cursor-pointer"
+              {quickFixes.length > 0 && (
+                <Button
+                  variant="subtle-blue"
+                  size="xs"
+                  onClick={() => setActiveFixProposal(quickFixes[0])}
                 >
-                  <div className="flex items-start gap-3 min-w-0">
-                    {issue.severity === "error" ? (
-                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                    ) : issue.severity === "warning" ? (
-                      <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                    ) : (
-                      <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                    )}
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-semibold text-slate-900">{issue.title}</span>
-                        <Badge
-                          tone={
-                            issue.severity === "error"
-                              ? "rose"
-                              : issue.severity === "warning"
-                              ? "amber"
-                              : "blue"
-                          }
-                        >
-                          {issue.severity.toUpperCase()}
-                        </Badge>
-                        {issue.activityName && <Badge tone="blue">{issue.activityName}</Badge>}
-                        {issue.fieldName && (
-                          <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-[10px]">
-                            {issue.fieldName}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-slate-600">{issue.message}</p>
-                    </div>
-                  </div>
+                  <Sparkles className="w-3.5 h-3.5" /> Preview Quick Fix ({quickFixes[0].title})
+                </Button>
+              )}
+            </Card>
 
-                  <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 text-blue-700 font-mono text-[11px] font-medium">
-                    Ln {issue.line}:{issue.column} →
-                  </span>
-                </button>
-              ))
-            )}
-          </Card>
-        </div>
-      )}
+            <Card className="divide-y divide-slate-100 overflow-hidden">
+              {filteredIssues.length === 0 ? (
+                <div className="p-10 text-center space-y-2">
+                  <CheckCircle2 className="w-9 h-9 text-emerald-500 mx-auto" />
+                  <div className="text-sm font-semibold text-slate-900">No Issues Found</div>
+                  <p className="text-xs text-slate-500">
+                    {validation.issues.length === 0
+                      ? "Your GeoPermits JSON passed all syntax and configuration checks."
+                      : "Adjust your search or severity filters to inspect other items."}
+                  </p>
+                </div>
+              ) : (
+                filteredIssues.map((issue: LocatedIssue) => (
+                  <button
+                    key={issue.id}
+                    type="button"
+                    onClick={() => jumpToLine(issue.line, issue.column)}
+                    className="w-full text-left p-3.5 hover:bg-blue-50/40 transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 cursor-pointer"
+                  >
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      {issue.severity === "error" ? (
+                        <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                      ) : issue.severity === "warning" ? (
+                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                      ) : (
+                        <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                      )}
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-xs font-semibold text-slate-900">{issue.title}</span>
+                          <Badge
+                            tone={
+                              issue.severity === "error"
+                                ? "rose"
+                                : issue.severity === "warning"
+                                ? "amber"
+                                : "blue"
+                            }
+                          >
+                            {issue.severity.toUpperCase()}
+                          </Badge>
+                          {issue.activityName && <Badge tone="blue">{issue.activityName}</Badge>}
+                          {issue.fieldName && (
+                            <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-[10px]">
+                              {issue.fieldName}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-600">{issue.message}</p>
+                      </div>
+                    </div>
+
+                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-100 text-blue-700 font-mono text-[11px] font-medium">
+                      Ln {issue.line}:{issue.column} →
+                    </span>
+                  </button>
+                ))
+              )}
+            </Card>
+          </div>
+        )}
+      </div>
 
       {/* Quick Fix Diff Preview Modal */}
       <QuickFixModal

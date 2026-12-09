@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   AlertCircle,
@@ -72,6 +72,10 @@ type NavTab =
   | "testdata"
   | "editor";
 
+type PostUploadView = "editor" | "fullform" | "apply";
+
+const SIDEBAR_STORAGE_KEY = "geopermits-qa-sidebar-collapsed";
+
 function makeInitialValues(def: WorkflowDefinition): FormValues {
   const prefix = def.NumberPrefix || "APP";
   const appNum = `${prefix}${Math.floor(10000 + Math.random() * 89999)}`;
@@ -84,11 +88,17 @@ function makeInitialValues(def: WorkflowDefinition): FormValues {
   return recomputeCalculatedValues(def, base);
 }
 
+interface FloatingTooltipState {
+  label: string;
+  top: number;
+  left: number;
+}
+
 export function GeoPermitsWorkbench() {
   const [loadedWorkflows, setLoadedWorkflows] = useState<LoadedWorkflow[]>([]);
   const [activeWorkflowId, setActiveWorkflowId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<NavTab>("apply");
-  const [openUploadAsFullForm, setOpenUploadAsFullForm] = useState(true);
+  const [activeTab, setActiveTab] = useState<NavTab>("editor");
+  const [postUploadView, setPostUploadView] = useState<PostUploadView>("editor");
   const [showDepartmentDirectory, setShowDepartmentDirectory] = useState(false);
 
   const [valuesByWorkflow, setValuesByWorkflow] = useState<Record<string, FormValues>>({});
@@ -102,9 +112,46 @@ export function GeoPermitsWorkbench() {
   const [isDragging, setIsDragging] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [floatingTooltip, setFloatingTooltip] = useState<FloatingTooltipState | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Restore remembered sidebar collapsed state cleanly on client
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const saved = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
+    if (saved === "true") {
+      setSidebarCollapsed(true);
+    }
+  }, []);
+
+  const toggleSidebar = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") {
+        try {
+          window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      setFloatingTooltip(null);
+      return next;
+    });
+  }, []);
+
+  // Keyboard shortcut Ctrl+B / Cmd+B to toggle sidebar like VS Code / Linear
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        toggleSidebar();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [toggleSidebar]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -140,70 +187,73 @@ export function GeoPermitsWorkbench() {
     return validateWorkflowJson(activeWorkflow.definition, activeWorkflow.fileName);
   }, [activeWorkflow]);
 
-  const handleFiles = useCallback(async (fileList: FileList | File[]) => {
-    setUploadError(null);
-    const files = Array.from(fileList);
-    const newlyLoaded: LoadedWorkflow[] = [];
-    const errors: string[] = [];
+  const handleFiles = useCallback(
+    async (fileList: FileList | File[]) => {
+      setUploadError(null);
+      const files = Array.from(fileList);
+      const newlyLoaded: LoadedWorkflow[] = [];
+      const errors: string[] = [];
 
-    for (const file of files) {
-      try {
-        const text = await file.text();
-        const parsed = JSON.parse(text) as WorkflowDefinition;
-        if (!parsed || !Array.isArray(parsed.Activities)) {
-          errors.push(`"${file.name}" is valid JSON but is missing the Activities array.`);
-          continue;
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text) as WorkflowDefinition;
+          if (!parsed || !Array.isArray(parsed.Activities)) {
+            errors.push(`"${file.name}" is valid JSON but is missing the Activities array.`);
+            continue;
+          }
+          const id = `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+          newlyLoaded.push({
+            id,
+            fileName: file.name,
+            uploadedAt: new Date().toISOString(),
+            originalJsonText: text,
+            committedJsonText: text,
+            definition: parsed,
+          });
+        } catch (err) {
+          errors.push(
+            `Failed to parse "${file.name}": ${err instanceof Error ? err.message : "Invalid JSON"}`
+          );
         }
-        const id = `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-        newlyLoaded.push({
-          id,
-          fileName: file.name,
-          uploadedAt: new Date().toISOString(),
-          originalJsonText: text,
-          committedJsonText: text,
-          definition: parsed,
+      }
+
+      if (errors.length > 0) {
+        setUploadError(errors.join(" "));
+      }
+
+      if (newlyLoaded.length > 0) {
+        setLoadedWorkflows((prev) => [...prev, ...newlyLoaded]);
+
+        setValuesByWorkflow((prev) => {
+          const next = { ...prev };
+          for (const wf of newlyLoaded) {
+            next[wf.id] = makeInitialValues(wf.definition);
+          }
+          return next;
         });
-      } catch (err) {
-        errors.push(
-          `Failed to parse "${file.name}": ${err instanceof Error ? err.message : "Invalid JSON"}`
+
+        setCurrentActivityByWorkflow((prev) => {
+          const next = { ...prev };
+          for (const wf of newlyLoaded) {
+            next[wf.id] = wf.definition.Activities?.[0]?.ActivityName || "";
+          }
+          return next;
+        });
+
+        const first = newlyLoaded[0];
+        setActiveWorkflowId(first.id);
+        setShowDepartmentDirectory(newlyLoaded.length > 1);
+        setActiveTab(postUploadView);
+        showToast(
+          newlyLoaded.length === 1
+            ? `Loaded "${first.fileName}" (${first.definition.Activities.length} activities)`
+            : `Loaded ${newlyLoaded.length} workflow JSON files`
         );
       }
-    }
-
-    if (errors.length > 0) {
-      setUploadError(errors.join(" "));
-    }
-
-    if (newlyLoaded.length > 0) {
-      setLoadedWorkflows((prev) => [...prev, ...newlyLoaded]);
-
-      setValuesByWorkflow((prev) => {
-        const next = { ...prev };
-        for (const wf of newlyLoaded) {
-          next[wf.id] = makeInitialValues(wf.definition);
-        }
-        return next;
-      });
-
-      setCurrentActivityByWorkflow((prev) => {
-        const next = { ...prev };
-        for (const wf of newlyLoaded) {
-          next[wf.id] = wf.definition.Activities?.[0]?.ActivityName || "";
-        }
-        return next;
-      });
-
-      const first = newlyLoaded[0];
-      setActiveWorkflowId(first.id);
-      setShowDepartmentDirectory(newlyLoaded.length > 1);
-      setActiveTab(openUploadAsFullForm ? "fullform" : "apply");
-      showToast(
-        newlyLoaded.length === 1
-          ? `Loaded "${first.fileName}" (${first.definition.Activities.length} activities)`
-          : `Loaded ${newlyLoaded.length} workflow JSON files`
-      );
-    }
-  }, [openUploadAsFullForm]);
+    },
+    [postUploadView]
+  );
 
   const updateValues = useCallback(
     (patch: FormValues, manualCalcField?: string, workflowOverride?: WorkflowDefinition) => {
@@ -327,11 +377,21 @@ export function GeoPermitsWorkbench() {
 
   const selectTab = (tab: NavTab) => {
     setActiveTab(tab);
-    if (tab === "apply" || tab === "fullform") {
-      setShowDepartmentDirectory(false);
-    }
+    setShowDepartmentDirectory(false);
     setMobileMenuOpen(false);
   };
+
+  const showCollapsedTooltip = (el: HTMLElement, label: string) => {
+    if (!sidebarCollapsed) return;
+    const rect = el.getBoundingClientRect();
+    setFloatingTooltip({
+      label,
+      top: rect.top + rect.height / 2,
+      left: rect.right + 8,
+    });
+  };
+
+  const hideCollapsedTooltip = () => setFloatingTooltip(null);
 
   const applicantName = String(DEFAULT_APPLICANT_PROFILE.APPLICANT_FULL_NAME || "QA Tester");
   const applicantInitials = applicantName
@@ -341,9 +401,14 @@ export function GeoPermitsWorkbench() {
     .map((p) => p[0]?.toUpperCase())
     .join("");
 
+  const isEdgeToEdgeIdeView =
+    Boolean(activeWorkflow) &&
+    !showDepartmentDirectory &&
+    (activeTab === "editor" || activeTab === "apply");
+
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#f8fafc] text-slate-900"
+      className="h-screen w-screen overflow-hidden flex flex-col bg-[#f8fafc] text-slate-900"
       onDragOver={(e) => {
         e.preventDefault();
         setIsDragging(true);
@@ -361,8 +426,8 @@ export function GeoPermitsWorkbench() {
       {isDragging && (
         <div className="fixed inset-0 z-50 bg-blue-600/10 backdrop-blur-[2px] border-2 border-dashed border-blue-500 flex items-center justify-center pointer-events-none">
           <div className="bg-white rounded-2xl shadow-xl border border-blue-100 px-8 py-6 text-center space-y-2">
-            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
-              <Upload className="w-6 h-6" />
+            <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+              <Upload className="w-5 h-5" />
             </div>
             <div className="text-sm font-semibold text-slate-900">
               Drop GeoPermits Workflow JSON File(s)
@@ -389,17 +454,31 @@ export function GeoPermitsWorkbench() {
         }}
       />
 
-      {/* Compact Top Navigation Header */}
-      <header className="h-14 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-3 md:px-5 flex items-center justify-between gap-3 sticky top-0 z-30">
-        {/* Left: Mobile toggle + Brand */}
-        <div className="flex items-center gap-2.5 min-w-0">
+      {/* Sleek Compact Top Command Bar (44px) */}
+      <header className="h-11 shrink-0 bg-white border-b border-slate-200/90 px-2.5 md:px-3 flex items-center justify-between gap-2 z-30">
+        {/* Left: Sidebar Toggle + Brand + Active Workflow Selector */}
+        <div className="flex items-center gap-1.5 min-w-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="md:hidden p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="md:hidden p-1.5 rounded-md text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
             aria-label="Toggle navigation"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            title={sidebarCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="hidden md:inline-flex p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+          >
+            {sidebarCollapsed ? (
+              <PanelLeftOpen className="w-4 h-4" />
+            ) : (
+              <PanelLeftClose className="w-4 h-4" />
+            )}
           </button>
 
           <button
@@ -407,109 +486,111 @@ export function GeoPermitsWorkbench() {
             onClick={() => {
               if (loadedWorkflows.length > 0) setShowDepartmentDirectory(true);
             }}
-            className="flex items-center gap-2.5 cursor-pointer group shrink-0"
+            className="flex items-center gap-2 cursor-pointer group shrink-0 px-1"
           >
-            <GeoPermitsLogo className="w-8 h-8 transition-transform duration-150 group-hover:scale-[1.03]" />
-            <div className="hidden sm:block text-left leading-none">
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-semibold tracking-tight text-slate-900">
-                  GeoPermits
-                </span>
-                <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/70 text-[10px] font-semibold tracking-wide">
-                  QA
-                </span>
-              </div>
-              <div className="text-[10px] text-slate-500 mt-0.5 font-medium">
-                QA Testing Tool
-              </div>
+            <GeoPermitsLogo className="w-6 h-6 transition-transform duration-150 group-hover:scale-[1.03]" />
+            <div className="hidden sm:flex items-center gap-1.5">
+              <span className="text-[13px] font-semibold tracking-tight text-slate-900">
+                GeoPermits
+              </span>
+              <span className="px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 border border-blue-200/70 text-[10px] font-semibold tracking-wide">
+                QA
+              </span>
             </div>
           </button>
 
-          {/* Divider */}
-          <span className="hidden md:inline-block h-5 w-px bg-slate-200 mx-1" />
+          <span className="hidden md:inline-block h-4 w-px bg-slate-200 mx-1" />
 
-          {/* Current Jurisdiction / Permit Name Selector */}
           {loadedWorkflows.length > 0 ? (
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium shrink-0">
-                <Building2 className="w-3.5 h-3.5 text-slate-500" />
-                <span className="truncate max-w-[140px]">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <div className="hidden xl:flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium shrink-0">
+                <Building2 className="w-3 h-3 text-slate-500" />
+                <span className="truncate max-w-[130px]">
                   {activeWorkflow?.definition.Department || "Building Dept"}
                 </span>
               </div>
-              <div className="relative flex items-center min-w-0">
-                <select
-                  value={activeWorkflow?.id || ""}
-                  onChange={(e) => {
-                    setActiveWorkflowId(e.target.value);
-                    setShowDepartmentDirectory(false);
-                  }}
-                  aria-label="Active jurisdiction or permit workflow"
-                  className="text-xs sm:text-sm font-semibold text-slate-900 bg-slate-50/70 hover:bg-slate-100/80 border border-slate-200/90 hover:border-slate-300 rounded-lg px-2.5 py-1.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 cursor-pointer max-w-[190px] sm:max-w-[280px] md:max-w-xs truncate transition-all"
-                >
-                  {loadedWorkflows.map((wf) => (
-                    <option key={wf.id} value={wf.id}>
-                      {wf.definition.WorkflowDescription || wf.fileName} ({wf.fileName})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <select
+                value={activeWorkflow?.id || ""}
+                onChange={(e) => {
+                  setActiveWorkflowId(e.target.value);
+                  setShowDepartmentDirectory(false);
+                }}
+                aria-label="Active jurisdiction or permit workflow"
+                className="text-xs font-medium text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 hover:border-slate-300 rounded-md px-2 py-1 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 cursor-pointer max-w-[170px] sm:max-w-[260px] md:max-w-xs truncate transition-all"
+              >
+                {loadedWorkflows.map((wf) => (
+                  <option key={wf.id} value={wf.id}>
+                    {wf.definition.WorkflowDescription || wf.fileName} ({wf.fileName})
+                  </option>
+                ))}
+              </select>
             </div>
           ) : (
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-medium">
+            <div className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
               No Workflow Loaded
             </div>
           )}
         </div>
 
-        {/* Right: JSON Upload CTA + Profile */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Right: Quick IDE Jump + Upload JSON + Compact Profile */}
+        <div className="flex items-center gap-2 shrink-0">
+          {activeWorkflow && (activeTab !== "editor" || showDepartmentDirectory) && (
+            <Button
+              variant="subtle-blue"
+              size="xs"
+              onClick={() => selectTab("editor")}
+              title="Open Live JSON Editor"
+            >
+              <Braces className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Live JSON Editor</span>
+            </Button>
+          )}
+
           <Button
             variant="primary"
-            size="sm"
+            size="xs"
             onClick={() => fileInputRef.current?.click()}
           >
             <Plus className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Upload JSON</span>
           </Button>
 
-          <div className="hidden sm:flex items-center gap-2.5 pl-2.5 border-l border-slate-200">
-            <div className="text-right leading-tight">
-              <div className="text-xs font-semibold text-slate-800">{applicantName}</div>
-              <div className="text-[10px] text-slate-500">QA Simulator</div>
-            </div>
+          <div className="hidden md:flex items-center gap-2 pl-2 border-l border-slate-200">
             <div
-              className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-xs font-semibold flex items-center justify-center shadow-xs ring-2 ring-white"
+              className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[10px] font-semibold flex items-center justify-center shadow-2xs"
               title={`${applicantName} — QA Simulator`}
             >
-              {applicantInitials || <User className="w-4 h-4" />}
+              {applicantInitials || <User className="w-3.5 h-3.5" />}
             </div>
+            <span className="hidden lg:inline text-xs font-medium text-slate-700 truncate max-w-[110px]">
+              {applicantName}
+            </span>
           </div>
         </div>
       </header>
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 bg-slate-900/95 backdrop-blur-sm text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-800 flex items-center gap-2 animate-field-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="fixed bottom-4 right-4 z-50 bg-slate-900/95 backdrop-blur-sm text-white text-xs font-medium px-3.5 py-2 rounded-lg shadow-lg border border-slate-800 flex items-center gap-2 animate-field-in">
+          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
           <span>{toast}</span>
         </div>
       )}
 
       {/* Upload Parse Error Banner */}
       {uploadError && (
-        <div className="bg-rose-50 border-b border-rose-200 px-5 py-2.5 flex items-center justify-between gap-3 text-xs text-rose-800">
-          <div className="flex items-center gap-2">
+        <div className="shrink-0 bg-rose-50 border-b border-rose-200 px-4 py-2 flex items-center justify-between gap-3 text-xs text-rose-800">
+          <div className="flex items-center gap-2 min-w-0">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            <span>{uploadError}</span>
+            <span className="truncate">{uploadError}</span>
           </div>
           <button
             type="button"
             onClick={() => setUploadError(null)}
-            className="text-rose-600 hover:text-rose-900 p-1 rounded hover:bg-rose-100 transition-colors cursor-pointer"
+            className="text-rose-600 hover:text-rose-900 p-1 rounded hover:bg-rose-100 transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
@@ -517,25 +598,54 @@ export function GeoPermitsWorkbench() {
       {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 top-14 z-30 bg-slate-900/25 backdrop-blur-[1px] md:hidden"
+          className="fixed inset-0 top-11 z-30 bg-slate-900/25 backdrop-blur-[1px] md:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
 
-      {/* Body Layout: Collapsible Left Sidebar + Main Workspace */}
-      <div className="flex-1 flex relative">
+      {/* Floating Tooltip for Collapsed Sidebar */}
+      {sidebarCollapsed && floatingTooltip && (
+        <div
+          style={{ top: floatingTooltip.top, left: floatingTooltip.left }}
+          className="fixed -translate-y-1/2 z-50 pointer-events-none px-2.5 py-1 rounded-md bg-slate-900 text-white text-[11px] font-medium shadow-lg whitespace-nowrap animate-field-in"
+        >
+          {floatingTooltip.label}
+        </div>
+      )}
+
+      {/* Body Layout: Collapsible Left Sidebar + Full-Height Main Workspace */}
+      <div className="flex-1 min-h-0 flex relative">
         <aside
           className={`${
-            mobileMenuOpen ? "fixed inset-y-14 left-0 z-40 flex" : "hidden"
-          } md:flex flex-col shrink-0 bg-white border-r border-slate-200/90 transition-all duration-200 ${
-            sidebarCollapsed ? "md:w-[68px]" : "w-64 md:w-60"
+            mobileMenuOpen ? "fixed inset-y-11 left-0 z-40 flex shadow-xl" : "hidden"
+          } md:flex flex-col shrink-0 bg-white border-r border-slate-200/90 transition-[width] duration-200 ease-out ${
+            sidebarCollapsed ? "md:w-[52px]" : "w-60 md:w-[224px]"
           }`}
         >
-          <div className="flex-1 overflow-y-auto p-2.5 space-y-5">
-            {/* Group 1: Permit & Application Forms */}
-            <div className="space-y-1">
+          <div className="flex-1 min-h-0 flex flex-col p-2 space-y-4 overflow-y-auto overflow-x-hidden">
+            {/* Primary Workspace Focus: Live JSON Editor */}
+            <div className="space-y-0.5">
               {!sidebarCollapsed && (
-                <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Developer IDE
+                </div>
+              )}
+              <NavItem
+                active={activeTab === "editor" && !showDepartmentDirectory}
+                collapsed={sidebarCollapsed}
+                onClick={() => selectTab("editor")}
+                onHover={(el) => showCollapsedTooltip(el, "Live JSON Editor")}
+                onLeave={hideCollapsedTooltip}
+                icon={<Braces className="w-4 h-4" />}
+                label="Live JSON Editor"
+                badge="IDE"
+              />
+            </div>
+
+            {/* Group 1: Permit & Application Forms */}
+            <div className="space-y-0.5">
+              {!sidebarCollapsed && (
+                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   Workflow &amp; Forms
                 </div>
               )}
@@ -543,6 +653,8 @@ export function GeoPermitsWorkbench() {
                 active={activeTab === "apply" && !showDepartmentDirectory}
                 collapsed={sidebarCollapsed}
                 onClick={() => selectTab("apply")}
+                onHover={(el) => showCollapsedTooltip(el, "Apply for Permit (Stepper)")}
+                onLeave={hideCollapsedTooltip}
                 icon={<FileCheck className="w-4 h-4" />}
                 label="Apply for Permit"
               />
@@ -550,13 +662,22 @@ export function GeoPermitsWorkbench() {
                 active={activeTab === "fullform" && !showDepartmentDirectory}
                 collapsed={sidebarCollapsed}
                 onClick={() => selectTab("fullform")}
+                onHover={(el) => showCollapsedTooltip(el, "Full Form")}
+                onLeave={hideCollapsedTooltip}
                 icon={<LayoutList className="w-4 h-4" />}
                 label="Full Form"
               />
               <NavItem
-                active={activeTab === "applications"}
+                active={activeTab === "applications" && !showDepartmentDirectory}
                 collapsed={sidebarCollapsed}
                 onClick={() => selectTab("applications")}
+                onHover={(el) =>
+                  showCollapsedTooltip(
+                    el,
+                    sessions.length > 0 ? `My Applications (${sessions.length})` : "My Applications"
+                  )
+                }
+                onLeave={hideCollapsedTooltip}
                 icon={<FolderOpen className="w-4 h-4" />}
                 label="My Applications"
                 badge={sessions.length > 0 ? String(sessions.length) : undefined}
@@ -564,36 +685,38 @@ export function GeoPermitsWorkbench() {
             </div>
 
             {/* Group 2: QA Inspection & Output */}
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {!sidebarCollapsed && (
-                <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   QA &amp; Inspection
                 </div>
               )}
               <NavItem
-                active={activeTab === "editor" && !showDepartmentDirectory}
-                collapsed={sidebarCollapsed}
-                onClick={() => {
-                  setActiveTab("editor");
-                  setShowDepartmentDirectory(false);
-                  setMobileMenuOpen(false);
-                }}
-                icon={<Braces className="w-4 h-4" />}
-                label="Live JSON Editor"
-                badge="LIVE"
-              />
-              <NavItem
-                active={activeTab === "pdfs"}
+                active={activeTab === "pdfs" && !showDepartmentDirectory}
                 collapsed={sidebarCollapsed}
                 onClick={() => selectTab("pdfs")}
+                onHover={(el) =>
+                  showCollapsedTooltip(
+                    el,
+                    templateCount > 0 ? `PDF Center (${templateCount})` : "PDF Center"
+                  )
+                }
+                onLeave={hideCollapsedTooltip}
                 icon={<FileText className="w-4 h-4" />}
                 label="PDF Center"
                 badge={templateCount > 0 ? String(templateCount) : undefined}
               />
               <NavItem
-                active={activeTab === "diagnostics"}
+                active={activeTab === "diagnostics" && !showDepartmentDirectory}
                 collapsed={sidebarCollapsed}
                 onClick={() => selectTab("diagnostics")}
+                onHover={(el) =>
+                  showCollapsedTooltip(
+                    el,
+                    issueCount > 0 ? `QA Diagnostics (${issueCount})` : "QA Diagnostics"
+                  )
+                }
+                onLeave={hideCollapsedTooltip}
                 icon={<Activity className="w-4 h-4" />}
                 label="QA Diagnostics"
                 badge={issueCount > 0 ? String(issueCount) : undefined}
@@ -602,16 +725,20 @@ export function GeoPermitsWorkbench() {
                 }
               />
               <NavItem
-                active={activeTab === "map"}
+                active={activeTab === "map" && !showDepartmentDirectory}
                 collapsed={sidebarCollapsed}
                 onClick={() => selectTab("map")}
+                onHover={(el) => showCollapsedTooltip(el, "Workflow Map")}
+                onLeave={hideCollapsedTooltip}
                 icon={<GitBranch className="w-4 h-4" />}
                 label="Workflow Map"
               />
               <NavItem
-                active={activeTab === "testdata"}
+                active={activeTab === "testdata" && !showDepartmentDirectory}
                 collapsed={sidebarCollapsed}
                 onClick={() => selectTab("testdata")}
+                onHover={(el) => showCollapsedTooltip(el, "Test Data & State")}
+                onLeave={hideCollapsedTooltip}
                 icon={<Database className="w-4 h-4" />}
                 label="Test Data & State"
               />
@@ -619,11 +746,11 @@ export function GeoPermitsWorkbench() {
 
             {/* Uploaded JSON Files Explorer */}
             {loadedWorkflows.length > 0 && (
-              <div className="pt-3 border-t border-slate-200/80 space-y-1.5">
+              <div className="pt-3 border-t border-slate-200/80 space-y-1">
                 {!sidebarCollapsed ? (
-                  <div className="px-2.5 flex items-center justify-between">
+                  <div className="px-2 flex items-center justify-between">
                     <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                      <Layers className="w-3 h-3" /> JSON Explorer ({loadedWorkflows.length})
+                      <Layers className="w-3 h-3" /> Files ({loadedWorkflows.length})
                     </span>
                     <button
                       type="button"
@@ -640,26 +767,36 @@ export function GeoPermitsWorkbench() {
                   <button
                     type="button"
                     onClick={() => setShowDepartmentDirectory(true)}
-                    title="Department Directory"
-                    className="w-full flex items-center justify-center py-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-blue-600 cursor-pointer"
+                    onMouseEnter={(e) => showCollapsedTooltip(e.currentTarget, "Department Directory")}
+                    onMouseLeave={hideCollapsedTooltip}
+                    aria-label="Department Directory"
+                    className="w-full flex items-center justify-center py-1.5 rounded-md text-slate-500 hover:bg-slate-100 hover:text-blue-600 cursor-pointer transition-colors"
                   >
                     <Layers className="w-4 h-4" />
                   </button>
                 )}
 
-                <div className="space-y-0.5 max-h-60 overflow-y-auto pr-0.5">
+                <div className="space-y-0.5 max-h-56 overflow-y-auto">
                   {loadedWorkflows.map((wf) => {
                     const isSel = wf.id === activeWorkflow?.id;
                     return (
                       <div
                         key={wf.id}
-                        title={`${wf.fileName} (${wf.definition.Activities.length} activities)`}
+                        onMouseEnter={(e) =>
+                          showCollapsedTooltip(
+                            e.currentTarget,
+                            `${wf.fileName} (${wf.definition.Activities.length} steps)`
+                          )
+                        }
+                        onMouseLeave={hideCollapsedTooltip}
                         onClick={() => {
                           setActiveWorkflowId(wf.id);
                           setShowDepartmentDirectory(false);
                           setMobileMenuOpen(false);
                         }}
-                        className={`group flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition-all ${
+                        className={`group flex items-center ${
+                          sidebarCollapsed ? "justify-center px-1.5 py-2" : "justify-between px-2 py-1.5"
+                        } gap-1.5 rounded-md text-xs cursor-pointer transition-all ${
                           isSel
                             ? "bg-blue-50/90 text-blue-700 font-medium ring-1 ring-blue-200/70"
                             : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900"
@@ -673,7 +810,7 @@ export function GeoPermitsWorkbench() {
                           />
                           {!sidebarCollapsed && (
                             <div className="min-w-0">
-                              <div className="truncate leading-tight">{wf.fileName}</div>
+                              <div className="truncate leading-tight text-[11px]">{wf.fileName}</div>
                               <div className="text-[10px] text-slate-400 truncate">
                                 {wf.definition.Activities.length} steps
                               </div>
@@ -704,18 +841,20 @@ export function GeoPermitsWorkbench() {
             )}
           </div>
 
-          {/* Desktop Sidebar Collapse Toggle */}
-          <div className="hidden md:flex items-center justify-between p-2.5 border-t border-slate-200/80">
+          {/* Desktop Sidebar Collapse Toggle Footer */}
+          <div className="hidden md:flex items-center justify-between px-2.5 py-2 border-t border-slate-200/80 shrink-0 bg-slate-50/40">
             {!sidebarCollapsed && (
-              <span className="text-[10px] text-slate-400 font-medium px-1.5">
-                Client-Side Engine
+              <span className="text-[10px] text-slate-400 font-medium">
+                Ctrl+B to toggle
               </span>
             )}
             <button
               type="button"
-              onClick={() => setSidebarCollapsed((v) => !v)}
-              title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className={`p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer ${
+              onClick={toggleSidebar}
+              onMouseEnter={(e) => showCollapsedTooltip(e.currentTarget, "Expand sidebar (Ctrl+B)")}
+              onMouseLeave={hideCollapsedTooltip}
+              title={sidebarCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
+              className={`p-1 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer ${
                 sidebarCollapsed ? "mx-auto" : ""
               }`}
             >
@@ -729,25 +868,29 @@ export function GeoPermitsWorkbench() {
         </aside>
 
         {/* Main Workspace Canvas */}
-        <main className="flex-1 min-w-0 p-4 md:p-6">
+        <main
+          className={`flex-1 min-w-0 min-h-0 flex flex-col ${
+            isEdgeToEdgeIdeView ? "p-0 overflow-hidden" : "p-3 md:p-4 overflow-y-auto"
+          }`}
+        >
           {!activeWorkflow ? (
             /* Empty / Initial Upload Landing Screen */
-            <div className="max-w-3xl mx-auto mt-6 md:mt-10 space-y-6">
-              <Card className="p-7 md:p-10 text-center space-y-6">
-                <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center mx-auto shadow-2xs">
-                  <FileCode2 className="w-7 h-7 text-blue-600" />
+            <div className="max-w-3xl w-full mx-auto my-auto py-4 space-y-5">
+              <Card className="p-6 md:p-8 text-center space-y-5">
+                <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center mx-auto shadow-2xs">
+                  <FileCode2 className="w-6 h-6 text-blue-600" />
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Badge tone="blue" className="mx-auto">
                     <Sparkles className="w-3 h-3" /> 100% Client-Side QA Workbench
                   </Badge>
-                  <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+                  <h1 className="text-xl font-semibold tracking-tight text-slate-900">
                     GeoPermits QA Testing Tool
                   </h1>
-                  <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
-                    Upload migrated GeoPermits workflow JSON files to simulate interactive permit
-                    applications, validate conditional logic &amp; fees, preview &amp; export{" "}
+                  <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
+                    Upload migrated GeoPermits workflow JSON files to edit live in Monaco alongside
+                    interactive form previews, validate conditional logic &amp; fees, preview{" "}
                     <code className="text-xs font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">
                       MigrationHTMLTemplate
                     </code>{" "}
@@ -757,9 +900,9 @@ export function GeoPermitsWorkbench() {
 
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="group border-2 border-dashed border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 rounded-2xl p-9 transition-all duration-150 cursor-pointer space-y-3"
+                  className="group border-2 border-dashed border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 rounded-xl p-7 transition-all duration-150 cursor-pointer space-y-2.5"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-slate-100 group-hover:bg-blue-100 text-slate-600 group-hover:text-blue-600 flex items-center justify-center mx-auto transition-colors">
+                  <div className="w-10 h-10 rounded-lg bg-slate-100 group-hover:bg-blue-100 text-slate-600 group-hover:text-blue-600 flex items-center justify-center mx-auto transition-colors">
                     <Upload className="w-5 h-5" />
                   </div>
                   <div className="text-sm font-semibold text-slate-800">
@@ -773,34 +916,36 @@ export function GeoPermitsWorkbench() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-slate-600">
+                <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs text-slate-600">
                   <span className="font-medium">Default view after upload:</span>
                   <SegmentedControl
-                    value={openUploadAsFullForm ? "full" : "wizard"}
-                    onChange={(v) => setOpenUploadAsFullForm(v === "full")}
+                    size="xs"
+                    value={postUploadView}
+                    onChange={setPostUploadView}
                     options={[
-                      { value: "full", label: "Full Form (Single-Screen)" },
-                      { value: "wizard", label: "Step-by-Step Wizard" },
+                      { value: "editor", label: "Live JSON Editor (Split)" },
+                      { value: "fullform", label: "Full Form" },
+                      { value: "apply", label: "Step-by-Step" },
                     ]}
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left pt-2">
-                  <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-1.5">
-                    <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                      <LayoutList className="w-4 h-4" />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left pt-1">
+                  <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-1">
+                    <div className="w-6 h-6 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center">
+                      <Braces className="w-3.5 h-3.5" />
                     </div>
                     <div className="text-xs font-semibold text-slate-900">
-                      Dynamic GeoPermits UI
+                      Live JSON IDE &amp; Preview
                     </div>
                     <p className="text-[11px] text-slate-500 leading-relaxed">
-                      Simulates Parcel Search, Require User, Outlined Inputs, Tables, Formulas, and
-                      Vertical Stepper.
+                      Edit large workflow JSON in Monaco with resizable live form preview, Quick
+                      Fixes, and inline diagnostics.
                     </p>
                   </div>
-                  <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-1.5">
-                    <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                      <FileText className="w-4 h-4" />
+                  <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-1">
+                    <div className="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                      <FileText className="w-3.5 h-3.5" />
                     </div>
                     <div className="text-xs font-semibold text-slate-900">
                       PDF Layout &amp; Export
@@ -810,9 +955,9 @@ export function GeoPermitsWorkbench() {
                       and PDF export.
                     </p>
                   </div>
-                  <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-1.5">
-                    <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                      <Activity className="w-4 h-4" />
+                  <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-1">
+                    <div className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                      <Activity className="w-3.5 h-3.5" />
                     </div>
                     <div className="text-xs font-semibold text-slate-900">
                       Automated QA Audit
@@ -827,9 +972,9 @@ export function GeoPermitsWorkbench() {
             </div>
           ) : showDepartmentDirectory ? (
             /* Department Applications Directory View */
-            <div className="max-w-5xl mx-auto space-y-4">
-              <Card className="p-6 md:p-8 space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+            <div className="max-w-6xl w-full mx-auto space-y-3">
+              <Card className="p-5 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <Badge tone="blue">
@@ -838,12 +983,12 @@ export function GeoPermitsWorkbench() {
                       </Badge>
                       <Badge tone="neutral">{loadedWorkflows.length} Loaded</Badge>
                     </div>
-                    <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+                    <h2 className="text-lg font-semibold tracking-tight text-slate-900">
                       Department Applications Directory
                     </h2>
                     <p className="text-xs text-slate-500">
-                      Select an uploaded workflow JSON to launch the single-screen form or
-                      step-by-step simulator.
+                      Select an uploaded workflow JSON to open in the Live JSON Editor, Full Form,
+                      or Step-by-Step Simulator.
                     </p>
                   </div>
                   <Button
@@ -855,13 +1000,13 @@ export function GeoPermitsWorkbench() {
                   </Button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {loadedWorkflows.map((wf) => {
                     const isCurrent = wf.id === activeWorkflow.id;
                     return (
                       <div
                         key={wf.id}
-                        className={`group rounded-xl border p-4 transition-all duration-150 space-y-3 ${
+                        className={`group rounded-xl border p-3.5 transition-all duration-150 space-y-3 ${
                           isCurrent
                             ? "border-blue-300 bg-blue-50/30 ring-1 ring-blue-200/70"
                             : "border-slate-200 bg-white hover:border-slate-300 hover:shadow-xs"
@@ -873,7 +1018,7 @@ export function GeoPermitsWorkbench() {
                             onClick={() => {
                               setActiveWorkflowId(wf.id);
                               setShowDepartmentDirectory(false);
-                              setActiveTab(openUploadAsFullForm ? "fullform" : "apply");
+                              setActiveTab(postUploadView);
                             }}
                             className="text-left text-sm font-semibold text-slate-900 hover:text-blue-600 transition-colors cursor-pointer flex items-start justify-between gap-2 w-full"
                           >
@@ -885,9 +1030,20 @@ export function GeoPermitsWorkbench() {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 pt-1">
+                        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                           <Button
                             variant="primary"
+                            size="xs"
+                            onClick={() => {
+                              setActiveWorkflowId(wf.id);
+                              setShowDepartmentDirectory(false);
+                              setActiveTab("editor");
+                            }}
+                          >
+                            <Braces className="w-3 h-3" /> JSON IDE
+                          </Button>
+                          <Button
+                            variant="outline"
                             size="xs"
                             onClick={() => {
                               setActiveWorkflowId(wf.id);
@@ -906,7 +1062,7 @@ export function GeoPermitsWorkbench() {
                               setActiveTab("apply");
                             }}
                           >
-                            Step-by-Step
+                            Stepper
                           </Button>
                         </div>
                       </div>
@@ -1042,9 +1198,9 @@ export function GeoPermitsWorkbench() {
           ) : (
             /* My Applications Simulated History */
             <Card className="overflow-hidden">
-              <div className="px-5 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+              <div className="px-4 py-3 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-semibold text-slate-900">
+                  <h2 className="text-sm font-semibold text-slate-900">
                     My Test Applications
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -1054,7 +1210,7 @@ export function GeoPermitsWorkbench() {
                 <Badge tone="neutral">{sessions.length} run{sessions.length === 1 ? "" : "s"}</Badge>
               </div>
               {sessions.length === 0 ? (
-                <div className="p-12 text-center space-y-2">
+                <div className="p-10 text-center space-y-2">
                   <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
                     <FolderOpen className="w-5 h-5" />
                   </div>
@@ -1069,31 +1225,31 @@ export function GeoPermitsWorkbench() {
                   <table className="w-full text-xs text-left border-collapse">
                     <thead className="bg-slate-50/80 text-slate-500 border-b border-slate-200/80 uppercase tracking-wider text-[10px] font-semibold">
                       <tr>
-                        <th className="py-3 px-4">App #</th>
-                        <th className="py-3 px-4">Workflow</th>
-                        <th className="py-3 px-4">Status</th>
-                        <th className="py-3 px-4">Current Step</th>
-                        <th className="py-3 px-4 text-right">Est. Fee</th>
-                        <th className="py-3 px-4 text-right">Action</th>
+                        <th className="py-2.5 px-4">App #</th>
+                        <th className="py-2.5 px-4">Workflow</th>
+                        <th className="py-2.5 px-4">Status</th>
+                        <th className="py-2.5 px-4">Current Step</th>
+                        <th className="py-2.5 px-4 text-right">Est. Fee</th>
+                        <th className="py-2.5 px-4 text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {sessions.map((s) => (
                         <tr key={s.id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="py-3 px-4 font-mono font-semibold text-slate-900">
+                          <td className="py-2.5 px-4 font-mono font-semibold text-slate-900">
                             {s.applicationNumber}
                           </td>
-                          <td className="py-3 px-4 text-slate-800 font-medium">{s.workflowName}</td>
-                          <td className="py-3 px-4">
+                          <td className="py-2.5 px-4 text-slate-800 font-medium">{s.workflowName}</td>
+                          <td className="py-2.5 px-4">
                             <Badge tone={s.status === "Submitted" ? "emerald" : "blue"}>
                               {s.status}
                             </Badge>
                           </td>
-                          <td className="py-3 px-4 text-slate-600">{s.currentActivity}</td>
-                          <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-800">
+                          <td className="py-2.5 px-4 text-slate-600">{s.currentActivity}</td>
+                          <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-800">
                             ${s.estimatedFee.toFixed(2)}
                           </td>
-                          <td className="py-3 px-4 text-right">
+                          <td className="py-2.5 px-4 text-right">
                             <Button
                               variant="subtle-blue"
                               size="xs"
@@ -1131,6 +1287,8 @@ function NavItem({
   active,
   collapsed,
   onClick,
+  onHover,
+  onLeave,
   icon,
   label,
   badge,
@@ -1139,6 +1297,8 @@ function NavItem({
   active: boolean;
   collapsed?: boolean;
   onClick: () => void;
+  onHover?: (el: HTMLElement) => void;
+  onLeave?: () => void;
   icon: React.ReactNode;
   label: string;
   badge?: string;
@@ -1148,22 +1308,24 @@ function NavItem({
     <button
       type="button"
       onClick={onClick}
-      title={collapsed ? label : undefined}
+      onMouseEnter={(e) => onHover?.(e.currentTarget)}
+      onMouseLeave={() => onLeave?.()}
+      aria-label={label}
       className={`w-full flex items-center ${
-        collapsed ? "justify-center px-2 py-2.5" : "justify-between px-2.5 py-2"
-      } rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer relative ${
+        collapsed ? "justify-center px-1.5 py-2" : "justify-between px-2.5 py-1.5"
+      } rounded-md text-xs font-medium transition-all duration-150 cursor-pointer relative ${
         active
-          ? "bg-blue-50/90 text-blue-700 font-semibold shadow-2xs ring-1 ring-blue-200/70"
+          ? "bg-blue-50 text-blue-700 font-semibold ring-1 ring-blue-200/80"
           : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
       }`}
     >
-      <span className="flex items-center gap-2.5 min-w-0">
+      <span className="flex items-center gap-2 min-w-0">
         <span className={`shrink-0 ${active ? "text-blue-600" : "text-slate-400"}`}>{icon}</span>
         {!collapsed && <span className="truncate">{label}</span>}
       </span>
       {badge && !collapsed && (
         <span
-          className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums ${
+          className={`px-1.5 py-0.2 rounded-full text-[10px] font-semibold tabular-nums ${
             badgeTone === "danger"
               ? "bg-rose-100 text-rose-700"
               : badgeTone === "warning"
@@ -1178,7 +1340,7 @@ function NavItem({
       )}
       {badge && collapsed && (
         <span
-          className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${
+          className={`absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${
             badgeTone === "danger"
               ? "bg-rose-500"
               : badgeTone === "warning"

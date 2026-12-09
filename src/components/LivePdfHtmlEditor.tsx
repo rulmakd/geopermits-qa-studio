@@ -20,6 +20,7 @@ import {
 } from "@/lib/geopermits/evaluator";
 import { FormValues, WorkflowActivity, WorkflowDefinition } from "@/lib/geopermits/types";
 import { Badge, Button } from "./ui/Primitives";
+import { ResizableSplitPane } from "./ui/ResizableSplitPane";
 
 loader.config({ paths: { vs: "/vs" } });
 
@@ -234,24 +235,26 @@ export function LivePdfHtmlEditor({
 
   if (templates.length === 0) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-2.5">
-        <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-          <FileText className="w-5 h-5" />
+      <div className="h-full flex items-center justify-center p-6 bg-[#f8fafc]">
+        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-2.5 max-w-md shadow-2xs">
+          <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+            <FileText className="w-5 h-5" />
+          </div>
+          <div className="text-sm font-semibold text-slate-900">
+            No MigrationHTMLTemplate Found
+          </div>
+          <p className="text-xs text-slate-500">
+            This workflow JSON does not currently contain a <code className="font-mono bg-slate-100 px-1 py-0.5 rounded">printtemplate</code> activity or <code className="font-mono bg-slate-100 px-1 py-0.5 rounded">MigrationHTMLTemplate</code> property.
+          </p>
         </div>
-        <div className="text-sm font-semibold text-slate-900">
-          No MigrationHTMLTemplate Found
-        </div>
-        <p className="text-xs text-slate-500 max-w-md mx-auto">
-          This workflow JSON does not currently contain a <code className="font-mono bg-slate-100 px-1 py-0.5 rounded">printtemplate</code> activity or <code className="font-mono bg-slate-100 px-1 py-0.5 rounded">MigrationHTMLTemplate</code> property.
-        </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <div className="h-full min-h-0 flex flex-col bg-[#f8fafc] overflow-hidden">
       {/* PDF HTML Editor Toolbar */}
-      <div className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shadow-2xs">
+      <div className="shrink-0 bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
             <Code2 className="w-4 h-4 text-blue-600" />
@@ -378,13 +381,13 @@ export function LivePdfHtmlEditor({
       </div>
 
       {exportNotice && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 text-xs text-amber-800">
+        <div className="shrink-0 bg-amber-50 border-b border-amber-200 px-3.5 py-1.5 text-xs text-amber-800">
           {exportNotice}
         </div>
       )}
 
       {missingTokens.length > 0 && (
-        <div className="bg-amber-50/90 border border-amber-200 rounded-xl px-4 py-2 text-xs text-amber-900 flex items-start gap-2">
+        <div className="shrink-0 bg-amber-50/90 border-b border-amber-200 px-3.5 py-1.5 text-xs text-amber-900 flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <div>
             <strong>{missingTokens.length} unmapped token(s):</strong>{" "}
@@ -395,71 +398,82 @@ export function LivePdfHtmlEditor({
         </div>
       )}
 
-      {/* Split Screen: Monaco HTML/CSS Editor (Left) + A4 Live PDF Preview (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-        <div className="lg:col-span-6 bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col min-h-[620px] shadow-xs">
-          <div className="px-3.5 py-2 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between text-xs">
-            <span className="font-semibold text-slate-700">
-              MigrationHTMLTemplate (HTML / CSS)
-            </span>
-            <span className="text-[11px] text-slate-400 font-mono">html</span>
-          </div>
-          <div className="flex-1 min-h-[580px]">
-            <Editor
-              height="580px"
-              language="html"
-              theme={editorTheme}
-              value={activeHtml}
-              onChange={(val) => {
-                if (!activeTemplate) return;
-                setDraftHtmlByTemplate((prev) => ({
-                  ...prev,
-                  [activeTemplate.ActivityName]: val ?? "",
-                }));
-              }}
-              options={{
-                minimap: { enabled: false },
-                fontSize: 12,
-                lineNumbers: "on",
-                folding: true,
-                wordWrap: "on",
-                scrollBeyondLastLine: false,
-                automaticLayout: true,
-                tabSize: 2,
-              }}
-            />
-          </div>
-        </div>
-
-        <div className="lg:col-span-6 bg-paper-desk border border-slate-200 rounded-xl p-5 overflow-auto min-h-[620px] max-h-[680px] flex flex-col items-center gap-3">
-          <div className="text-[11px] font-medium text-slate-600 bg-white/95 border border-slate-200 px-3 py-1 rounded-full shadow-2xs">
-            {docName} · {pageSize} {orientation} · {zoom}%
-          </div>
-          <div
-            style={{
-              width: `${(paperDims.w * zoom) / 100}px`,
-              minHeight: `${(paperDims.h * zoom) / 100}px`,
-            }}
-            className="relative"
-          >
-            <div
-              style={{
-                width: `${paperDims.w}px`,
-                height: `${paperDims.h}px`,
-                transform: `scale(${zoom / 100})`,
-                transformOrigin: "top left",
-              }}
-              className="bg-white shadow-xl ring-1 ring-slate-900/5 overflow-hidden"
-            >
-              <iframe
-                ref={iframeRef}
-                title={`live-pdf-${activeTemplate?.ActivityName}`}
-                srcDoc={previewSrcDoc}
-                className="w-full h-full border-0 bg-white"
-              />
+      {/* Resizable Split Screen: Monaco HTML/CSS Editor (Left) + A4 Live PDF Preview (Right) */}
+      <div className="flex-1 min-h-0 overflow-hidden">
+        <ResizableSplitPane
+          storageKey="geopermits-qa-pdf-split"
+          defaultRatio={50}
+          minRatio={25}
+          maxRatio={75}
+          left={
+            <div className="h-full min-h-0 bg-white flex flex-col overflow-hidden">
+              <div className="h-8 shrink-0 px-3 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-700 truncate">
+                  MigrationHTMLTemplate (HTML / CSS)
+                </span>
+                <span className="text-[11px] text-slate-400 font-mono">html</span>
+              </div>
+              <div className="flex-1 min-h-0">
+                <Editor
+                  height="100%"
+                  language="html"
+                  theme={editorTheme}
+                  value={activeHtml}
+                  onChange={(val) => {
+                    if (!activeTemplate) return;
+                    setDraftHtmlByTemplate((prev) => ({
+                      ...prev,
+                      [activeTemplate.ActivityName]: val ?? "",
+                    }));
+                  }}
+                  options={{
+                    minimap: { enabled: false },
+                    fontSize: 12.5,
+                    lineHeight: 19,
+                    lineNumbers: "on",
+                    folding: true,
+                    wordWrap: "on",
+                    scrollBeyondLastLine: false,
+                    automaticLayout: true,
+                    tabSize: 2,
+                    padding: { top: 8, bottom: 8 },
+                  }}
+                />
+              </div>
             </div>
-          </div>
-        </div>
+          }
+          right={
+            <div className="h-full min-h-0 bg-paper-desk p-4 overflow-auto flex flex-col items-center gap-3">
+              <div className="text-[11px] font-medium text-slate-600 bg-white/95 border border-slate-200 px-3 py-1 rounded-full shadow-2xs shrink-0">
+                {docName} · {pageSize} {orientation} · {zoom}%
+              </div>
+              <div
+                style={{
+                  width: `${(paperDims.w * zoom) / 100}px`,
+                  minHeight: `${(paperDims.h * zoom) / 100}px`,
+                }}
+                className="relative shrink-0"
+              >
+                <div
+                  style={{
+                    width: `${paperDims.w}px`,
+                    height: `${paperDims.h}px`,
+                    transform: `scale(${zoom / 100})`,
+                    transformOrigin: "top left",
+                  }}
+                  className="bg-white shadow-xl ring-1 ring-slate-900/5 overflow-hidden"
+                >
+                  <iframe
+                    ref={iframeRef}
+                    title={`live-pdf-${activeTemplate?.ActivityName}`}
+                    srcDoc={previewSrcDoc}
+                    className="w-full h-full border-0 bg-white"
+                  />
+                </div>
+              </div>
+            </div>
+          }
+        />
       </div>
     </div>
   );
